@@ -523,6 +523,9 @@
     .recherche-cours .loupe { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .resultat-chemin { font-size: 0.72rem; color: var(--muted); }
     .bloc ul, .bloc ol { margin: 4px 0 0 18px; }
+    .vue-3d { position: relative; width: 100%; height: 300px; border-radius: 8px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1e293b, #0b1120 75%); touch-action: none; cursor: grab; }
+    .vue-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+    .vue-3d-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.85rem; text-align: center; padding: 20px; }
     .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text); margin: 4px 0 12px; cursor: pointer; }
     .check-line input { width: 18px; height: 18px; accent-color: var(--accent); }
     .bloc-avantages { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.45); }
@@ -579,7 +582,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.27</span>
+    <span>v3.28</span>
   </header>
 
   <!-- =====================================================================
@@ -874,6 +877,18 @@
         <div class="results-grid" id="cxResults"></div>
       </div>
 
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">3. Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="cx3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset()">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8)">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25)">－</button>
+        </div>
+      </div>
     </div>
 
     <!-- =====================================================================
@@ -1742,6 +1757,7 @@
       const casse = t === 'casse' || t === 'double_casse';
       document.getElementById('view-epure').style.display = 'none';
       document.getElementById('view-complexe').style.display = 'block';
+      if (window.THREE && V3D.renderer) setTimeout(construire3D, 50);
       document.getElementById('msgWarningEpure').style.display = 'none';
 
       const dCu = parseFloat(document.getElementById('diamCuivre').value) || 14;
@@ -1825,7 +1841,7 @@
       const marks = [];
       const geo = [{ p: [0, 0] }];
       segs.forEach(sg => {
-        sg.s0 = s;
+        sg.s0 = s; sg.p0 = P; sg.th0 = th;
         if (sg.k === 'L') {
           P = [P[0] + sg.L * Math.cos(th), P[1] + sg.L * Math.sin(th)];
           s += sg.L; sg.p1 = P;
@@ -1898,7 +1914,113 @@
 
       dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, aDeg, perteTot, dbl });
       dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse });
+      majApercu3D({ segs, obs, R, dCu, total });
     }
+
+    /* =====================================================================
+       APERÇU 3D (three.js, chargé à la demande)
+       ===================================================================== */
+    const V3D = { lib: null, chargement: false, renderer: null, scene: null, camera: null, groupe: null, data: null,
+                  rotX: 0.45, rotY: -0.55, dist: 1, distBase: 1, drag: null, timer: null };
+
+    function majApercu3D(data) {
+      V3D.data = data;
+      if (!window.THREE) {
+        if (!V3D.chargement) {
+          V3D.chargement = true;
+          const sc = document.createElement('script');
+          sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+          sc.onload = () => construire3D();
+          sc.onerror = () => { document.getElementById('cx3d').innerHTML = '<div class="vue-3d-msg">Aperçu 3D indisponible (connexion internet nécessaire).</div>'; };
+          document.head.appendChild(sc);
+        }
+        return;
+      }
+      clearTimeout(V3D.timer);
+      V3D.timer = setTimeout(construire3D, 120);
+    }
+
+    function construire3D() {
+      const T3 = window.THREE, d = V3D.data, box = document.getElementById('cx3d');
+      if (!T3 || !d || box.offsetParent === null) return;
+      if (!V3D.renderer) {
+        box.innerHTML = '';
+        V3D.renderer = new T3.WebGLRenderer({ antialias: true, alpha: true });
+        V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        box.appendChild(V3D.renderer.domElement);
+        V3D.scene = new T3.Scene();
+        V3D.camera = new T3.PerspectiveCamera(35, 1, 1, 20000);
+        V3D.scene.add(new T3.AmbientLight(0xffffff, 0.55));
+        const l1 = new T3.DirectionalLight(0xffffff, 0.9); l1.position.set(1, 2, 3); V3D.scene.add(l1);
+        const l2 = new T3.DirectionalLight(0xffe0c0, 0.35); l2.position.set(-2, -1, -1); V3D.scene.add(l2);
+        const el = V3D.renderer.domElement;
+        el.addEventListener('pointerdown', e => { V3D.drag = { x: e.clientX, y: e.clientY, rx: V3D.rotX, ry: V3D.rotY }; el.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+        el.addEventListener('pointermove', e => {
+          if (!V3D.drag) return;
+          V3D.rotY = V3D.drag.ry + (e.clientX - V3D.drag.x) * 0.01;
+          V3D.rotX = Math.max(-1.5, Math.min(1.5, V3D.drag.rx + (e.clientY - V3D.drag.y) * 0.01));
+          rendre3D();
+        });
+        const fin = () => { V3D.drag = null; box.style.cursor = 'grab'; };
+        el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+        el.addEventListener('wheel', e => { e.preventDefault(); vue3dZoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
+        window.addEventListener('resize', () => rendre3D());
+      }
+      if (V3D.groupe) {
+        V3D.scene.remove(V3D.groupe);
+        V3D.groupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      }
+      const g = new T3.Group();
+
+      // Courbe exacte du tube (droites + arcs) paramétrée par la longueur développée
+      class CourbeTube extends T3.Curve {
+        getPoint(t, cible = new T3.Vector3()) {
+          const sv = Math.min(Math.max(t, 0), 1) * d.total;
+          let sg = d.segs.find(x => sv <= x.s1 + 1e-6) || d.segs[d.segs.length - 1];
+          const u = sv - sg.s0;
+          if (sg.k === 'L') return cible.set(sg.p0[0] + u * Math.cos(sg.th0), sg.p0[1] + u * Math.sin(sg.th0), 0);
+          const sign = sg.ang > 0 ? 1 : -1, th = sg.th0 + sign * u / d.R;
+          return cible.set(sg.c[0] + sign * d.R * Math.sin(th), sg.c[1] - sign * d.R * Math.cos(th), 0);
+        }
+      }
+      const tube = new T3.Mesh(
+        new T3.TubeGeometry(new CourbeTube(), 600, d.dCu / 2, 20, false),
+        new T3.MeshStandardMaterial({ color: 0xc8733a, metalness: 0.55, roughness: 0.32 }));
+      g.add(tube);
+      // Bouchons aux extrémités
+      const mBout = new T3.MeshStandardMaterial({ color: 0x7c2d12, metalness: 0.4, roughness: 0.5 });
+      const c0 = new T3.Mesh(new T3.CircleGeometry(d.dCu / 2, 20), mBout); c0.rotation.y = -Math.PI / 2; g.add(c0);
+
+      // Tuyaux enjambés (perpendiculaires, axe Z)
+      d.obs.forEach(o => {
+        const long = Math.max(140, d.R * 2.5);
+        const cyl = new T3.Mesh(new T3.CylinderGeometry(o.d / 2, o.d / 2, long, 28),
+          new T3.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.3, roughness: 0.55, transparent: true, opacity: 0.92 }));
+        cyl.rotation.x = Math.PI / 2; cyl.position.set(o.x, o.y, 0); g.add(cyl);
+      });
+
+      // Centrage
+      const bb = new T3.Box3().setFromObject(g), centre = bb.getCenter(new T3.Vector3()), taille = bb.getSize(new T3.Vector3());
+      g.children.forEach(o => o.position.sub(centre));
+      V3D.groupe = g; V3D.scene.add(g);
+      V3D.distBase = Math.max(taille.x, taille.y, taille.z) * 1.45;
+      if (!V3D.dejaCadre) { V3D.dist = V3D.distBase; V3D.dejaCadre = true; }
+      rendre3D();
+    }
+
+    function rendre3D() {
+      if (!V3D.renderer || !V3D.groupe) return;
+      const box = document.getElementById('cx3d');
+      const w = box.clientWidth || 340, h = box.clientHeight || 300;
+      V3D.renderer.setSize(w, h, false);
+      V3D.camera.aspect = w / h; V3D.camera.updateProjectionMatrix();
+      V3D.groupe.rotation.set(V3D.rotX, V3D.rotY, 0);
+      V3D.camera.position.set(0, 0, V3D.dist); V3D.camera.lookAt(0, 0, 0);
+      V3D.renderer.render(V3D.scene, V3D.camera);
+    }
+
+    function vue3dReset() { V3D.rotX = 0.45; V3D.rotY = -0.55; V3D.dist = V3D.distBase; rendre3D(); }
+    function vue3dZoom(k) { V3D.dist = Math.max(V3D.distBase * 0.25, Math.min(V3D.distBase * 4, V3D.dist * k)); rendre3D(); }
 
     function dessinerCxFlat(g) {
       const svg = document.getElementById('svgCxFlat');
@@ -3822,6 +3944,7 @@
           el.hidden = !(outilOk && el.id === 'outil-' + outilId);
         });
         if (!outilOk) afficherAccueilOutils();
+        if (outilId === 'chapeau' && window.THREE && V3D.data) setTimeout(construire3D, 60);
         window.scrollTo(0, 0);
       }
     }
