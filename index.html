@@ -577,7 +577,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.24</span>
+    <span>v3.25</span>
   </header>
 
   <!-- =====================================================================
@@ -931,7 +931,7 @@
        ===================================================================== -->
   <div id="outil-cintrage90" class="outils-view outil-page" hidden>
     <button class="btn-retour" onclick="allerA('#/outils')">← Tous les outils</button>
-    <div class="outil-titre-page">📐 Cintrage à 90°</div>
+    <div class="outil-titre-page">📐 Cintrage simple</div>
 
     <div class="card">
       <h2><span>Matériel &amp; cote</span></h2>
@@ -965,11 +965,28 @@
           <input type="number" id="c90R" value="71" min="10" max="250" oninput="c90OnManualRadius()">
         </div>
       </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="c90AngleSel">Angle de cintrage</label>
+          <select id="c90AngleSel" onchange="c90OnAngleChange()">
+            <option value="15">15°</option>
+            <option value="30">30°</option>
+            <option value="45">45°</option>
+            <option value="60">60°</option>
+            <option value="90" selected>90°</option>
+            <option value="libre">Autre (angle libre)</option>
+          </select>
+        </div>
+        <div class="form-group" id="c90AngleLibreGroup" style="display:none;">
+          <label for="c90AngleLibre">Angle libre (°)</label>
+          <input type="number" id="c90AngleLibre" value="75" min="1" max="170" step="1" oninput="calculer90()">
+        </div>
+      </div>
       <div class="form-group" style="margin-bottom:0;">
-        <label for="c90L">Cote L : bout du tube → axe de l'autre branche (mm)</label>
+        <label for="c90L">Cote L : bout du tube → sommet (croisement des axes) (mm)</label>
         <input type="number" id="c90L" value="300" min="1" max="3000" oninput="calculer90()">
       </div>
-      <div id="c90Warning" class="warning-box">⚠️ La cote L doit être supérieure au rayon R : le repère 2 tomberait avant le bout du tube.</div>
+      <div id="c90Warning" class="warning-box">⚠️ La cote L est trop petite : le repère 2 tomberait avant le bout du tube.</div>
     </div>
 
     <div class="schema-box">
@@ -980,8 +997,8 @@
       <svg id="svgC90Flat" class="svg-flat" viewBox="0 0 530 205"></svg>
       <div class="schema-legend">
         <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Repère 1 (cote L)</span>
-        <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Repère 2 (L − R)</span>
-        <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Rayon R</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Repère 2 (L − T)</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Recul T</span>
       </div>
     </div>
 
@@ -992,7 +1009,7 @@
       </div>
       <svg id="svgC90Bent" class="svg-bent" viewBox="0 0 530 280"></svg>
       <div class="schema-legend">
-        <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Cote L à l'axe</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Cote L au sommet</span>
         <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Repère 2 (début du cintre)</span>
         <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Rayon R</span>
       </div>
@@ -1007,12 +1024,12 @@
           <div class="res-sub">Cote voulue L depuis le bout</div>
         </div>
         <div class="res-item res-angle">
-          <div class="res-label">Repère 2 (L − R)</div>
+          <div class="res-label">Repère 2 (L − T)</div>
           <div class="res-value" id="c90Rep2">-- mm</div>
           <div class="res-sub">À aligner dans la cintreuse</div>
         </div>
         <div class="res-item span-2 res-arc">
-          <div class="res-label">Rayon de la forme soustrait</div>
+          <div class="res-label">Recul T = R × tan(angle ÷ 2)</div>
           <div class="res-value" id="c90Rval">-- mm</div>
           <div class="res-sub" id="c90Rsub">--</div>
         </div>
@@ -3078,34 +3095,50 @@
       calculer90();
     }
 
+    function c90OnAngleChange() {
+      const libre = document.getElementById('c90AngleSel').value === 'libre';
+      document.getElementById('c90AngleLibreGroup').style.display = libre ? 'block' : 'none';
+      calculer90();
+    }
+
+    function c90Angle() {
+      const v = document.getElementById('c90AngleSel').value;
+      const deg = v === 'libre' ? parseFloat(document.getElementById('c90AngleLibre').value) : parseFloat(v);
+      return Math.min(Math.max(deg || 90, 1), 170);
+    }
+
     function calculer90() {
       const d = parseFloat(document.getElementById('c90Diam').value) || 16;
       const R = Math.max(parseFloat(document.getElementById('c90R').value) || 0, 1);
       const L = Math.max(parseFloat(document.getElementById('c90L').value) || 0, 0);
       const outil = document.getElementById('c90Outil').value;
-      const rep2 = L - R;
+      const angDeg = c90Angle();
+      const a = angDeg * Math.PI / 180;
+      const T = R * Math.tan(a / 2);
+      const rep2 = L - T;
 
       document.getElementById('c90Warning').style.display = rep2 < 0 ? 'block' : 'none';
-      document.getElementById('c90Rep1').textContent = fmt90(L) + ' mm';
-      document.getElementById('c90Rep2').textContent = rep2 >= 0 ? fmt90(rep2) + ' mm' : 'Impossible';
-      document.getElementById('c90Rval').textContent = '− ' + fmt90(R) + ' mm';
-      document.getElementById('c90Rsub').textContent = `${C90_NOMS[outil]} · tube Ø${d} → ${fmt90(L)} − ${fmt90(R)} = ${rep2 >= 0 ? fmt90(rep2) : '!'} mm`;
+      document.getElementById('c90Rep1').textContent = fmtB(L) + ' mm';
+      document.getElementById('c90Rep2').textContent = rep2 >= 0 ? fmtB(rep2) + ' mm' : 'Impossible';
+      document.getElementById('c90Rval').textContent = '− ' + fmtB(T) + ' mm';
+      document.getElementById('c90Rsub').textContent = `${C90_NOMS[outil]} · Ø${d} · R = ${fmtB(R)} · ${fmtB(angDeg)}° → ${fmtB(L)} − ${fmtB(T)} = ${rep2 >= 0 ? fmtB(rep2) : '!'} mm`;
 
-      dessinerC90Flat(L, R, rep2, d);
-      dessinerC90Bent(L, R, rep2, d);
+      dessinerC90Flat(L, R, T, rep2, d, a);
+      dessinerC90Bent(L, R, T, rep2, d, a, angDeg);
     }
 
-    function fmt90(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+    function fmt90(v) { return fmtB(v); }
 
-    function dessinerC90Flat(L, R, rep2, d) {
+    function dessinerC90Flat(L, R, T, rep2, d, a) {
       const svg = document.getElementById('svgC90Flat');
       const x0 = 30, xMax = 500, tubeY = 105, tubeH = 18;
-      const longueur = Math.max(L + R * 0.9, R * 2, 50);
+      const arc = R * a;
+      const longueur = Math.max(Math.max(rep2, 0) + arc + Math.max(R * 0.6, 30), L + 30, 50);
       const s = (xMax - x0) / longueur;
       const X = mm => x0 + mm * s;
       const x1 = X(L), x2 = X(Math.max(rep2, 0));
 
-      const repere = (x, col, txt, y, niveau) => `
+      const repere = (x, col, txt, y) => `
         <line x1="${x.toFixed(1)}" y1="${tubeY - tubeH / 2 - 6}" x2="${x.toFixed(1)}" y2="${tubeY + tubeH / 2 + 6}" stroke="${col}" stroke-width="2.5"/>
         ${drawBadge(x, y, txt, col, 0)}`;
       const cote = (xa, xb, y, col, txt) => `
@@ -3115,56 +3148,73 @@
         ${drawBadge((xa + xb) / 2, y + 4, txt, col, 0)}`;
 
       svg.innerHTML = `
-        ${drawBadge(80, 196, `Cu Ø${d} • R = ${fmt90(R)} mm`, '#f97316', 0)}
         <rect x="${x0}" y="${tubeY - tubeH / 2}" width="${xMax - x0}" height="${tubeH}" rx="3" fill="#b45309" stroke="#f97316" stroke-width="1.5"/>
+        ${rep2 >= 0 ? `<rect x="${x2.toFixed(1)}" y="${tubeY - tubeH / 2}" width="${(arc * s).toFixed(1)}" height="${tubeH}" fill="#facc15" opacity="0.3"/>` : ''}
         <line x1="${x0}" y1="${tubeY}" x2="${xMax}" y2="${tubeY}" stroke="#f8fafc" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
         ${drawBadge(x0 + 16, tubeY - 24, 'Bout', '#94a3b8', 0)}
-        ${rep2 >= 0 ? repere(x2, '#f97316', `Repère 2 : ${fmt90(rep2)}`, tubeY - 26) : ''}
-        ${repere(x1, '#10b981', `Repère 1 : ${fmt90(L)}`, tubeY - 46)}
-        ${cote(x0, x1, tubeY + 58, '#10b981', `L = ${fmt90(L)} mm`)}
-        ${rep2 >= 0 ? cote(x0, x2, tubeY + 36, '#f97316', `L − R = ${fmt90(rep2)} mm`) : ''}
-        ${rep2 >= 0 ? cote(x2, x1, tubeY - 80, '#facc15', `R = ${fmt90(R)}`) : ''}
+        ${rep2 >= 0 ? repere(x2, '#f97316', `Repère 2 : ${fmtB(rep2)}`, tubeY - 26) : ''}
+        ${repere(x1, '#10b981', `Repère 1 : ${fmtB(L)}`, tubeY - 46)}
+        ${cote(x0, x1, tubeY + 58, '#10b981', `L = ${fmtB(L)} mm`)}
+        ${rep2 >= 0 ? cote(x0, x2, tubeY + 36, '#f97316', `L − T = ${fmtB(rep2)} mm`) : ''}
+        ${rep2 >= 0 ? cote(x2, x1, tubeY - 80, '#facc15', `T = ${fmtB(T)}`) : ''}
+        ${drawBadge(80, 196, `Cu Ø${d} • R = ${fmtB(R)} mm`, '#f97316', 0)}
       `;
     }
 
-    function dessinerC90Bent(L, R, rep2, d) {
+    function dessinerC90Bent(L, R, T, rep2, d, a, angDeg) {
       const svg = document.getElementById('svgC90Bent');
-      const x0 = 40, yBase = 230;
-      const branche = Math.max(R * 0.8, 30);
-      const s = Math.min(380 / Math.max(L + 30, 1), 170 / Math.max(R + branche, 1));
-      const X = mm => x0 + mm * s;
-      const rP = R * s;
-      const xt = X(Math.max(rep2, 0));            // début du cintre (repère 2)
-      const xAxe = xt + rP;                        // axe de la branche verticale
-      const yCentre = yBase - rP;
-      const yHaut = yCentre - branche * s;
-      const tubePath = `M${x0} ${yBase} H${xt.toFixed(1)} A${rP.toFixed(1)} ${rP.toFixed(1)} 0 0 0 ${xAxe.toFixed(1)} ${yCentre.toFixed(1)} V${yHaut.toFixed(1)}`;
-      const ep = Math.max(d * s, 5);
-
+      if (rep2 < 0) { svg.innerHTML = `<text x="265" y="140" fill="#94a3b8" font-size="14" text-anchor="middle">Cote L trop petite : voir l'alerte</text>`; return; }
+      const sa = Math.sin(a), ca = Math.cos(a);
+      const branche = Math.max(R * 0.9, 40);
+      // Géométrie en mm (y vers le haut)
+      const t = [rep2, 0];
+      const e = [rep2 + R * sa, R - R * ca];
+      const fin = [e[0] + branche * ca, e[1] + branche * sa];
+      const S = [L, 0];
+      const pts = [[0, 0], t, e, fin, S];
+      const minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
+      const minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+      const s = Math.min(420 / Math.max(maxX - minX, 1), 180 / Math.max(maxY - minY, 1));
+      const ox = 50 - minX * s, oy = 225 + minY * s;
+      const P = p => [ox + p[0] * s, oy - p[1] * s];
+      const f = p => P(p).map(v => v.toFixed(1)).join(' ');
+      const rp = (R * s).toFixed(1);
+      const largeArc = a > Math.PI ? 1 : 0;
+      const path = `M${f([0, 0])} L${f(t)} A${rp} ${rp} 0 ${largeArc} 0 ${f(e)} L${f(fin)}`;
+      const ep = Math.max(d * s, 6);
+      const [bx, by] = P([0, 0]), [sx, sy] = P(S), [cx, cy] = P([rep2, R]), [tx, ty] = P(t), [fx, fy] = P(fin);
+      const rA = 28;
       svg.innerHTML = `
-        <path d="${tubePath}" fill="none" stroke="#f97316" stroke-width="${ep.toFixed(1)}" stroke-linejoin="round"/>
-        <path d="${tubePath}" fill="none" stroke="#b45309" stroke-width="${Math.max(ep - 3, 2).toFixed(1)}" stroke-linejoin="round"/>
-        <path d="${tubePath}" fill="none" stroke="#f8fafc" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
-
-        <!-- Axe de la branche verticale -->
-        <line x1="${xAxe.toFixed(1)}" y1="${(yHaut - 8).toFixed(1)}" x2="${xAxe.toFixed(1)}" y2="${yBase + 26}" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="5 4"/>
-        ${drawBadge(xAxe, yHaut - 12, 'Axe', '#ef4444', 0)}
-
+        <defs>
+          <linearGradient id="c90TubeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdba74"/><stop offset="0.5" stop-color="#ea580c"/><stop offset="1" stop-color="#7c2d12"/>
+          </linearGradient>
+        </defs>
+        <!-- Axes prolongés jusqu'au sommet -->
+        <line x1="${bx}" y1="${by}" x2="${(sx + 30).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <!-- Tube en relief -->
+        <path d="${path}" fill="none" stroke="#7c2d12" stroke-width="${(ep + 3).toFixed(1)}" stroke-linejoin="round"/>
+        <path d="${path}" fill="none" stroke="#ea580c" stroke-width="${ep.toFixed(1)}" stroke-linejoin="round"/>
+        <path d="${path}" fill="none" stroke="#fdba74" stroke-width="${(ep * 0.28).toFixed(1)}" stroke-linejoin="round" opacity="0.85" transform="translate(0,${(-ep * 0.2).toFixed(1)})"/>
+        <!-- Sommet + angle -->
+        <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#ef4444"/>
+        ${drawBadge(sx + 6, sy + 22, 'Sommet', '#ef4444', 0)}
+        <path d="M${(sx + rA).toFixed(1)} ${sy.toFixed(1)} A${rA} ${rA} 0 0 0 ${(sx + rA * ca).toFixed(1)} ${(sy - rA * sa).toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2"/>
+        ${drawBadge(sx + rA + 24, sy - 12, `${fmtB(angDeg)}°`, '#a855f7', 0)}
         <!-- Rayon R -->
-        <circle cx="${xt.toFixed(1)}" cy="${yCentre.toFixed(1)}" r="3" fill="#facc15"/>
-        <line x1="${xt.toFixed(1)}" y1="${yCentre.toFixed(1)}" x2="${(xt + rP * Math.cos(Math.PI / 4)).toFixed(1)}" y2="${(yCentre + rP * Math.sin(Math.PI / 4)).toFixed(1)}" stroke="#facc15" stroke-width="1.6"/>
-        ${drawBadge(xt - 4, yCentre - 10, `R = ${fmt90(R)}`, '#facc15', 0)}
-
-        <!-- Repère 2 = début du cintre -->
-        <line x1="${xt.toFixed(1)}" y1="${yBase - ep / 2 - 6}" x2="${xt.toFixed(1)}" y2="${yBase + ep / 2 + 6}" stroke="#f97316" stroke-width="2.5"/>
-        ${drawBadge(xt, yBase - ep / 2 - 14, 'Repère 2', '#f97316', 0)}
-
-        <!-- Cote L : bout → axe -->
-        <line x1="${x0}" y1="${yBase + 36}" x2="${xAxe.toFixed(1)}" y2="${yBase + 36}" stroke="#10b981" stroke-width="1.6"/>
-        <line x1="${x0}" y1="${yBase + 30}" x2="${x0}" y2="${yBase + 42}" stroke="#10b981" stroke-width="1.6"/>
-        <line x1="${xAxe.toFixed(1)}" y1="${yBase + 30}" x2="${xAxe.toFixed(1)}" y2="${yBase + 42}" stroke="#10b981" stroke-width="1.6"/>
-        ${drawBadge((x0 + xAxe) / 2, yBase + 40, `L = ${fmt90(L)} mm`, '#10b981', 0)}
-        ${drawBadge(x0 + 6, yBase - ep / 2 - 14, 'Bout', '#94a3b8', 0)}
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="#facc15"/>
+        <line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#facc15" stroke-width="1.4" stroke-dasharray="3 3"/>
+        ${drawBadge(cx - 6, cy - 10, `R = ${fmtB(R)}`, '#facc15', 0)}
+        <!-- Repère 2 -->
+        <line x1="${tx.toFixed(1)}" y1="${(ty - ep / 2 - 6).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${(ty + ep / 2 + 6).toFixed(1)}" stroke="#f97316" stroke-width="2.5"/>
+        ${drawBadge(tx - 30, ty - ep / 2 - 14, 'Repère 2', '#f97316', 0)}
+        <!-- Cote L : bout → sommet -->
+        <line x1="${bx}" y1="${by + 40}" x2="${sx.toFixed(1)}" y2="${by + 40}" stroke="#10b981" stroke-width="1.6"/>
+        <line x1="${bx}" y1="${by + 34}" x2="${bx}" y2="${by + 46}" stroke="#10b981" stroke-width="1.6"/>
+        <line x1="${sx.toFixed(1)}" y1="${by + 34}" x2="${sx.toFixed(1)}" y2="${by + 46}" stroke="#10b981" stroke-width="1.6"/>
+        ${drawBadge((bx + sx) / 2, by + 44, `L = ${fmtB(L)} mm`, '#10b981', 0)}
+        ${drawBadge(bx + 16, by - ep / 2 - 14, 'Bout', '#94a3b8', 0)}
       `;
     }
 
@@ -3340,7 +3390,7 @@
        ===================================================================== */
     const OUTILS = [
       { id: 'chapeau', icone: '🎩', nom: 'Chapeau de gendarme', description: 'Contourner un obstacle : épure, tableau, chantier' },
-      { id: 'cintrage90', icone: '📐', nom: 'Cintrage à 90°', description: 'Position des repères selon le rayon de la forme' },
+      { id: 'cintrage90', icone: '📐', nom: 'Cintrage simple', description: 'Un cintrage, angle au choix (90° par défaut)' },
       { id: 'baionnette', icone: '↗️', nom: 'Baïonnette', description: 'Décaler un tube parallèlement, angle au choix' }
     ];
 
