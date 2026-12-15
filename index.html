@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.34</span>
+    <span>v3.35</span>
   </header>
 
   <!-- =====================================================================
@@ -862,6 +862,18 @@
           </div>
         </div>
       </div>
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">3. Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="ep3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('ep3d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'ep3d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'ep3d')">－</button>
+        </div>
+      </div>
     </div>
 
     <!-- =====================================================================
@@ -917,9 +929,9 @@
         </div>
         <div id="cx3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <button class="btn-retour" style="margin:0;" onclick="vue3dReset()">↺ Recentrer</button>
-          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8)">＋</button>
-          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25)">－</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('cx3d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'cx3d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'cx3d')">－</button>
         </div>
       </div>
     </div>
@@ -1179,6 +1191,19 @@
         </div>
       </div>
     </div>
+
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">3. Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="c903d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('c903d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'c903d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'c903d')">－</button>
+        </div>
+      </div>
   </div><!-- /outil-cintrage90 -->
 
   <!-- =====================================================================
@@ -1297,6 +1322,19 @@
         Mesures depuis le bout du tube. Aligner chaque repère sur le <strong>début de la forme</strong> de la cintreuse. Pour le 2e cintrage, tourner le tube d'un demi-tour sur lui-même pour que les deux branches restent parallèles.
       </div>
     </div>
+
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">3. Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="ba3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('ba3d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'ba3d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'ba3d')">－</button>
+        </div>
+      </div>
   </div><!-- /outil-baionnette -->
   </section><!-- /section-outils -->
 
@@ -1564,6 +1602,12 @@
         H, H_hors_tout, L_proj, L_dev, perte, dObs, dCuivre, R,
         alphaRad, alphaDeg, L_arc, L_arc_sommet, L_straight_mid, t0
       });
+
+      // Aperçu 3D : 3 formes tangentes
+      const segs3 = [];
+      if (t0 > 0) segs3.push({ k: 'L', L: t0 });
+      segs3.push({ k: 'A', ang: alphaRad }, { k: 'A', ang: -2 * alphaRad }, { k: 'A', ang: alphaRad }, { k: 'L', L: Math.max(R * 1.2, 50) });
+      majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: Math.max(t0, 0) + R * Math.sin(alphaRad) * 2, y: 0, d: dObs }] }, 'ep3d');
     }
 
     function dessinerEpureFlat(p) {
@@ -1789,7 +1833,42 @@
        MOTEUR ÉPURE GÉNÉRIQUE pour les chapeaux complexes
        Le tube est décrit par une suite de segments : droite (L) ou arc (angle, R)
        ===================================================================== */
-    let d3rot = null;
+    /* Géométrie 3D commune à tous les outils : parcours d'une suite de droites / arcs */
+    const v3 = {
+      add: (u, w) => [u[0] + w[0], u[1] + w[1], u[2] + w[2]],
+      sub: (u, w) => [u[0] - w[0], u[1] - w[1], u[2] - w[2]],
+      mul: (u, k) => [u[0] * k, u[1] * k, u[2] * k],
+      cross: (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
+      dot: (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2],
+      rot: (u, k, phi) => { // Rodrigues : rotation de u autour de l'axe unitaire k
+        const c = Math.cos(phi), sn = Math.sin(phi), kxu = v3.cross(k, u), kdu = v3.dot(k, u);
+        return [u[0] * c + kxu[0] * sn + k[0] * kdu * (1 - c), u[1] * c + kxu[1] * sn + k[1] * kdu * (1 - c), u[2] * c + kxu[2] * sn + k[2] * kdu * (1 - c)];
+      }
+    };
+    const d3rot = v3.rot;
+    function parcourirSegments(segs, R) {
+      let s = 0, P3 = [0, 0, 0], Tg = [1, 0, 0];
+      segs.forEach(sg => {
+        sg.s0 = s; sg.P0 = P3; sg.T0 = Tg; sg.p0 = [P3[0], P3[1]];
+        if (sg.k === 'L') {
+          P3 = v3.add(P3, v3.mul(Tg, sg.L)); s += sg.L;
+        } else {
+          let A = sg.axe || [0, 0, sg.ang > 0 ? 1 : -1];
+          if (sg.vers) { const cr = v3.cross(Tg, sg.vers), n = Math.hypot(...cr) || 1; A = v3.mul(cr, 1 / n); }
+          const phi = Math.abs(sg.ang);
+          const C = v3.add(P3, v3.mul(v3.cross(A, Tg), R));
+          sg.A = A; sg.C = C; sg.phi = phi;
+          P3 = v3.add(C, v3.rot(v3.sub(P3, C), A, phi));
+          Tg = v3.rot(Tg, A, phi);
+          s += phi * R;
+          sg.c = [C[0], C[1]];
+          sg.planXY = Math.abs(A[2]) > 0.5;
+        }
+        sg.P1 = P3; sg.p1 = [P3[0], P3[1]];
+        sg.s1 = s;
+      });
+      return s;
+    }
     function basculerTableauReperes() {
       const bloc = document.getElementById('cxTableBloc'), fl = document.getElementById('cxFleche');
       const ferme = bloc.style.display !== 'none';
@@ -1802,7 +1881,7 @@
       const casse = t === 'casse' || t === 'double_casse';
       document.getElementById('view-epure').style.display = 'none';
       document.getElementById('view-complexe').style.display = 'block';
-      if (window.THREE && V3D.renderer) setTimeout(construire3D, 50);
+      setTimeout(rafraichir3DVisibles, 50);
       document.getElementById('msgWarningEpure').style.display = 'none';
 
       const dCu = parseFloat(document.getElementById('diamCuivre').value) || 14;
@@ -1930,40 +2009,7 @@
       wb.style.display = warns.length ? 'block' : 'none';
       wb.innerHTML = warns.map(w => '⚠️ ' + w).join('<br>');
 
-      // Parcours : positions développées + géométrie 3D (projection X/Y pour les schémas)
-      const v3 = {
-        add: (u, w) => [u[0] + w[0], u[1] + w[1], u[2] + w[2]],
-        sub: (u, w) => [u[0] - w[0], u[1] - w[1], u[2] - w[2]],
-        mul: (u, k) => [u[0] * k, u[1] * k, u[2] * k],
-        cross: (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
-        dot: (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2],
-        rot: (u, k, phi) => { // Rodrigues : rotation de u autour de l'axe unitaire k
-          const c = Math.cos(phi), sn = Math.sin(phi), kxu = v3.cross(k, u), kdu = v3.dot(k, u);
-          return [u[0] * c + kxu[0] * sn + k[0] * kdu * (1 - c), u[1] * c + kxu[1] * sn + k[1] * kdu * (1 - c), u[2] * c + kxu[2] * sn + k[2] * kdu * (1 - c)];
-        }
-      };
-      let s = 0, P3 = [0, 0, 0], Tg = [1, 0, 0];
-      segs.forEach(sg => {
-        sg.s0 = s; sg.P0 = P3; sg.T0 = Tg; sg.p0 = [P3[0], P3[1]];
-        if (sg.k === 'L') {
-          P3 = v3.add(P3, v3.mul(Tg, sg.L)); s += sg.L;
-        } else {
-          let A = sg.axe || [0, 0, sg.ang > 0 ? 1 : -1];
-          if (sg.vers) { const cr = v3.cross(Tg, sg.vers), n = Math.hypot(...cr) || 1; A = v3.mul(cr, 1 / n); }
-          const phi = Math.abs(sg.ang);
-          const C = v3.add(P3, v3.mul(v3.cross(A, Tg), R));
-          sg.A = A; sg.C = C; sg.phi = phi;
-          P3 = v3.add(C, v3.rot(v3.sub(P3, C), A, phi));
-          Tg = v3.rot(Tg, A, phi);
-          s += phi * R;
-          sg.c = [C[0], C[1]];
-          sg.planXY = Math.abs(A[2]) > 0.5;
-        }
-        sg.P1 = P3; sg.p1 = [P3[0], P3[1]];
-        sg.s1 = s;
-      });
-      d3rot = v3.rot;
-      const total = s;
+      const total = parcourirSegments(segs, R);
 
       // Positions développées des axes des tuyaux
       const axesDev = obs.map(o => {
@@ -2049,117 +2095,125 @@
       const angTxt = [...new Set(chapeaux.map(c => deg(c.marche ? c.a1 : c.al) + '°'))].join(' / ');
       dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, angTxt, perteTot, dbl });
       dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse });
-      majApercu3D({ segs, obs, R, dCu, total });
+      majApercu3D({ segs, obs, R, dCu, total }, 'cx3d');
     }
 
     /* =====================================================================
        APERÇU 3D (three.js, chargé à la demande)
        ===================================================================== */
-    const V3D = { lib: null, chargement: false, renderer: null, scene: null, camera: null, groupe: null, data: null,
-                  rotX: 0.45, rotY: -0.55, dist: 1, distBase: 1, drag: null, timer: null };
+    const VUES3D = {};
+    let chargement3D = false;
+    function etat3D(id) {
+      if (!VUES3D[id]) VUES3D[id] = { id, renderer: null, scene: null, camera: null, groupe: null, data: null, rotX: 0.45, rotY: -0.55, dist: 1, distBase: 1, drag: null, timer: null };
+      return VUES3D[id];
+    }
 
-    function majApercu3D(data) {
-      V3D.data = data;
+    // data = { segs (droites / arcs), R, dCu, obs: [{x, y, d}] }
+    function majApercu3D(data, id = 'cx3d') {
+      const V = etat3D(id);
+      V.data = data;
+      if (!data.total) data.total = parcourirSegments(data.segs, data.R);
       if (!window.THREE) {
-        if (!V3D.chargement) {
-          V3D.chargement = true;
+        if (!chargement3D) {
+          chargement3D = true;
           const sc = document.createElement('script');
           sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-          sc.onload = () => construire3D();
-          sc.onerror = () => { document.getElementById('cx3d').innerHTML = '<div class="vue-3d-msg">Aperçu 3D indisponible (connexion internet nécessaire).</div>'; };
+          sc.onload = () => Object.keys(VUES3D).forEach(k => construire3D(k));
+          sc.onerror = () => Object.keys(VUES3D).forEach(k => { const el = document.getElementById(k); if (el) el.innerHTML = '<div class="vue-3d-msg">Aperçu 3D indisponible (connexion internet nécessaire).</div>'; });
           document.head.appendChild(sc);
         }
         return;
       }
-      clearTimeout(V3D.timer);
-      V3D.timer = setTimeout(construire3D, 120);
+      clearTimeout(V.timer);
+      V.timer = setTimeout(() => construire3D(id), 120);
     }
 
-    function construire3D() {
-      const T3 = window.THREE, d = V3D.data, box = document.getElementById('cx3d');
-      if (!T3 || !d || box.offsetParent === null) return;
-      if (!V3D.renderer) {
+    function vider3D(id, msg) {
+      const V = etat3D(id);
+      V.data = null;
+      if (V.groupe && V.scene) { V.scene.remove(V.groupe); V.groupe = null; }
+      const el = document.getElementById(id);
+      if (el && !V.renderer) el.innerHTML = `<div class="vue-3d-msg">${msg}</div>`;
+      else if (V.renderer) V.renderer.clear();
+    }
+
+    function construire3D(id = 'cx3d') {
+      const T3 = window.THREE, V = etat3D(id), d = V.data, box = document.getElementById(id);
+      if (!T3 || !d || !box || box.offsetParent === null) return;
+      if (!V.renderer) {
         box.innerHTML = '';
-        V3D.renderer = new T3.WebGLRenderer({ antialias: true, alpha: true });
-        V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        box.appendChild(V3D.renderer.domElement);
-        V3D.scene = new T3.Scene();
-        V3D.camera = new T3.PerspectiveCamera(35, 1, 1, 20000);
-        V3D.scene.add(new T3.AmbientLight(0xffffff, 0.55));
-        const l1 = new T3.DirectionalLight(0xffffff, 0.9); l1.position.set(1, 2, 3); V3D.scene.add(l1);
-        const l2 = new T3.DirectionalLight(0xffe0c0, 0.35); l2.position.set(-2, -1, -1); V3D.scene.add(l2);
-        const el = V3D.renderer.domElement;
-        el.addEventListener('pointerdown', e => { V3D.drag = { x: e.clientX, y: e.clientY, rx: V3D.rotX, ry: V3D.rotY }; el.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+        V.renderer = new T3.WebGLRenderer({ antialias: true, alpha: true });
+        V.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        box.appendChild(V.renderer.domElement);
+        V.scene = new T3.Scene();
+        V.camera = new T3.PerspectiveCamera(35, 1, 1, 20000);
+        V.scene.add(new T3.AmbientLight(0xffffff, 0.55));
+        const l1 = new T3.DirectionalLight(0xffffff, 0.9); l1.position.set(1, 2, 3); V.scene.add(l1);
+        const l2 = new T3.DirectionalLight(0xffe0c0, 0.35); l2.position.set(-2, -1, -1); V.scene.add(l2);
+        const el = V.renderer.domElement;
+        el.addEventListener('pointerdown', e => { V.drag = { x: e.clientX, y: e.clientY, rx: V.rotX, ry: V.rotY }; el.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
         el.addEventListener('pointermove', e => {
-          if (!V3D.drag) return;
-          V3D.rotY = V3D.drag.ry + (e.clientX - V3D.drag.x) * 0.01;
-          V3D.rotX = Math.max(-1.5, Math.min(1.5, V3D.drag.rx + (e.clientY - V3D.drag.y) * 0.01));
-          rendre3D();
+          if (!V.drag) return;
+          V.rotY = V.drag.ry + (e.clientX - V.drag.x) * 0.01;
+          V.rotX = Math.max(-1.5, Math.min(1.5, V.drag.rx + (e.clientY - V.drag.y) * 0.01));
+          rendre3D(id);
         });
-        const fin = () => { V3D.drag = null; box.style.cursor = 'grab'; };
+        const fin = () => { V.drag = null; box.style.cursor = 'grab'; };
         el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
-        el.addEventListener('wheel', e => { e.preventDefault(); vue3dZoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
-        window.addEventListener('resize', () => rendre3D());
+        el.addEventListener('wheel', e => { e.preventDefault(); vue3dZoom(e.deltaY > 0 ? 1.1 : 0.9, id); }, { passive: false });
+        window.addEventListener('resize', () => rendre3D(id));
       }
-      if (V3D.groupe) {
-        V3D.scene.remove(V3D.groupe);
-        V3D.groupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      if (V.groupe) {
+        V.scene.remove(V.groupe);
+        V.groupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       }
       const g = new T3.Group();
-
-      // Courbe exacte du tube (droites + arcs) paramétrée par la longueur développée
       class CourbeTube extends T3.Curve {
         getPoint(t, cible = new T3.Vector3()) {
           const sv = Math.min(Math.max(t, 0), 1) * d.total;
-          let sg = d.segs.find(x => sv <= x.s1 + 1e-6) || d.segs[d.segs.length - 1];
+          const sg = d.segs.find(x => sv <= x.s1 + 1e-6) || d.segs[d.segs.length - 1];
           const u = sv - sg.s0;
           if (sg.k === 'L') return cible.set(sg.P0[0] + u * sg.T0[0], sg.P0[1] + u * sg.T0[1], sg.P0[2] + u * sg.T0[2]);
           const q = d3rot([sg.P0[0] - sg.C[0], sg.P0[1] - sg.C[1], sg.P0[2] - sg.C[2]], sg.A, u / d.R);
           return cible.set(sg.C[0] + q[0], sg.C[1] + q[1], sg.C[2] + q[2]);
         }
       }
-      const tube = new T3.Mesh(
-        new T3.TubeGeometry(new CourbeTube(), 600, d.dCu / 2, 20, false),
-        new T3.MeshStandardMaterial({ color: 0xc8733a, metalness: 0.55, roughness: 0.32 }));
-      g.add(tube);
-      // Bouchons aux extrémités
-      const mBout = new T3.MeshStandardMaterial({ color: 0x7c2d12, metalness: 0.4, roughness: 0.5 });
-      const c0 = new T3.Mesh(new T3.CircleGeometry(d.dCu / 2, 20), mBout); c0.rotation.y = -Math.PI / 2; g.add(c0);
-
-      // Tuyaux enjambés (perpendiculaires, axe Z)
-      d.obs.forEach(o => {
+      g.add(new T3.Mesh(new T3.TubeGeometry(new CourbeTube(), 600, d.dCu / 2, 20, false),
+        new T3.MeshStandardMaterial({ color: 0xc8733a, metalness: 0.55, roughness: 0.32 })));
+      const c0 = new T3.Mesh(new T3.CircleGeometry(d.dCu / 2, 20), new T3.MeshStandardMaterial({ color: 0x7c2d12, metalness: 0.4, roughness: 0.5 }));
+      c0.rotation.y = -Math.PI / 2; g.add(c0);
+      (d.obs || []).forEach(o => {
         const long = Math.max(140, d.R * 2.5);
         const cyl = new T3.Mesh(new T3.CylinderGeometry(o.d / 2, o.d / 2, long, 28),
           new T3.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.3, roughness: 0.55, transparent: true, opacity: 0.92 }));
         cyl.rotation.x = Math.PI / 2; cyl.position.set(o.x, o.y, 0); g.add(cyl);
       });
-
-      // Centrage
       const bb = new T3.Box3().setFromObject(g), centre = bb.getCenter(new T3.Vector3()), taille = bb.getSize(new T3.Vector3());
       g.children.forEach(o => o.position.sub(centre));
-      V3D.groupe = g; V3D.scene.add(g);
-      // Cadrage : toute la sphère englobante tient dans l'écran, quelle que soit la rotation
-      const rayon = taille.length() / 2, boxEl = document.getElementById('cx3d');
-      const aspect = (boxEl.clientWidth || 340) / (boxEl.clientHeight || 300);
-      const fovV = V3D.camera.fov * Math.PI / 180, fovH = 2 * Math.atan(Math.tan(fovV / 2) * aspect);
-      V3D.distBase = rayon / Math.sin(Math.min(fovV, fovH) / 2) * 1.02;
-      V3D.dist = V3D.distBase;
-      rendre3D();
+      V.groupe = g; V.scene.add(g);
+      const rayon = taille.length() / 2;
+      const aspect = (box.clientWidth || 340) / (box.clientHeight || 300);
+      const fovV = V.camera.fov * Math.PI / 180, fovH = 2 * Math.atan(Math.tan(fovV / 2) * aspect);
+      V.distBase = rayon / Math.sin(Math.min(fovV, fovH) / 2) * 1.02;
+      V.dist = V.distBase;
+      rendre3D(id);
     }
 
-    function rendre3D() {
-      if (!V3D.renderer || !V3D.groupe) return;
-      const box = document.getElementById('cx3d');
+    function rendre3D(id = 'cx3d') {
+      const V = etat3D(id);
+      if (!V.renderer || !V.groupe) return;
+      const box = document.getElementById(id);
       const w = box.clientWidth || 340, h = box.clientHeight || 300;
-      V3D.renderer.setSize(w, h, false);
-      V3D.camera.aspect = w / h; V3D.camera.updateProjectionMatrix();
-      V3D.groupe.rotation.set(V3D.rotX, V3D.rotY, 0);
-      V3D.camera.position.set(0, 0, V3D.dist); V3D.camera.lookAt(0, 0, 0);
-      V3D.renderer.render(V3D.scene, V3D.camera);
+      V.renderer.setSize(w, h, false);
+      V.camera.aspect = w / h; V.camera.updateProjectionMatrix();
+      V.groupe.rotation.set(V.rotX, V.rotY, 0);
+      V.camera.position.set(0, 0, V.dist); V.camera.lookAt(0, 0, 0);
+      V.renderer.render(V.scene, V.camera);
     }
 
-    function vue3dReset() { V3D.rotX = 0.45; V3D.rotY = -0.55; V3D.dist = V3D.distBase; rendre3D(); }
-    function vue3dZoom(k) { V3D.dist = Math.max(V3D.distBase * 0.25, Math.min(V3D.distBase * 4, V3D.dist * k)); rendre3D(); }
+    function vue3dReset(id = 'cx3d') { const V = etat3D(id); V.rotX = 0.45; V.rotY = -0.55; V.dist = V.distBase; rendre3D(id); }
+    function vue3dZoom(k, id = 'cx3d') { const V = etat3D(id); V.dist = Math.max(V.distBase * 0.25, Math.min(V.distBase * 4, V.dist * k)); rendre3D(id); }
+    function rafraichir3DVisibles() { if (window.THREE) Object.keys(VUES3D).forEach(k => { if (VUES3D[k].data) construire3D(k); }); }
 
     function dessinerCxFlat(g) {
       const svg = document.getElementById('svgCxFlat');
@@ -3795,6 +3849,12 @@
 
       dessinerC90Flat(L, R, T, rep2, d, a);
       dessinerC90Bent(L, R, T, rep2, d, a, angDeg);
+      if (rep2 >= 0) {
+        const segs3 = [];
+        if (rep2 > 0) segs3.push({ k: 'L', L: rep2 });
+        segs3.push({ k: 'A', ang: a }, { k: 'L', L: Math.max(R * 1.5, 80) });
+        majApercu3D({ segs: segs3, R, dCu: d, obs: [] }, 'c903d');
+      } else vider3D('c903d', 'Cote L trop petite');
     }
 
     function fmt90(v) { return fmtB(v); }
@@ -3956,6 +4016,14 @@
       document.getElementById('baTsub').textContent = `${C90_NOMS[outil]} · Ø${d} · R = ${fmtB(R)} · ${fmtB(angDeg)}°`;
 
       dessinerBaFlat({ X, T, R, a, rep1, rep2, arc, d, ok });
+      if (ok) {
+        const segs3 = [];
+        if (rep1 > 0) segs3.push({ k: 'L', L: rep1 });
+        segs3.push({ k: 'A', ang: a });
+        if (droite > 0) segs3.push({ k: 'L', L: droite });
+        segs3.push({ k: 'A', ang: -a }, { k: 'L', L: Math.max(R * 1.2, 60) });
+        majApercu3D({ segs: segs3, R, dCu: d, obs: [] }, 'ba3d');
+      } else vider3D('ba3d', 'Cotes impossibles : voir l\'alerte');
       dessinerBaBent({ X, T, R, a, H, angDeg, droite, d, ok, avancee });
     }
 
@@ -4105,7 +4173,7 @@
           el.hidden = !(outilOk && el.id === 'outil-' + outilId);
         });
         if (!outilOk) afficherAccueilOutils();
-        if (outilId === 'chapeau' && window.THREE && V3D.data) setTimeout(construire3D, 60);
+        setTimeout(rafraichir3DVisibles, 60);
         window.scrollTo(0, 0);
       }
     }
