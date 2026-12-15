@@ -582,7 +582,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.29</span>
+    <span>v3.30</span>
   </header>
 
   <!-- =====================================================================
@@ -740,8 +740,8 @@
 
       <!-- Paramètres CASSE -->
       <div id="params-casse" style="display:none; margin-top:14px;">
-        <div class="grid-2">
-          <div class="form-group" style="margin-bottom:0;">
+        <div>
+          <div class="form-group" style="margin-bottom:0; display:none;">
             <label for="cgCasse" id="lblCasse">Axe obstacle → axe de la branche à 90° (mm)</label>
             <input type="number" id="cgCasse" value="250" min="1" max="3000" oninput="calculer()">
           </div>
@@ -1785,7 +1785,7 @@
       const dec = memeNiv ? 0 : (parseFloat(document.getElementById('cgDecalage').value) || 0);
       const entraxe = Math.max(parseFloat(document.getElementById('cgEntraxe').value) || 0, 0);
       const dispo = document.getElementById('cgDisposition').value;
-      const Dcasse = Math.max(parseFloat(document.getElementById('cgCasse').value) || 0, 0);
+
 
       const warns = [];
       const hArcs = 2 * R * (1 - Math.cos(a));
@@ -1815,12 +1815,9 @@
       if (chapeaux.length === 2 && chapeaux[1].xStart < chapeaux[0].xEnd - 0.1) warns.push(`Les 2 chapeaux se chevauchent (entraxe trop petit) : choisis « Côte à côte ».`);
       const dernier = chapeaux[chapeaux.length - 1];
       const xRefCasse = obs[obs.length - 1].x;
-      const xCasse = xRefCasse + Dcasse;
-      if (casse && xCasse - R < dernier.xEnd - 0.1) warns.push(`La casse à 90° est trop proche du chapeau : il faut au moins ${fmtB(dernier.xEnd + R - xRefCasse)} mm.`);
+      let xCasse = 0, Dcasse = 0, thCasse = 0;
 
-      const wb = document.getElementById('msgWarningComplexe');
-      wb.style.display = warns.length ? 'block' : 'none';
-      wb.innerHTML = warns.map(w => '⚠️ ' + w).join('<br>');
+
 
       // Segments
       const segs = [];
@@ -1838,18 +1835,34 @@
         } else {
           segs.push({ k: 'A', ang: -2 * a, tag: 'arc', nom: `${pre}cintre central (${2 * aDeg}°)`, centreChap: c });
         }
-        addLine(c.Lmid, 'mid');
-        segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}dernier cintre (${aDeg}°)` });
+        const estDernier = i === chapeaux.length - 1;
+        if (casse && estDernier) {
+          // Casse directement sur la pente qui redescend.
+          // Sommet de la casse = point où l'axe de la pente rejoint le plan du tube d'arrivée.
+          const dir = document.getElementById('cgCasseDir').value;
+          const vers = { bas: [0, -1, 0], haut: [0, 1, 0], gauche: [0, 0, -1], droite: [0, 0, 1] }[dir];
+          const pente = [Math.cos(a), -Math.sin(a), 0];
+          thCasse = Math.acos(Math.max(-1, Math.min(1, pente[0] * vers[0] + pente[1] * vers[1] + pente[2] * vers[2])));
+          const Ta = R * Math.tan(a / 2), Tc = R * Math.tan(thCasse / 2);
+          xCasse = c.xEnd - Ta;
+          Dcasse = xCasse - xRefCasse;
+          const droitAvant = c.Lmid + Ta - Tc;
+          if (droitAvant < -0.1) warns.push(`La casse est trop serrée sur la pente (rayon trop grand pour cet angle) : passe sur un angle d'épure plus faible.`);
+          addLine(Math.max(droitAvant, 0), 'mid');
+          const thDeg = Math.round(thCasse * 180 / Math.PI * 10) / 10;
+          segs.push({ k: 'A', ang: thCasse, vers, tag: 'casse', nom: `casse (${fmtB(thDeg)}°)`, dir, Tc });
+          addLine(Math.max(R * 1.2, 50), 'fin');
+        } else {
+          addLine(c.Lmid, 'mid');
+          segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}dernier cintre (${aDeg}°)` });
+        }
         xCur = c.xEnd;
       });
-      if (casse) {
-        addLine(Math.max(xCasse - R - xCur, 0), 'avantCasse');
-        const dir = document.getElementById('cgCasseDir').value;
-        // Axe de rotation (sens de parcours = +X, haut = +Y, droite = +Z)
-        const axeCasse = { haut: [0, 0, 1], bas: [0, 0, -1], gauche: [0, 1, 0], droite: [0, -1, 0] }[dir];
-        segs.push({ k: 'A', ang: Math.PI / 2, axe: axeCasse, tag: 'casse', nom: 'casse à 90°', dir });
-        addLine(Math.max(R * 1.2, 50), 'fin');
-      } else addLine(Math.max(R * 1.2, 50), 'fin');
+      if (!casse) addLine(Math.max(R * 1.2, 50), 'fin');
+
+      const wb = document.getElementById('msgWarningComplexe');
+      wb.style.display = warns.length ? 'block' : 'none';
+      wb.innerHTML = warns.map(w => '⚠️ ' + w).join('<br>');
 
       // Parcours : positions développées + géométrie 3D (projection X/Y pour les schémas)
       const v3 = {
@@ -1869,7 +1882,8 @@
         if (sg.k === 'L') {
           P3 = v3.add(P3, v3.mul(Tg, sg.L)); s += sg.L;
         } else {
-          const A = sg.axe || [0, 0, sg.ang > 0 ? 1 : -1];
+          let A = sg.axe || [0, 0, sg.ang > 0 ? 1 : -1];
+          if (sg.vers) { const cr = v3.cross(Tg, sg.vers), n = Math.hypot(...cr) || 1; A = v3.mul(cr, 1 / n); }
           const phi = Math.abs(sg.ang);
           const C = v3.add(P3, v3.mul(v3.cross(A, Tg), R));
           sg.A = A; sg.C = C; sg.phi = phi;
@@ -1912,7 +1926,8 @@
       reps.forEach((r, i) => r.n = i + 1);
 
       // ---------- Résultats ----------
-      const perteTot = chapeaux.reduce((t, c) => t + c.perte, 0) + (casse ? (2 * R - Math.PI / 2 * R) : 0);
+      const sgK = segs.find(sg => sg.tag === 'casse');
+      const perteTot = casse ? (sgK.s0 + sgK.Tc) - xCasse : chapeaux.reduce((t, c) => t + c.perte, 0);
       const items = [];
       if (chapeaux.length === 1) {
         const c = chapeaux[0];
@@ -1920,16 +1935,17 @@
         items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
         items.push(['res-droit', 'Segment droit incliné', fmtB(c.Lmid) + ' mm', 'Entre cintres bas et haut']);
         if (c.plateau > 0) items.push(['res-droit', 'Plateau (dessus)', fmtB(c.plateau) + ' mm', 'Au-dessus des 2 tuyaux']);
-        items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
+        if (casse) items.push(['res-proj', 'Encombrement', fmtB(xCasse - c.xStart) + ' mm', 'Du 1er cintre au sommet de la casse']);
+        else items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
       } else {
         chapeaux.forEach((c, i) => {
           items.push(['res-hauteur', `Chapeau ${i + 1} : H`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · droit ${fmtB(c.Lmid)} mm`]);
         });
         items.push(['res-proj', 'Écart entre chapeaux', fmtB(chapeaux[1].xStart - chapeaux[0].xEnd) + ' mm', 'Partie droite entre les 2']);
-        items.push(['res-proj', 'Encombrement total', fmtB(chapeaux[1].xEnd - chapeaux[0].xStart) + ' mm', '']);
+        items.push(['res-proj', 'Encombrement total', fmtB((casse ? xCasse : chapeaux[1].xEnd) - chapeaux[0].xStart) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : '']);
       }
-      if (casse) items.push(['res-angle', 'Casse à 90° : sommet', fmtB(xCasse) + ' mm', `Depuis le bout (axe ${dbl ? 'tuyau 2' : 'obstacle'} + ${fmtB(Dcasse)})`]);
-      items.push(['span-2 res-perte', 'Perte de longueur totale', '+' + fmtB(perteTot) + ' mm', 'À ajouter à la longueur avant cintrage']);
+      if (casse) items.push(['res-angle', 'Sommet de la casse', fmtB(xCasse) + ' mm', `Depuis le bout, soit ${fmtB(Dcasse)} mm après l'axe ${dbl ? 'du tuyau 2' : 'de l\'obstacle'} · cintrer à ${fmtB(thCasse * 180 / Math.PI)}°`]);
+      items.push(['span-2 res-perte', 'Perte de longueur totale', '+' + fmtB(perteTot) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : 'À ajouter à la longueur avant cintrage']);
       document.getElementById('cxResults').innerHTML = items.map(([cls, l, v, sub]) =>
         `<div class="res-item ${cls}"><div class="res-label">${l}</div><div class="res-value">${v}</div>${sub ? `<div class="res-sub">${sub}</div>` : ''}</div>`).join('');
 
@@ -1938,7 +1954,7 @@
           .sort((u, v) => u.s - v.s)
           .map(r => `<tr${r.kind === 'axe' ? ' style="color:#fca5a5"' : r.kind === 'casse' ? ' style="color:#c4b5fd"' : ''}><td>${r.n}</td><td style="text-align:left">${r.txt}</td><td><strong>${fmtB(r.s)}</strong></td></tr>`).join('') + '</tbody>';
       const dirCasse = casse ? document.getElementById('cgCasseDir').value : '';
-      const conseilDir = { bas: 'dans le même plan que le chapeau, du côté opposé au chapeau', haut: 'dans le même plan que le chapeau, du même côté que le chapeau', gauche: 'tube tourné d\'un quart de tour pour que la branche parte vers la gauche (dans le sens de pose)', droite: 'tube tourné d\'un quart de tour pour que la branche parte vers la droite (dans le sens de pose)' }[dirCasse];
+      const conseilDir = { bas: 'dans le plan du chapeau, en continuant la descente (branche verticale vers le bas)', haut: 'dans le plan du chapeau, pour que la branche reparte à la verticale vers le haut', gauche: 'tube tourné d\'un quart de tour pour que la branche parte vers la gauche (dans le sens de pose)', droite: 'tube tourné d\'un quart de tour pour que la branche parte vers la droite (dans le sens de pose)' }[dirCasse];
       document.getElementById('cxNote').innerHTML = casse
         ? `Cintrer dans l'ordre des repères. Pour la casse, aligner le repère « Début casse » sur le <strong>début de la forme</strong>, ${conseilDir}.`
         : 'Cintrer dans l\'ordre des repères, en alignant le début de chaque cintre sur le <strong>début de la forme</strong>.';
@@ -2099,8 +2115,12 @@
       const rp = (R * sc).toFixed(1);
       let d = `M${f([0, 0])}`;
       g.segs.forEach(sg => {
-        if (sg.k === 'L' || !sg.planXY) d += ` L${f(sg.p1)}`;
-        else d += ` A${rp} ${rp} 0 0 ${sg.A[2] > 0 ? 0 : 1} ${f(sg.p1)}`;
+        if (sg.k === 'L') d += ` L${f(sg.p1)}`;
+        else if (sg.planXY) d += ` A${rp} ${rp} 0 0 ${sg.A[2] > 0 ? 0 : 1} ${f(sg.p1)}`;
+        else for (let k = 1; k <= 16; k++) {
+          const q = d3rot([sg.P0[0] - sg.C[0], sg.P0[1] - sg.C[1], sg.P0[2] - sg.C[2]], sg.A, sg.phi * k / 16);
+          d += ` L${f([sg.C[0] + q[0], sg.C[1] + q[1]])}`;
+        }
       });
       const ep = Math.max(g.dCu * sc, 5);
       let html = `
@@ -2137,8 +2157,7 @@
         const xr = Pp([g.xRefCasse, 0])[0], xk = Pp([g.xCasse, 0])[0];
         html += `<line x1="${xk.toFixed(1)}" y1="${(by - 8).toFixed(1)}" x2="${xk.toFixed(1)}" y2="${(yC + 40).toFixed(1)}" stroke="#a855f7" stroke-width="1.2" stroke-dasharray="4 3"/>`;
         html += `<line x1="${xr.toFixed(1)}" y1="${yC + 36}" x2="${xk.toFixed(1)}" y2="${yC + 36}" stroke="#a855f7" stroke-width="1.4"/>`;
-        html += drawBadge((xr + xk) / 2, yC + 40, `Casse : ${fmtB(g.Dcasse)}`, '#a855f7', 0);
-        html += drawBadge(xk - 36, by - 16, 'Casse 90°', '#a855f7', 0);
+        html += drawBadge((xr + xk) / 2, yC + 40, `Sommet casse : +${fmtB(g.Dcasse)}`, '#a855f7', 0);
       }
       // Casse hors du plan du dessin : ⊙ vers toi (droite) / ⊗ s'éloigne (gauche)
       const sgCasse = g.segs.find(sg => sg.tag === 'casse');
