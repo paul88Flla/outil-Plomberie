@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.36</span>
+    <span>v3.37</span>
   </header>
 
   <!-- =====================================================================
@@ -2013,10 +2013,25 @@
           segs.push({ k: 'A', ang: -2 * c.al, tag: 'arc', nom: `${pre}cintre central (${deg(2 * c.al)}°)`, centreChap: c });
         }
         const estDernier = i === chapeaux.length - 1;
-        const aF = c.marche ? c.a2 : c.al;
+        let aF = c.marche ? c.a2 : c.al;
         if (casse && estDernier) {
           // Casse : forme tangente à la forme du dessus, directement sur la pente qui redescend
           const dir = document.getElementById('cgCasseDir').value;
+          if (dir === 'gauche' || dir === 'droite') {
+            // La branche doit ressortir à la hauteur du tube d'arrivée (y = 0) :
+            // on arrête la forme du dessus plus tôt, à la pente phi qui donne y = 0 en sortie de casse
+            const dessus = segs[segs.length - 1];
+            parcourirSegments(segs, R);
+            const k = -dessus.C[1] / (R * Math.SQRT2);
+            if (k > -1 && k < 1) {
+              const phi = Math.acos(k) - Math.PI / 4;
+              if (phi > 0 && phi < aF) {
+                dessus.ang += aF - phi;
+                dessus.nom = dessus.nom.replace(/\([\d,.]+°\)/, `(${deg(Math.abs(dessus.ang))}°)`);
+                aF = phi;
+              }
+            }
+          }
           const vers = { bas: [0, -1, 0], haut: [0, 1, 0], gauche: [0, 0, -1], droite: [0, 0, 1] }[dir];
           const pente = [Math.cos(aF), -Math.sin(aF), 0];
           thCasse = Math.acos(Math.max(-1, Math.min(1, pente[0] * vers[0] + pente[1] * vers[1] + pente[2] * vers[2])));
@@ -2040,7 +2055,7 @@
       const axesDev = obs.map(o => {
         const c = chapeaux.find(ch => ch.obs.includes(o.n));
         const sgC = segs.find(sg => sg.centreChap === c);
-        if (sgC) return { n: o.n, s: (sgC.s0 + sgC.s1) / 2 };
+        if (sgC) return { n: o.n, s: sgC.s0 + R * c.al };
         // Sur le dessus du chapeau : point où le tube passe au droit de l'axe
         const sg = segs.find(x => x.tag !== 'casse' && x.p0[1] > 0.01 && x.p1[1] > 0.01 && x.p0[0] <= o.x + 1e-6 && x.p1[0] >= o.x - 1e-6)
                 || segs.find(x => x.tag !== 'casse' && Math.abs(x.p1[0] - o.x) < 0.05 && x.p1[1] > 0.01);
