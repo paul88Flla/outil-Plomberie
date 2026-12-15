@@ -586,7 +586,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.32</span>
+    <span>v3.33</span>
   </header>
 
   <!-- =====================================================================
@@ -692,14 +692,6 @@
 
       <!-- Paramètres spécifiques ÉPURE -->
       <div id="params-epure" class="grid-2" style="margin-bottom: 0;">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="angleEpure">Angle de l'épure</label>
-          <select id="angleEpure" onchange="calculer()">
-            <option value="30" selected>30° (doux / standard)</option>
-            <option value="45">45° (compact)</option>
-            <option value="15">15° (petit obstacle)</option>
-          </select>
-        </div>
 
         <div class="form-group" style="margin-bottom: 0;">
           <label for="longueurAxe" id="lblLongueurAxe">Axe obstacle depuis bout (mm)</label>
@@ -764,7 +756,7 @@
       <div id="msgWarningComplexe" class="warning-box"></div>
 
       <div id="msgWarningEpure" class="warning-box">
-        ⚠️ Avec ce rayon de forme (<span id="warnR">60</span> mm) et cet angle, les arcs se chevauchent (pas de segment droit possible). Passe sur un angle plus faible (ex. 15° ou 30°) ou utilise la méthode Chantier.
+        ⚠️ La hauteur H dépasse 2 × R (<span id="warnR">60</span> mm) : avec des formes tangentes, l'angle dépasserait 90°. Utilise une forme de plus grand rayon.
       </div>
 
       <div id="msgInfoTableau" class="info-box"></div>
@@ -1492,22 +1484,17 @@
        MÉTHODE 1 : ÉPURE (Visuel 1 : Barre à plat | Visuel 2 : Forme cintrée)
        ===================================================================== */
     function calculerEpure(dCuivre, R, dObs, jeu, H, H_hors_tout) {
-      const alphaDeg = parseFloat(document.getElementById('angleEpure').value) || 30;
-      const alphaRad = alphaDeg * (Math.PI / 180);
+      // Méthode épure : les 3 formes (rayon R) sont tangentes → pas de droite, l'angle découle de H et R
+      const alphaRad = Math.acos(Math.max(-1, Math.min(1, 1 - H / (2 * R))));
+      const alphaDeg = Math.round(alphaRad * 1800 / Math.PI) / 10;
       const distAxe = parseFloat(document.getElementById('longueurAxe').value) || 0;
 
       const hArcs = 2 * R * (1 - Math.cos(alphaRad));
       const warnBox = document.getElementById('msgWarningEpure');
       document.getElementById('warnR').textContent = R;
 
-      let L_straight_mid = 0;
-      if (H < hArcs - 0.1) {
-        warnBox.style.display = 'block';
-        L_straight_mid = 0;
-      } else {
-        warnBox.style.display = 'none';
-        L_straight_mid = Math.max(0, (H - hArcs) / Math.sin(alphaRad));
-      }
+      const L_straight_mid = 0;
+      warnBox.style.display = H > 2 * R ? 'block' : 'none';
 
       const L_arc = R * alphaRad;
       const L_arc_sommet = 2 * L_arc;
@@ -1790,8 +1777,6 @@
       const dCu = parseFloat(document.getElementById('diamCuivre').value) || 14;
       const R = Math.max(parseFloat(document.getElementById('rayonCintrage').value) || 60, 1);
       const jeu = Math.max(parseFloat(document.getElementById('jeuSecurite').value) || 0, 0);
-      const aDeg = parseFloat(document.getElementById('angleEpure').value) || 30;
-      const a = aDeg * Math.PI / 180;
       const x1 = Math.max(parseFloat(document.getElementById('longueurAxe').value) || 0, 0);
       const d1 = Math.max(parseFloat(document.getElementById('diamObstacle').value) || 0, 0);
       const memeDiam = document.getElementById('cgMemeDiam').checked;
@@ -1803,7 +1788,12 @@
 
 
       const warns = [];
-      const hArcs = 2 * R * (1 - Math.cos(a));
+      const deg = x => fmtB(x * 180 / Math.PI);
+      // Formes tangentes : angle imposé par la hauteur
+      const angTangent = Hc => {
+        if (Hc > 2 * R + 0.1) warns.push(`H = ${fmtB(Hc)} mm dépasse 2 × R : l'angle dépasserait 90°. Utilise une forme de plus grand rayon.`);
+        return Math.acos(Math.max(-1, Math.min(1, 1 - Hc / (2 * R))));
+      };
       const Hof = (dObs, y) => y + dObs / 2 + jeu + dCu / 2;
 
       // Obstacles (x = axe horizontal, y = niveau de l'axe par rapport à l'axe du tube)
@@ -1819,7 +1809,6 @@
         else {
           // Deux niveaux : même jeu au-dessus de chaque tuyau, section droite d'un dessus à l'autre
           const gam = Math.atan2(H2 - H1, entraxe);
-          if (Math.abs(gam) >= a - 0.01) warns.push(`Écart de hauteur trop grand pour cet entraxe avec une épure à ${aDeg}° : choisis un angle plus fort ou « Espacés ».`);
           chapeaux.push({ marche: true, H1, H2, gam, x1, x2: x1 + entraxe, obs: [1, 2], H: Math.max(H1, H2) });
         }
       }
@@ -1827,37 +1816,35 @@
 
       chapeaux.forEach(c => {
         if (c.marche) {
-          const g = Math.max(Math.min(c.gam, a - 0.01), -a + 0.01);
+          // 4 formes : montée, au-dessus du tuyau 1, au-dessus du tuyau 2, descente (formes tangentes)
+          const g = c.gam;
           const Q1 = [c.x1, c.H1], Q2 = [c.x2, c.H2];
           const C1 = [Q1[0] + R * Math.sin(g), Q1[1] - R * Math.cos(g)];
           const C2 = [Q2[0] + R * Math.sin(g), Q2[1] - R * Math.cos(g)];
-          // Angle de chaque côté : celui de l'épure, ou plus doux si le côté est trop bas (pas de droite)
           const angCote = (Cy, gLim) => {
-            let ang = a, L = (Cy + R * Math.cos(a) - R * (1 - Math.cos(a))) / Math.sin(a);
-            if (L < 0) { ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R)))); L = 0; }
-            if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Un côté du chapeau est trop bas pour ce rayon : vérifie les hauteurs.`); }
-            return [ang, L];
+            let ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R))));
+            if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`); }
+            return ang;
           };
-          [c.a1, c.Lmid1] = angCote(C1[1], Math.max(g, 0));
-          [c.a2, c.Lmid2] = angCote(C2[1], Math.max(-g, 0));
-          c.Lmid = c.Lmid2;
+          c.a1 = angCote(C1[1], Math.max(g, 0));
+          c.a2 = angCote(C2[1], Math.max(-g, 0));
+          c.Lmid1 = 0; c.Lmid2 = 0; c.Lmid = 0; c.al = c.a2;
           const A1 = [C1[0] - R * Math.sin(c.a1), C1[1] + R * Math.cos(c.a1)];
           const D2 = [C2[0] + R * Math.sin(c.a2), C2[1] + R * Math.cos(c.a2)];
-          c.xStart = A1[0] - c.Lmid1 * Math.cos(c.a1) - R * Math.sin(c.a1);
-          c.xEnd = D2[0] + c.Lmid2 * Math.cos(c.a2) + R * Math.sin(c.a2);
+          c.xStart = A1[0] - R * Math.sin(c.a1);
+          c.xEnd = D2[0] + R * Math.sin(c.a2);
           c.L12 = Math.hypot(c.x2 - c.x1, c.H2 - c.H1);
           c.g = g;
           c.Lproj = c.xEnd - c.xStart;
-          c.Ldev = R * c.a1 + R * (c.a1 - g) + R * (c.a2 + g) + R * c.a2 + c.Lmid1 + c.Lmid2 + c.L12;
+          c.Ldev = R * c.a1 + R * (c.a1 - g) + R * (c.a2 + g) + R * c.a2 + c.L12;
           c.perte = c.Ldev - c.Lproj;
           c.centre = (c.xStart + c.xEnd) / 2; c.plateau = c.L12;
           return;
         }
-        c.Lmid = (c.H - hArcs) / Math.sin(a);
-        if (c.Lmid < -0.1) warns.push(`Chapeau ${chapeaux.length > 1 ? chapeaux.indexOf(c) + 1 + ' ' : ''}: avec R = ${R} mm et ${aDeg}°, les arcs se chevauchent (H = ${c.H.toFixed(1)} mm). Passe sur un angle plus faible.`);
-        c.Lmid = Math.max(c.Lmid, 0);
-        c.Lproj = 4 * R * Math.sin(a) + 2 * c.Lmid * Math.cos(a) + c.plateau;
-        c.Ldev = 4 * R * a + 2 * c.Lmid + c.plateau;
+        c.al = angTangent(c.H);
+        c.Lmid = 0;
+        c.Lproj = 4 * R * Math.sin(c.al) + c.plateau;
+        c.Ldev = 4 * R * c.al + c.plateau;
         c.perte = c.Ldev - c.Lproj;
         c.xStart = c.centre - c.Lproj / 2;
         c.xEnd = c.centre + c.Lproj / 2;
@@ -1877,44 +1864,32 @@
       chapeaux.forEach((c, i) => {
         addLine(Math.max(c.xStart - xCur, 0), i === 0 ? 'depart' : 'entre');
         const pre = chapeaux.length > 1 ? `C${i + 1} ` : '';
-        const deg = x => fmtB(x * 180 / Math.PI);
-        segs.push({ k: 'A', ang: c.marche ? c.a1 : a, tag: 'arc', nom: `${pre}1er cintre (${c.marche ? deg(c.a1) : aDeg}°)` });
+        const a0 = c.marche ? c.a1 : c.al;
+        segs.push({ k: 'A', ang: a0, tag: 'arc', nom: `${pre}1er cintre (${deg(a0)}°)` });
         if (c.marche) {
-          addLine(c.Lmid1, 'mid');
           segs.push({ k: 'A', ang: c.g - c.a1, tag: 'arc', nom: `cintre au-dessus du tuyau 1 (${deg(c.a1 - c.g)}°)` });
           addLine(c.L12, 'plateau');
           segs.push({ k: 'A', ang: -c.a2 - c.g, tag: 'arc', nom: `cintre au-dessus du tuyau 2 (${deg(c.a2 + c.g)}°)` });
-        } else {
-        addLine(c.Lmid, 'mid');
-        if (c.plateau > 0) {
-          segs.push({ k: 'A', ang: -a, tag: 'arc', nom: `${pre}cintre haut (${aDeg}°)` });
+        } else if (c.plateau > 0) {
+          segs.push({ k: 'A', ang: -c.al, tag: 'arc', nom: `${pre}cintre au-dessus du tuyau 1 (${deg(c.al)}°)` });
           segs.push({ k: 'L', L: c.plateau, tag: 'plateau', chap: c });
-          segs.push({ k: 'A', ang: -a, tag: 'arc', nom: `${pre}cintre haut (${aDeg}°)` });
+          segs.push({ k: 'A', ang: -c.al, tag: 'arc', nom: `${pre}cintre au-dessus du tuyau 2 (${deg(c.al)}°)` });
         } else {
-          segs.push({ k: 'A', ang: -2 * a, tag: 'arc', nom: `${pre}cintre central (${2 * aDeg}°)`, centreChap: c });
-        }
+          segs.push({ k: 'A', ang: -2 * c.al, tag: 'arc', nom: `${pre}cintre central (${deg(2 * c.al)}°)`, centreChap: c });
         }
         const estDernier = i === chapeaux.length - 1;
+        const aF = c.marche ? c.a2 : c.al;
         if (casse && estDernier) {
-          // Casse directement sur la pente qui redescend.
-          // Sommet de la casse = point où l'axe de la pente rejoint le plan du tube d'arrivée.
+          // Casse : forme tangente à la forme du dessus, directement sur la pente qui redescend
           const dir = document.getElementById('cgCasseDir').value;
           const vers = { bas: [0, -1, 0], haut: [0, 1, 0], gauche: [0, 0, -1], droite: [0, 0, 1] }[dir];
-          const aF = c.a2 || a;
           const pente = [Math.cos(aF), -Math.sin(aF), 0];
           thCasse = Math.acos(Math.max(-1, Math.min(1, pente[0] * vers[0] + pente[1] * vers[1] + pente[2] * vers[2])));
-          const Ta = R * Math.tan(aF / 2), Tc = R * Math.tan(thCasse / 2);
-          xCasse = c.xEnd - Ta;
-          Dcasse = xCasse - xRefCasse;
-          const droitAvant = c.Lmid + Ta - Tc;
-          if (droitAvant < -0.1) warns.push(`La casse est trop serrée sur la pente (rayon trop grand pour cet angle) : passe sur un angle d'épure plus faible.`);
-          addLine(Math.max(droitAvant, 0), 'mid');
-          const thDeg = Math.round(thCasse * 180 / Math.PI * 10) / 10;
-          segs.push({ k: 'A', ang: thCasse, vers, tag: 'casse', nom: `casse (${fmtB(thDeg)}°)`, dir, Tc });
+          const Tc = R * Math.tan(thCasse / 2);
+          segs.push({ k: 'A', ang: thCasse, vers, tag: 'casse', nom: `casse (${deg(thCasse)}°)`, dir, Tc });
           addLine(Math.max(R * 1.2, 50), 'fin');
         } else {
-          addLine(c.Lmid, 'mid');
-          segs.push({ k: 'A', ang: c.a2 || a, tag: 'arc', nom: `${pre}dernier cintre (${c.a2 ? deg(c.a2) : aDeg}°)` });
+          segs.push({ k: 'A', ang: aF, tag: 'arc', nom: `${pre}dernier cintre (${deg(aF)}°)` });
         }
         xCur = c.xEnd;
       });
@@ -1991,6 +1966,11 @@
 
       // ---------- Résultats ----------
       const sgK = segs.find(sg => sg.tag === 'casse');
+      let hBranche = 0;
+      if (sgK) {
+        const K = [sgK.P0[0] + sgK.Tc * sgK.T0[0], sgK.P0[1] + sgK.Tc * sgK.T0[1]];
+        xCasse = K[0]; hBranche = K[1]; Dcasse = xCasse - xRefCasse;
+      }
       const perteTot = casse ? (sgK.s0 + sgK.Tc) - xCasse : chapeaux.reduce((t, c) => t + c.perte, 0);
       const items = [];
       if (chapeaux.length === 1) {
@@ -2002,19 +1982,25 @@
         } else {
         items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
         items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
-        items.push(['res-droit', 'Segment droit incliné', fmtB(c.Lmid) + ' mm', 'Entre cintres bas et haut']);
+        items.push(['res-angle', 'Angle (formes tangentes)', fmtB(c.al * 180 / Math.PI) + '°', `Sommet : ${fmtB(2 * c.al * 180 / Math.PI)}°`]);
         if (c.plateau > 0) items.push(['res-droit', 'Plateau (dessus)', fmtB(c.plateau) + ' mm', 'Au-dessus des 2 tuyaux']);
         }
         if (casse) items.push(['res-proj', 'Encombrement', fmtB(xCasse - c.xStart) + ' mm', 'Du 1er cintre au sommet de la casse']);
         else items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
       } else {
         chapeaux.forEach((c, i) => {
-          items.push(['res-hauteur', `Chapeau ${i + 1} : H`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · droit ${fmtB(c.Lmid)} mm`]);
+          items.push(['res-hauteur', `Chapeau ${i + 1} : H`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · angle ${fmtB(c.al * 180 / Math.PI)}°`]);
         });
         items.push(['res-proj', 'Écart entre chapeaux', fmtB(chapeaux[1].xStart - chapeaux[0].xEnd) + ' mm', 'Partie droite entre les 2']);
         items.push(['res-proj', 'Encombrement total', fmtB((casse ? xCasse : chapeaux[1].xEnd) - chapeaux[0].xStart) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : '']);
       }
-      if (casse) items.push(['res-angle', 'Sommet de la casse', fmtB(xCasse) + ' mm', `Depuis le bout, soit ${fmtB(Dcasse)} mm après l'axe ${dbl ? 'du tuyau 2' : 'de l\'obstacle'} · cintrer à ${fmtB(thCasse * 180 / Math.PI)}°`]);
+      if (casse) {
+        const dirK = document.getElementById('cgCasseDir').value;
+        const niv = (dirK === 'gauche' || dirK === 'droite')
+          ? ` · branche ${hBranche < -0.05 ? fmtB(-hBranche) + ' mm plus bas que' : hBranche > 0.05 ? fmtB(hBranche) + ' mm plus haut que' : 'au niveau du'} tube d'arrivée`
+          : '';
+        items.push(['span-2 res-angle', 'Sommet de la casse', fmtB(xCasse) + ' mm', `Depuis le bout, soit ${fmtB(Dcasse)} mm après l'axe ${dbl ? 'du tuyau 2' : 'de l\'obstacle'} · cintrer à ${fmtB(thCasse * 180 / Math.PI)}°${niv}`]);
+      }
       items.push(['span-2 res-perte', 'Perte de longueur totale', '+' + fmtB(perteTot) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : 'À ajouter à la longueur avant cintrage']);
       document.getElementById('cxResults').innerHTML = items.map(([cls, l, v, sub]) =>
         `<div class="res-item ${cls}"><div class="res-label">${l}</div><div class="res-value">${v}</div>${sub ? `<div class="res-sub">${sub}</div>` : ''}</div>`).join('');
@@ -2029,7 +2015,8 @@
         ? `Cintrer dans l'ordre des repères. Pour la casse, aligner le repère « Début casse » sur le <strong>début de la forme</strong>, ${conseilDir}.`
         : 'Cintrer dans l\'ordre des repères, en alignant le début de chaque cintre sur le <strong>début de la forme</strong>.';
 
-      dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, aDeg, perteTot, dbl });
+      const angTxt = [...new Set(chapeaux.map(c => deg(c.marche ? c.a1 : c.al) + '°'))].join(' / ');
+      dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, angTxt, perteTot, dbl });
       dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse });
       majApercu3D({ segs, obs, R, dCu, total });
     }
@@ -2125,7 +2112,7 @@
       const aspect = (boxEl.clientWidth || 340) / (boxEl.clientHeight || 300);
       const fovV = V3D.camera.fov * Math.PI / 180, fovH = 2 * Math.atan(Math.tan(fovV / 2) * aspect);
       V3D.distBase = rayon / Math.sin(Math.min(fovV, fovH) / 2) * 1.02;
-      if (!V3D.dejaCadre) { V3D.dist = V3D.distBase; V3D.dejaCadre = true; }
+      V3D.dist = V3D.distBase;
       rendre3D();
     }
 
@@ -2165,7 +2152,7 @@
         html += drawBadge(x, tubeY + 44, g.dbl ? `Axe ${ax.n}` : 'Axe', '#ef4444', 0);
       });
       html += drawBadge(x0 + 14, tubeY + 26, 'Bout', '#94a3b8', 0);
-      html += drawBadge(150, 186, `Cu Ø${g.dCu} • R = ${g.R} • ${g.aDeg}° • Perte +${fmtB(g.perteTot)} mm`, '#f97316', 0);
+      html += drawBadge(150, 186, `Cu Ø${g.dCu} • R = ${g.R} • ${g.angTxt} • Perte +${fmtB(g.perteTot)} mm`, '#f97316', 0);
       html += `<text x="265" y="22" fill="#94a3b8" font-size="9.5" text-anchor="middle">Valeur de chaque repère : voir le tableau ci-dessous</text>`;
       svg.innerHTML = html;
     }
