@@ -530,6 +530,13 @@
     .h2-toggle + div { margin-top: 12px; }
     .fleche-toggle { font-size: 1.1rem; color: var(--accent); transition: transform 0.2s; display: inline-block; }
     .fleche-toggle.ferme { transform: rotate(-90deg); }
+    .tab-tuyaux { display: grid; grid-template-columns: 58px 1fr 1fr 1fr; gap: 8px 8px; align-items: start; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .tab-tuyaux input { width: 100%; padding: 10px 8px; font-size: 0.95rem; }
+    .tt-head { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.2; text-align: center; }
+    .tt-head small { text-transform: none; letter-spacing: 0; }
+    .tt-lbl { font-size: 0.85rem; font-weight: 700; color: var(--text); padding-top: 11px; }
+    .tt-sub { font-size: 0.66rem; color: var(--muted); text-align: center; margin-top: 3px; }
+    .tt-fixe { font-size: 0.95rem; color: var(--muted); text-align: center; padding-top: 10px; }
     .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text); margin: 4px 0 12px; cursor: pointer; }
     .check-line input { width: 18px; height: 18px; accent-color: var(--accent); }
     .bloc-avantages { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.45); }
@@ -586,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.33</span>
+    <span>v3.34</span>
   </header>
 
   <!-- =====================================================================
@@ -675,7 +682,7 @@
 
       <div class="grid-2">
         <div class="form-group">
-          <label for="diamObstacle" id="lblDiamObstacle">Ø / Hauteur obstacle (mm)</label>
+          <label for="diamObstacle" id="lblDiamObstacle" data-grp="diamObstacle">Ø / Hauteur obstacle (mm)</label>
           <input type="number" id="diamObstacle" value="40" min="1" max="300" oninput="calculer()">
         </div>
 
@@ -694,7 +701,7 @@
       <div id="params-epure" class="grid-2" style="margin-bottom: 0;">
 
         <div class="form-group" style="margin-bottom: 0;">
-          <label for="longueurAxe" id="lblLongueurAxe">Axe obstacle depuis bout (mm)</label>
+          <label for="longueurAxe" id="lblLongueurAxe" data-grp="longueurAxe">Axe obstacle depuis bout (mm)</label>
           <input type="number" id="longueurAxe" value="250" min="50" max="2000" oninput="calculer()">
         </div>
       </div>
@@ -709,29 +716,43 @@
 
       <!-- Paramètres CG DOUBLE -->
       <div id="params-double" style="display:none; margin-top:14px;">
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="cgDisposition">Disposition des tuyaux</label>
-            <select id="cgDisposition" onchange="onCGOptionsChange()">
-              <option value="cote" selected>Côte à côte (1 chapeau)</option>
-              <option value="espaces">Espacés (2 chapeaux)</option>
-            </select>
+        <div class="form-group">
+          <label for="cgDisposition">Disposition des tuyaux</label>
+          <select id="cgDisposition" onchange="onCGOptionsChange()">
+            <option value="cote" selected>Côte à côte (1 chapeau)</option>
+            <option value="espaces">Espacés (2 chapeaux)</option>
+          </select>
+        </div>
+
+        <!-- Tableau des 2 tuyaux : une ligne par tuyau, une colonne par info -->
+        <div class="tab-tuyaux">
+          <div></div>
+          <div class="tt-head">Ø / hauteur<br><small>(mm)</small></div>
+          <div class="tt-head">Position de l'axe<br><small>(mm)</small></div>
+          <div class="tt-head">Niveau de l'axe<br><small>(mm, + = plus haut)</small></div>
+
+          <div class="tt-lbl">Tuyau 1</div>
+          <div id="ttD1"></div>
+          <div id="ttX1"><div class="tt-sub">depuis le bout</div></div>
+          <div class="tt-fixe">0<div class="tt-sub">référence</div></div>
+
+          <div class="tt-lbl">Tuyau 2</div>
+          <div>
+            <input type="number" id="cgDiam2" value="22" min="1" max="300" oninput="calculer()">
+            <div class="tt-fixe" id="ttD2same">= tuyau 1</div>
           </div>
-          <div class="form-group">
-            <label for="cgEntraxe">Entraxe tuyau 1 → tuyau 2 (mm)</label>
+          <div>
             <input type="number" id="cgEntraxe" value="80" min="1" max="3000" oninput="calculer()">
+            <div class="tt-sub">entraxe après T1</div>
+          </div>
+          <div>
+            <input type="number" id="cgDecalage" value="10" min="-300" max="300" oninput="calculer()">
+            <div class="tt-fixe" id="ttNsame">0<div class="tt-sub">même niveau</div></div>
           </div>
         </div>
+
         <label class="check-line"><input type="checkbox" id="cgMemeDiam" checked onchange="onCGOptionsChange()"> Les 2 tuyaux ont le même diamètre</label>
-        <div class="form-group" id="group-diam2" style="display:none;">
-          <label for="cgDiam2">Ø / Hauteur tuyau 2 (mm)</label>
-          <input type="number" id="cgDiam2" value="22" min="1" max="300" oninput="calculer()">
-        </div>
-        <label class="check-line"><input type="checkbox" id="cgMemeNiveau" checked onchange="onCGOptionsChange()"> Axes des 2 tuyaux au même niveau</label>
-        <div class="form-group" id="group-decalage" style="display:none; margin-bottom:0;">
-          <label for="cgDecalage">Décalage de l'axe du tuyau 2 (mm, + = plus haut)</label>
-          <input type="number" id="cgDecalage" value="10" min="-300" max="300" oninput="calculer()">
-        </div>
+        <label class="check-line" style="margin-bottom:0;"><input type="checkbox" id="cgMemeNiveau" checked onchange="onCGOptionsChange()"> Axes des 2 tuyaux au même niveau</label>
       </div>
 
       <!-- Paramètres CASSE -->
@@ -1434,8 +1455,18 @@
       const casse = t === 'casse' || t === 'double_casse';
       document.getElementById('params-double').style.display = dbl ? 'block' : 'none';
       document.getElementById('params-casse').style.display = casse ? 'block' : 'none';
-      document.getElementById('group-diam2').style.display = dbl && !document.getElementById('cgMemeDiam').checked ? 'block' : 'none';
-      document.getElementById('group-decalage').style.display = dbl && !document.getElementById('cgMemeNiveau').checked ? 'block' : 'none';
+      const memeD = document.getElementById('cgMemeDiam').checked, memeN = document.getElementById('cgMemeNiveau').checked;
+      document.getElementById('cgDiam2').style.display = memeD ? 'none' : 'block';
+      document.getElementById('ttD2same').style.display = memeD ? 'block' : 'none';
+      document.getElementById('cgDecalage').style.display = memeN ? 'none' : 'block';
+      document.getElementById('ttNsame').style.display = memeN ? 'block' : 'none';
+      // En double : Ø et position du tuyau 1 rangés dans le tableau, au-dessus de ceux du tuyau 2
+      [['diamObstacle', 'ttD1'], ['longueurAxe', 'ttX1']].forEach(([id, cell]) => {
+        const inp = document.getElementById(id);
+        const grp = document.querySelector(`label[data-grp="${id}"]`).parentElement;
+        if (dbl) { const c = document.getElementById(cell); if (inp.parentElement !== c) c.insertBefore(inp, c.firstChild); grp.style.display = 'none'; }
+        else { if (inp.parentElement !== grp) grp.appendChild(inp); grp.style.display = ''; }
+      });
       document.getElementById('lblDiamObstacle').textContent = dbl ? 'Ø / Hauteur tuyau 1 (mm)' : 'Ø / Hauteur obstacle (mm)';
       document.getElementById('lblLongueurAxe').textContent = dbl ? 'Axe tuyau 1 depuis bout (mm)' : 'Axe obstacle depuis bout (mm)';
       document.getElementById('lblCasse').textContent = dbl ? 'Axe tuyau 2 → axe de la branche à 90° (mm)' : 'Axe obstacle → axe de la branche à 90° (mm)';
@@ -1976,8 +2007,8 @@
       if (chapeaux.length === 1) {
         const c = chapeaux[0];
         if (c.marche) {
-          items.push(['res-hauteur', 'H au-dessus du tuyau 1', fmtB(c.H1) + ' mm', `Ht = ${fmtB(c.H1 + dCu)} mm`]);
-          items.push(['res-hauteur', 'H au-dessus du tuyau 2', fmtB(c.H2) + ' mm', `Ht = ${fmtB(c.H2 + dCu)} mm`]);
+          items.push(['span-2 res-hauteur', 'Tuyau 1 : H au-dessus', fmtB(c.H1) + ' mm', `Ht = ${fmtB(c.H1 + dCu)} mm · angle ${deg(c.a1)}°`]);
+          items.push(['span-2 res-hauteur', 'Tuyau 2 : H au-dessus', fmtB(c.H2) + ' mm', `Ht = ${fmtB(c.H2 + dCu)} mm · angle ${deg(c.a2)}°`]);
           items.push(['span-2 res-droit', 'Section droite entre les 2 tuyaux', fmtB(c.L12) + ' mm', `${c.H2 < c.H1 ? 'Descend' : 'Monte'} de ${fmtB(Math.abs(c.H1 - c.H2))} mm (pente ${fmtB(Math.abs(c.g) * 180 / Math.PI)}°) · même jeu de ${fmtB(jeu)} mm au-dessus de chaque tuyau`]);
         } else {
         items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
@@ -1989,7 +2020,7 @@
         else items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
       } else {
         chapeaux.forEach((c, i) => {
-          items.push(['res-hauteur', `Chapeau ${i + 1} : H`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · angle ${fmtB(c.al * 180 / Math.PI)}°`]);
+          items.push(['span-2 res-hauteur', `Tuyau ${i + 1} : H au-dessus`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · angle ${fmtB(c.al * 180 / Math.PI)}°`]);
         });
         items.push(['res-proj', 'Écart entre chapeaux', fmtB(chapeaux[1].xStart - chapeaux[0].xEnd) + ' mm', 'Partie droite entre les 2']);
         items.push(['res-proj', 'Encombrement total', fmtB((casse ? xCasse : chapeaux[1].xEnd) - chapeaux[0].xStart) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : '']);
