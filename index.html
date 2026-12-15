@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.38</span>
+    <span>v3.39</span>
   </header>
 
   <!-- =====================================================================
@@ -1980,10 +1980,28 @@
         const hs = ic === chapeaux.length - 1 ? Hs : 0; // niveau de sortie du dernier chapeau
         if (c.marche) {
           // 4 formes : montée, au-dessus du tuyau 1, au-dessus du tuyau 2, descente (formes tangentes)
-          const g = c.gam;
+          // Sommet du cuivre à l'aplomb du tuyau le plus haut (forme centrée sur son axe),
+          // section droite tangente à cette forme, passant au-dessus du tuyau le plus bas
           const Q1 = [c.x1, c.H1], Q2 = [c.x2, c.H2];
-          const C1 = [Q1[0] + R * Math.sin(g), Q1[1] - R * Math.cos(g)];
-          const C2 = [Q2[0] + R * Math.sin(g), Q2[1] - R * Math.cos(g)];
+          const tangente = (P, C) => { // droite issue de P, tangente par-dessus au cercle (C, R)
+            const dx = C[0] - P[0], dy = C[1] - P[1], d = Math.hypot(dx, dy);
+            if (d <= R + 0.01) return null;
+            return { g: Math.atan2(dy, dx) + Math.asin(R / d), L: Math.sqrt(d * d - R * R) };
+          };
+          let g, C1, C2, L12;
+          if (c.H2 >= c.H1) {
+            C2 = [Q2[0], Q2[1] - R];
+            const t = tangente(Q1, C2);
+            g = t ? t.g : c.gam; L12 = t ? t.L : 0;
+            if (!t) warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`);
+            C1 = [Q1[0] + R * Math.sin(g), Q1[1] - R * Math.cos(g)];
+          } else {
+            C1 = [Q1[0], Q1[1] - R];
+            const t = tangente([-Q2[0], Q2[1]], [-C1[0], C1[1]]); // symétrique
+            g = t ? -t.g : c.gam; L12 = t ? t.L : 0;
+            if (!t) warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`);
+            C2 = [Q2[0] + R * Math.sin(g), Q2[1] - R * Math.cos(g)];
+          }
           const angCote = (Cy, gLim) => {
             let ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R))));
             if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`); }
@@ -1999,7 +2017,7 @@
           const D2 = [C2[0] + R * Math.sin(c.a2), C2[1] + R * Math.cos(c.a2)];
           c.xStart = A1[0] - R * Math.sin(c.a1);
           c.xEnd = D2[0] + R * Math.sin(c.a2);
-          c.L12 = Math.hypot(c.x2 - c.x1, c.H2 - c.H1);
+          c.L12 = L12;
           c.g = g;
           c.Lproj = c.xEnd - c.xStart;
           c.Ldev = R * c.a1 + R * (c.a1 - g) + R * (c.a2 + g) + R * c.a2 + c.L12;
