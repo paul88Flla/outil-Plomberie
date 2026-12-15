@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.43</span>
+    <span>v3.44</span>
   </header>
 
   <!-- =====================================================================
@@ -2682,14 +2682,11 @@
       const jeuObtenu = m - dObs / 2 - dCuivre / 2;
       const hauteur = Math.max(...echantillonsPlan(segs3, R, 40).map(q => q[1]));
       const proj = segs3[segs3.length - 1].p0[0] - (tete > 0 ? segs3[0].p1[0] : 0);
+      // Seule limite signalée : la cintreuse choisie ne permet pas cette forme
       const box = document.getElementById('msgJeuMethode');
-      const msgs = [];
-      if (chevauche) msgs.push(`⚠️ Avec cette cintreuse (R = ${fmtB(R)} mm), la cote A est trop courte : les cintres se chevauchent de ${fmtB(-entre)} mm. Le tableau est prévu pour un rayon plus petit, prends une cintreuse plus serrée ou la méthode Épure.`);
-      else if (jeuObtenu < 0) msgs.push(`⚠️ Avec cette cintreuse (R = ${fmtB(R)} mm), le cuivre touche l'obstacle (il manque ${fmtB(-jeuObtenu)} mm).`);
-      else msgs.push(`ℹ️ Jeu obtenu entre le cuivre et l'obstacle : ${fmtB(jeuObtenu)} mm (le tableau fait passer le cuivre au plus près).`);
-      box.innerHTML = msgs.join('<br>');
-      box.className = chevauche || jeuObtenu < 0 ? 'warning-box' : 'info-box';
-      box.style.display = 'block';
+      box.className = 'warning-box';
+      box.innerHTML = `⚠️ Cette cintreuse (R = ${fmtB(R)} mm) ne permet pas de faire cette forme : avec la cote A du tableau, les cintres se chevauchent. Choisis un outil avec un rayon plus petit, ou passe en méthode Épure.`;
+      box.style.display = chevauche ? 'block' : 'none';
 
       const paramsTab = {
         dCuivre, R, dObs, obsTab: ligneChoisie.obs, posAxe, coteA, raccourci, milieu,
