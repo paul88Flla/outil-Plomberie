@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.44</span>
+    <span>v3.45</span>
   </header>
 
   <!-- =====================================================================
@@ -2391,7 +2391,14 @@
         cyl.rotation.x = Math.PI / 2; cyl.position.set(o.x, o.y, 0); g.add(cyl);
       });
       const bb = new T3.Box3().setFromObject(g), centre = bb.getCenter(new T3.Vector3()), taille = bb.getSize(new T3.Vector3());
-      if (d.parois) {
+      if (d.parois === 'plan') {
+        // Baïonnette : le tube contourne un obstacle sur le mur, la paroi est dans le plan des cintrages (derrière le tube)
+        const pad = Math.max(d.R, 40);
+        const m = new T3.Mesh(new T3.PlaneGeometry(bb.max.x - bb.min.x + 2 * pad, bb.max.y - bb.min.y + 2 * pad),
+          new T3.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.45, side: T3.DoubleSide, depthWrite: false }));
+        m.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, -d.dCu / 2 - 2);
+        g.add(m);
+      } else if (d.parois) {
         // Paroi de base (sous le tube et les obstacles) + paroi de sortie si la sortie est à une autre hauteur
         const r = d.dCu / 2, Hs = d.Hs || 0;
         const yB = Math.min(-r, ...(d.obs || []).map(o => o.y - o.d / 2)) - 2;
@@ -4247,7 +4254,7 @@
         segs3.push({ k: 'A', ang: a });
         if (droite > 0) segs3.push({ k: 'L', L: droite });
         segs3.push({ k: 'A', ang: -a }, { k: 'L', L: Math.max(R * 1.2, 60) });
-        majApercu3D({ segs: segs3, R, dCu: d, obs: [], parois: true, Hs: H }, 'ba3d');
+        majApercu3D({ segs: segs3, R, dCu: d, obs: [], parois: 'plan' }, 'ba3d');
       } else vider3D('ba3d', 'Cotes impossibles : voir l\'alerte');
       dessinerBaBent({ X, T, R, a, H, angDeg, droite, d, ok, avancee });
     }
