@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.39</span>
+    <span>v3.40</span>
   </header>
 
   <!-- =====================================================================
@@ -1661,7 +1661,7 @@
       const segs3 = [];
       if (t0 > 0) segs3.push({ k: 'L', L: t0 });
       segs3.push({ k: 'A', ang: alphaRad }, { k: 'A', ang: -2 * alphaRad }, { k: 'A', ang: alphaRad }, { k: 'L', L: Math.max(R * 1.2, 50) });
-      majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: Math.max(t0, 0) + R * Math.sin(alphaRad) * 2, y: 0, d: dObs }] }, 'ep3d');
+      majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: Math.max(t0, 0) + R * Math.sin(alphaRad) * 2, y: 0, d: dObs }], parois: true }, 'ep3d');
     }
 
     function dessinerEpureFlat(p) {
@@ -1982,26 +1982,30 @@
           // 4 formes : montée, au-dessus du tuyau 1, au-dessus du tuyau 2, descente (formes tangentes)
           // Sommet du cuivre à l'aplomb du tuyau le plus haut (forme centrée sur son axe),
           // section droite tangente à cette forme, passant au-dessus du tuyau le plus bas
-          const Q1 = [c.x1, c.H1], Q2 = [c.x2, c.H2];
-          const tangente = (P, C) => { // droite issue de P, tangente par-dessus au cercle (C, R)
-            const dx = C[0] - P[0], dy = C[1] - P[1], d = Math.hypot(dx, dy);
-            if (d <= R + 0.01) return null;
-            return { g: Math.atan2(dy, dx) + Math.asin(R / d), L: Math.sqrt(d * d - R * R) };
-          };
+          // Autour du tuyau le plus bas : le cuivre garde le jeu tout autour (cercle de dégagement rho),
+          // la forme y est posée tangente à ce cercle, au point où commence la section droite
+          const O1 = [c.x1, 0], O2 = [c.x2, dec];
+          const rho1 = c.H1, rho2 = c.H2 - dec; // axe tuyau → axe cuivre au plus près
           let g, C1, C2, L12;
-          if (c.H2 >= c.H1) {
-            C2 = [Q2[0], Q2[1] - R];
-            const t = tangente(Q1, C2);
-            g = t ? t.g : c.gam; L12 = t ? t.L : 0;
-            if (!t) warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`);
-            C1 = [Q1[0] + R * Math.sin(g), Q1[1] - R * Math.cos(g)];
+          const haut2 = c.H2 >= c.H1;
+          const rhoBas = haut2 ? rho1 : rho2;
+          if (R < rhoBas) warns.push(`Rayon de forme (${fmtB(R)} mm) plus petit que le dégagement autour du tuyau bas (${fmtB(rhoBas)} mm) : le jeu ne peut pas être garanti tout autour. Prends une forme de plus grand rayon.`);
+          if (haut2) {
+            C2 = [c.x2, c.H2 - R];
+            g = c.gam;
+            for (let it = 0; it < 60; it++) {
+              C1 = [O1[0] + (R - rho1) * Math.sin(g), O1[1] - (R - rho1) * Math.cos(g)];
+              g = Math.atan2(C2[1] - C1[1], C2[0] - C1[0]);
+            }
           } else {
-            C1 = [Q1[0], Q1[1] - R];
-            const t = tangente([-Q2[0], Q2[1]], [-C1[0], C1[1]]); // symétrique
-            g = t ? -t.g : c.gam; L12 = t ? t.L : 0;
-            if (!t) warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`);
-            C2 = [Q2[0] + R * Math.sin(g), Q2[1] - R * Math.cos(g)];
+            C1 = [c.x1, c.H1 - R];
+            g = c.gam;
+            for (let it = 0; it < 60; it++) {
+              C2 = [O2[0] + (R - rho2) * Math.sin(g), O2[1] - (R - rho2) * Math.cos(g)];
+              g = Math.atan2(C2[1] - C1[1], C2[0] - C1[0]);
+            }
           }
+          L12 = Math.hypot(C2[0] - C1[0], C2[1] - C1[1]);
           const angCote = (Cy, gLim) => {
             let ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R))));
             if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`); }
@@ -2192,7 +2196,7 @@
       const angTxt = [...new Set(chapeaux.map(c => deg(c.marche ? c.a1 : c.al) + '°'))].join(' / ');
       dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, angTxt, perteTot, dbl });
       dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse, Hs });
-      majApercu3D({ segs, obs, R, dCu, total }, 'cx3d');
+      majApercu3D({ segs, obs, R, dCu, total, Hs, parois: true }, 'cx3d');
     }
 
     /* =====================================================================
@@ -2286,6 +2290,41 @@
         cyl.rotation.x = Math.PI / 2; cyl.position.set(o.x, o.y, 0); g.add(cyl);
       });
       const bb = new T3.Box3().setFromObject(g), centre = bb.getCenter(new T3.Vector3()), taille = bb.getSize(new T3.Vector3());
+      if (d.parois) {
+        // Paroi de base (sous le tube et les obstacles) + paroi de sortie si la sortie est à une autre hauteur
+        const r = d.dCu / 2, Hs = d.Hs || 0;
+        const yB = Math.min(-r, ...(d.obs || []).map(o => o.y - o.d / 2)) - 2;
+        const crb = new CourbeTube(), pts = [];
+        for (let k = 0; k <= 400; k++) pts.push(crb.getPoint(k / 400));
+        const pad = Math.max(d.R, 40);
+        const x0 = bb.min.x - pad, x1 = bb.max.x + pad;
+        const z0 = Math.min(bb.min.z, -70) - pad * 0.5, z1 = Math.max(bb.max.z, 70) + pad * 0.5;
+        let xs = null;
+        // Marche entre les 2 parois : après le dernier obstacle, avant la fin de la descente
+        const obsD = (d.obs || []).length ? Math.max(...d.obs.map(o => o.x + o.d / 2)) : -Infinity;
+        if (Hs > 0) {
+          let iS = 0; pts.forEach((q, k) => { if (q.y > pts[iS].y) iS = k; });
+          const fin = pts.slice(iS).find(q => q.y <= Hs + 0.5) || pts[pts.length - 1];
+          xs = obsD > -Infinity ? Math.min(obsD + Math.max(0, fin.x - obsD) / 2, fin.x) : fin.x;
+          xs = Math.max(xs, obsD);
+        } else if (Hs < 0) {
+          const bas = pts.filter(q => q.y < yB + r - 0.01);
+          xs = Math.max(bas.length ? Math.min(...bas.map(q => q.x)) : x1, obsD);
+        }
+        const matP = new T3.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.45, side: T3.DoubleSide, depthWrite: false });
+        const dalle = (xa, xb, y) => {
+          if (xb - xa < 0.5) return;
+          const m = new T3.Mesh(new T3.PlaneGeometry(xb - xa, z1 - z0), matP.clone());
+          m.rotation.x = -Math.PI / 2; m.position.set((xa + xb) / 2, y, (z0 + z1) / 2); g.add(m);
+        };
+        if (xs === null) dalle(x0, x1, yB);
+        else {
+          dalle(x0, xs, yB);
+          dalle(xs, x1, Hs + yB);
+          const m = new T3.Mesh(new T3.PlaneGeometry(z1 - z0, Math.abs(Hs)), matP.clone());
+          m.rotation.y = Math.PI / 2; m.position.set(xs, yB + Hs / 2, (z0 + z1) / 2); g.add(m);
+        }
+      }
       g.children.forEach(o => o.position.sub(centre));
       V.groupe = g; V.scene.add(g);
       const rayon = taille.length() / 2;
@@ -2542,7 +2581,7 @@
         const total = parcourirSegments(segs3, R);
         const mil = segs3.find(x => x.k === 'A' && x.ang < 0);
         const xo = (mil.p0[0] + mil.p1[0]) / 2;
-        majApercu3D({ segs: segs3, R, dCu: dCuivre, total, obs: [{ x: xo, y: 0, d: dObs }] }, 'tab3d');
+        majApercu3D({ segs: segs3, R, dCu: dCuivre, total, obs: [{ x: xo, y: 0, d: dObs }], parois: true }, 'tab3d');
       }
     }
 
@@ -2732,7 +2771,7 @@
         segs3.push({ k: 'A', ang: -2 * al });
         if (Ls > 0) segs3.push({ k: 'L', L: Ls });
         segs3.push({ k: 'A', ang: al }, { k: 'L', L: Math.max(R * 1.2, 50) });
-        majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: tete + Lproj / 2, y: 0, d: dObs }] }, 'ch3d');
+        majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: tete + Lproj / 2, y: 0, d: dObs }], parois: true }, 'ch3d');
       }
     }
 
