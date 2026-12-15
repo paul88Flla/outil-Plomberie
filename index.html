@@ -2003,7 +2003,11 @@
       const bb = new T3.Box3().setFromObject(g), centre = bb.getCenter(new T3.Vector3()), taille = bb.getSize(new T3.Vector3());
       g.children.forEach(o => o.position.sub(centre));
       V3D.groupe = g; V3D.scene.add(g);
-      V3D.distBase = Math.max(taille.x, taille.y, taille.z) * 1.45;
+      // Cadrage : toute la sphère englobante tient dans l'écran, quelle que soit la rotation
+      const rayon = taille.length() / 2, boxEl = document.getElementById('cx3d');
+      const aspect = (boxEl.clientWidth || 340) / (boxEl.clientHeight || 300);
+      const fovV = V3D.camera.fov * Math.PI / 180, fovH = 2 * Math.atan(Math.tan(fovV / 2) * aspect);
+      V3D.distBase = rayon / Math.sin(Math.min(fovV, fovH) / 2) * 1.02;
       if (!V3D.dejaCadre) { V3D.dist = V3D.distBase; V3D.dejaCadre = true; }
       rendre3D();
     }
