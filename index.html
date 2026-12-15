@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.40</span>
+    <span>v3.41</span>
   </header>
 
   <!-- =====================================================================
@@ -798,6 +798,7 @@
       </div>
 
       <div id="msgInfoTableau" class="info-box"></div>
+      <div id="msgInfoEpure" class="info-box"></div>
     </div>
 
     <!-- =====================================================================
@@ -1566,6 +1567,7 @@
     }
 
     function calculer() {
+      document.getElementById('msgInfoEpure').style.display = 'none';
       if (typeCG() !== 'standard') { calculerComplexe(); return; }
       document.getElementById('view-complexe').style.display = 'none';
       document.getElementById('msgWarningComplexe').style.display = 'none';
@@ -1606,7 +1608,37 @@
     /* =====================================================================
        MÉTHODE 1 : ÉPURE (Visuel 1 : Barre à plat | Visuel 2 : Forme cintrée)
        ===================================================================== */
+    // Plus petite hauteur H (formes tangentes) qui garde le jeu tout autour de l'obstacle (rho = axe obstacle → axe cuivre)
+    function hauteurJeuTangente(R, rho) {
+      const degage = Hc => {
+        const a = Math.acos(Math.max(-1, Math.min(1, 1 - Hc / (2 * R))));
+        let m = Infinity;
+        for (let k = 0; k <= 60; k++) {
+          const t = a * k / 60;
+          m = Math.min(m, Math.hypot(R * Math.sin(t), Hc - R + R * Math.cos(t)), Math.hypot(2 * R * Math.sin(a) - R * Math.sin(t), R - R * Math.cos(t)));
+        }
+        return m;
+      };
+      if (degage(rho) >= rho - 0.05) return rho;
+      if (degage(2 * R) < rho - 0.05) return null;
+      let lo = rho, hi = 2 * R;
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (degage(mid) >= rho) hi = mid; else lo = mid; }
+      return hi;
+    }
+
     function calculerEpure(dCuivre, R, dObs, jeu, H, H_hors_tout) {
+      // Le jeu doit être respecté tout autour : si la forme est trop petite, on relève H
+      const infoJ = document.getElementById('msgInfoEpure');
+      const Hj = H <= 2 * R ? hauteurJeuTangente(R, H) : H;
+      infoJ.style.display = 'none';
+      if (Hj === null) {
+        infoJ.innerHTML = `⚠️ Avec ce rayon de forme, le jeu de ${fmtB(jeu)} mm ne peut pas être respecté tout autour de l'obstacle : prends une forme de plus grand rayon.`;
+        infoJ.style.display = 'block';
+      } else if (Hj > H + 0.05) {
+        infoJ.innerHTML = `ℹ️ Hauteur relevée de ${fmtB(Hj - H)} mm pour garder le jeu de ${fmtB(jeu)} mm tout autour de l'obstacle (forme trop petite pour faire le tour à la verticale seule).`;
+        infoJ.style.display = 'block';
+        H = Hj; H_hors_tout = H + dCuivre;
+      }
       // Méthode épure : les 3 formes (rayon R) sont tangentes → pas de droite, l'angle découle de H et R
       const alphaRad = Math.acos(Math.max(-1, Math.min(1, 1 - H / (2 * R))));
       const alphaDeg = Math.round(alphaRad * 1800 / Math.PI) / 10;
@@ -1900,6 +1932,19 @@
       }
     };
     const d3rot = v3.rot;
+    // Points de l'axe du tube (distances aux tuyaux mesurées en x/y)
+    function echantillonsPlan(segs, R, n = 60) {
+      const pts = [];
+      segs.forEach(g => {
+        for (let k = 0; k <= n; k++) {
+          let p;
+          if (g.k === 'L') p = v3.add(g.P0, v3.mul(g.T0, g.L * k / n));
+          else { const q = v3.rot(v3.sub(g.P0, g.C), g.A, g.phi * k / n); p = v3.add(g.C, q); }
+          p.tag = g.tag; pts.push(p); // les tuyaux sont des cylindres le long de z : on mesure dans le plan x/y
+        }
+      });
+      return pts;
+    }
     function parcourirSegments(segs, R) {
       let s = 0, P3 = [0, 0, 0], Tg = [1, 0, 0];
       segs.forEach(sg => {
@@ -1949,14 +1994,20 @@
       const dispo = document.getElementById('cgDisposition').value;
 
 
-      const warns = [];
+      // Le jeu doit être respecté tout autour de chaque tuyau : si ce n'est pas le cas,
+      // on relève la hauteur au-dessus du tuyau concerné et on recalcule
+      const lift = { 1: 0, 2: 0 };
       const deg = x => fmtB(x * 180 / Math.PI);
+      let G = null;
+      for (let iter = 0; iter < 40; iter++) {
+      G = (() => {
+      const warns = [];
       // Formes tangentes : angle imposé par la hauteur
       const angTangent = Hc => {
         if (Hc > 2 * R + 0.1) warns.push(`H = ${fmtB(Hc)} mm dépasse 2 × R : l'angle dépasserait 90°. Utilise une forme de plus grand rayon.`);
         return Math.acos(Math.max(-1, Math.min(1, 1 - Hc / (2 * R))));
       };
-      const Hof = (dObs, y) => y + dObs / 2 + jeu + dCu / 2;
+      const Hof = (dObs, y, n) => y + dObs / 2 + jeu + dCu / 2 + lift[n];
 
       // Obstacles (x = axe horizontal, y = niveau de l'axe par rapport à l'axe du tube)
       const obs = [{ x: x1, y: 0, d: d1, n: 1 }];
@@ -1964,9 +2015,9 @@
 
       // Chapeaux à réaliser : { centre, H, plateau }
       const chapeaux = [];
-      if (!dbl) chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] });
+      if (!dbl) chapeaux.push({ centre: x1, H: Hof(d1, 0, 1), plateau: 0, obs: [1] });
       else if (dispo === 'cote') {
-        const H1 = Hof(d1, 0), H2 = Hof(d2, dec);
+        const H1 = Hof(d1, 0, 1), H2 = Hof(d2, dec, 2);
         if (Math.abs(H1 - H2) < 0.5) chapeaux.push({ centre: x1 + entraxe / 2, H: Math.max(H1, H2), plateau: entraxe, obs: [1, 2] });
         else {
           // Deux niveaux : même jeu au-dessus de chaque tuyau, section droite d'un dessus à l'autre
@@ -1974,7 +2025,8 @@
           chapeaux.push({ marche: true, H1, H2, gam, x1, x2: x1 + entraxe, obs: [1, 2], H: Math.max(H1, H2) });
         }
       }
-      else { chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec), plateau: 0, obs: [2] }); }
+      else { chapeaux.push({ centre: x1, H: Hof(d1, 0, 1), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec, 2), plateau: 0, obs: [2] }); }
+      if (dbl && Hof(d2, dec, 2) <= 1) warns.push(`Le tuyau 2 est entièrement sous le cuivre : pas besoin de chapeau pour lui. Vérifie son niveau.`);
 
       chapeaux.forEach((c, ic) => {
         const hs = ic === chapeaux.length - 1 ? Hs : 0; // niveau de sortie du dernier chapeau
@@ -2007,6 +2059,7 @@
           }
           L12 = Math.hypot(C2[0] - C1[0], C2[1] - C1[1]);
           const angCote = (Cy, gLim) => {
+            if ((R - Cy) / (2 * R) < -0.001) warns.push(`La hauteur dépasse 2 × R : l'angle dépasserait 90°. Utilise une forme de plus grand rayon.`);
             let ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R))));
             if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Écart de hauteur trop grand pour cet entraxe : choisis « Espacés » ou augmente l'entraxe.`); }
             return ang;
@@ -2082,14 +2135,19 @@
             const dessus = segs[segs.length - 1];
             parcourirSegments(segs, R);
             const k = (Hs - dessus.C[1]) / (R * Math.SQRT2);
-            if (k > -1 && k < 1) {
-              const phi = Math.acos(k) - Math.PI / 4;
-              if (phi > 0 && phi < aF) {
-                dessus.ang += aF - phi;
-                dessus.nom = dessus.nom.replace(/\([\d,.]+°\)/, `(${deg(Math.abs(dessus.ang))}°)`);
-                aF = phi;
-              }
-            }
+            const entree = -aF - dessus.ang; // pente à l'entrée de la forme du dessus
+            const phi = k >= 1 ? -Math.PI : k <= -1 ? Math.PI : Math.acos(k) - Math.PI / 4;
+            if (phi < aF - 1e-6 && phi > -entree + 1e-3) {
+              // on arrête la forme du dessus plus tôt
+              dessus.ang += aF - phi;
+              dessus.nom = dessus.nom.replace(/\([\d,.]+°\)/, `(${deg(Math.abs(dessus.ang))}°)`);
+              aF = phi;
+            } else if (phi >= aF - 1e-6) {
+              // pente trop courte : petite droite sur la pente avant la casse
+              const yFin = dessus.C[1] + R * Math.cos(aF);
+              const Ld = (yFin - Hs) / Math.sin(aF) - R;
+              if (Ld > 0.05) segs.push({ k: 'L', L: Ld, tag: 'pente' });
+            } else warns.push(`La casse ne peut pas ressortir au niveau voulu avec ce rayon : la branche sera décalée en hauteur.`);
           }
           const vers = { bas: [0, -1, 0], haut: [0, 1, 0], gauche: [0, 0, -1], droite: [0, 0, 1] }[dir];
           const pente = [Math.cos(aF), -Math.sin(aF), 0];
@@ -2103,10 +2161,34 @@
         xCur = c.xEnd;
       });
       if (!casse) addLine(Math.max(R * 1.2, 50), 'fin');
+      return { warns, obs, chapeaux, segs, dernier, xRefCasse, thCasse };
+      })();
+      parcourirSegments(G.segs, R);
+      const pts = echantillonsPlan(G.segs, R);
+      const jeuSur = partie => G.obs.map(o => {
+        let m = Infinity;
+        pts.filter(q => partie(q.tag)).forEach(q => { m = Math.min(m, Math.hypot(q[0] - o.x, q[1] - o.y)); });
+        return { n: o.n, def: jeu - (m - o.d / 2 - dCu / 2) };
+      }).filter(x => x.def > 0.05);
+      const apresCasse = t => t === 'casse' || t === 'pente' || (casse && t === 'fin');
+      if (jeuSur(apresCasse).length) G.warns.push(`La branche de la casse passe à moins de ${fmtB(jeu)} mm d'un tuyau : change l'orientation de la casse ou éloigne-la.`);
+      const manque = jeuSur(t => !apresCasse(t));
+      if (!manque.length) break;
+      // Relever ne sert à rien si la forme est déjà hors limites (H > 2R, entraxe trop court…)
+      if (G.warns.length || iter === 39 || manque.some(x => lift[x.n] + x.def > 2 * R)) {
+        G.warns.push(`Le jeu de ${fmtB(jeu)} mm n'est pas respecté tout autour ${dbl ? 'des tuyaux' : 'de l\'obstacle'} avec ce rayon de forme : prends une forme de plus grand rayon${dbl ? ' ou augmente l\'entraxe' : ''}.`);
+        break;
+      }
+      manque.forEach(x => lift[x.n] += x.def + 0.05);
+      }
+      const { warns, obs, chapeaux, segs, dernier, xRefCasse } = G;
+      let thCasse = G.thCasse, xCasse = 0, Dcasse = 0;
+      const releve = [1, 2].filter(n => lift[n] > 0.05);
+      if (releve.length) warns.unshift('ℹ️ ' + releve.map(n => `Hauteur au-dessus ${dbl ? 'du tuyau ' + n : 'de l\'obstacle'} relevée de ${fmtB(lift[n])} mm`).join(', ') + ` pour garder le jeu de ${fmtB(jeu)} mm tout autour (forme trop petite pour faire le tour à la verticale seule).`);
 
       const wb = document.getElementById('msgWarningComplexe');
       wb.style.display = warns.length ? 'block' : 'none';
-      wb.innerHTML = warns.map(w => '⚠️ ' + w).join('<br>');
+      wb.innerHTML = warns.map(w => w.startsWith('ℹ️') ? w : '⚠️ ' + w).join('<br>');
 
       const total = parcourirSegments(segs, R);
 
