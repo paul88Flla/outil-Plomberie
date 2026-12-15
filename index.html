@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.37</span>
+    <span>v3.38</span>
   </header>
 
   <!-- =====================================================================
@@ -619,17 +619,17 @@
   <button class="btn-retour" onclick="allerA('#/outils')">← Tous les outils</button>
   <div class="outil-titre-page">🎩 Chapeau de gendarme</div>
 
-  <!-- Type de chapeau -->
+  <!-- Options du chapeau -->
   <div class="card" style="padding:12px 16px;">
-    <div class="form-group" style="margin-bottom:0;">
-      <label for="typeCG">Type de chapeau</label>
-      <select id="typeCG" onchange="onTypeCGChange()">
-        <option value="standard" selected>Standard</option>
-        <option value="casse">Avec casse à 90°</option>
-        <option value="double">Double (2 tuyaux)</option>
-        <option value="double_casse">Double avec casse à 90°</option>
-      </select>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Nombre d'obstacles</label>
+      <div class="method-selector" style="grid-template-columns:1fr 1fr; margin-bottom:0; padding:4px;">
+        <button class="method-btn active" id="cgObs1" onclick="setNbObs(1)">1 obstacle</button>
+        <button class="method-btn" id="cgObs2" onclick="setNbObs(2)">2 obstacles</button>
+      </div>
     </div>
+    <label class="check-line"><input type="checkbox" id="cgOptCasse" onchange="onTypeCGChange()"> Casse en sortie</label>
+    <label class="check-line" style="margin-bottom:0;"><input type="checkbox" id="cgOptDecal" onchange="onTypeCGChange()"> Sortie à une autre hauteur</label>
   </div>
 
   <!-- Sélecteur des 3 méthodes -->
@@ -769,6 +769,23 @@
               <option value="haut">Vers le haut</option>
               <option value="gauche">Vers la gauche</option>
               <option value="droite">Vers la droite</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paramètres SORTIE DÉCALÉE -->
+      <div id="params-decal" style="display:none; margin-top:14px;">
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cgDecalSortie">Décalage de la sortie (mm)</label>
+            <input type="number" id="cgDecalSortie" value="30" min="0" max="500" oninput="calculer()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cgDecalSens">Sens</label>
+            <select id="cgDecalSens" onchange="calculer()">
+              <option value="1" selected>Plus haut</option>
+              <option value="-1">Plus bas</option>
             </select>
           </div>
         </div>
@@ -1502,22 +1519,34 @@
     /* =====================================================================
        TYPES DE CHAPEAU : standard / casse / double / double + casse
        ===================================================================== */
-    function typeCG() { return document.getElementById('typeCG').value; }
+    let cgNbObs = 1;
+    function setNbObs(n) {
+      cgNbObs = n;
+      document.getElementById('cgObs1').classList.toggle('active', n === 1);
+      document.getElementById('cgObs2').classList.toggle('active', n === 2);
+      onTypeCGChange();
+    }
+    function cgDbl() { return cgNbObs === 2; }
+    function cgCasse() { return document.getElementById('cgOptCasse').checked; }
+    // Décalage de la sortie (mm, + = plus haut que l'arrivée)
+    function cgDecal() {
+      if (!document.getElementById('cgOptDecal').checked) return 0;
+      return Math.max(parseFloat(document.getElementById('cgDecalSortie').value) || 0, 0) * parseFloat(document.getElementById('cgDecalSens').value);
+    }
+    function typeCG() { return (cgDbl() || cgCasse() || document.getElementById('cgOptDecal').checked) ? 'complexe' : 'standard'; }
 
     function onTypeCGChange() {
-      const t = typeCG();
-      const complexe = t !== 'standard';
+      const complexe = typeCG() !== 'standard';
       if (complexe && currentMethod !== 'epure') setMethod('epure');
       document.getElementById('cgMethodSelector').style.display = complexe ? 'none' : 'grid';
       onCGOptionsChange();
     }
 
     function onCGOptionsChange() {
-      const t = typeCG();
-      const dbl = t === 'double' || t === 'double_casse';
-      const casse = t === 'casse' || t === 'double_casse';
+      const dbl = cgDbl(), casse = cgCasse();
       document.getElementById('params-double').style.display = dbl ? 'block' : 'none';
       document.getElementById('params-casse').style.display = casse ? 'block' : 'none';
+      document.getElementById('params-decal').style.display = document.getElementById('cgOptDecal').checked ? 'block' : 'none';
       const memeD = document.getElementById('cgMemeDiam').checked, memeN = document.getElementById('cgMemeNiveau').checked;
       document.getElementById('cgDiam2').style.display = memeD ? 'none' : 'block';
       document.getElementById('ttD2same').style.display = memeD ? 'block' : 'none';
@@ -1901,9 +1930,7 @@
       fl.classList.toggle('ferme', ferme);
     }
     function calculerComplexe() {
-      const t = typeCG();
-      const dbl = t === 'double' || t === 'double_casse';
-      const casse = t === 'casse' || t === 'double_casse';
+      const dbl = cgDbl(), casse = cgCasse(), Hs = cgDecal();
       document.getElementById('view-epure').style.display = 'none';
       document.getElementById('view-complexe').style.display = 'block';
       setTimeout(rafraichir3DVisibles, 50);
@@ -1949,7 +1976,8 @@
       }
       else { chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec), plateau: 0, obs: [2] }); }
 
-      chapeaux.forEach(c => {
+      chapeaux.forEach((c, ic) => {
+        const hs = ic === chapeaux.length - 1 ? Hs : 0; // niveau de sortie du dernier chapeau
         if (c.marche) {
           // 4 formes : montée, au-dessus du tuyau 1, au-dessus du tuyau 2, descente (formes tangentes)
           const g = c.gam;
@@ -1962,7 +1990,10 @@
             return ang;
           };
           c.a1 = angCote(C1[1], Math.max(g, 0));
-          c.a2 = angCote(C2[1], Math.max(-g, 0));
+          if (hs && c.H2 - hs < 1) {
+            warns.push(`La sortie doit rester plus basse que le dessus du tuyau 2 (H2 = ${fmtB(c.H2)} mm) : réduis le décalage ou passe par une baïonnette.`);
+            c.a2 = Math.max(-g, 0) + 0.01;
+          } else c.a2 = angCote(C2[1] - hs, Math.max(-g, 0));
           c.Lmid1 = 0; c.Lmid2 = 0; c.Lmid = 0; c.al = c.a2;
           const A1 = [C1[0] - R * Math.sin(c.a1), C1[1] + R * Math.cos(c.a1)];
           const D2 = [C2[0] + R * Math.sin(c.a2), C2[1] + R * Math.cos(c.a2)];
@@ -1977,12 +2008,18 @@
           return;
         }
         c.al = angTangent(c.H);
+        c.a1 = c.al;
+        c.a2 = c.al;
+        if (hs) {
+          if (c.H - hs < 1) warns.push(`La sortie doit rester plus basse que le dessus du chapeau (H = ${fmtB(c.H)} mm) : réduis le décalage ou passe par une baïonnette.`);
+          c.a2 = angTangent(Math.max(c.H - hs, 1));
+        }
         c.Lmid = 0;
-        c.Lproj = 4 * R * Math.sin(c.al) + c.plateau;
-        c.Ldev = 4 * R * c.al + c.plateau;
+        c.Lproj = 2 * R * Math.sin(c.a1) + 2 * R * Math.sin(c.a2) + c.plateau;
+        c.Ldev = 2 * R * (c.a1 + c.a2) + c.plateau;
         c.perte = c.Ldev - c.Lproj;
-        c.xStart = c.centre - c.Lproj / 2;
-        c.xEnd = c.centre + c.Lproj / 2;
+        c.xStart = c.centre - c.plateau / 2 - 2 * R * Math.sin(c.a1);
+        c.xEnd = c.centre + c.plateau / 2 + 2 * R * Math.sin(c.a2);
       });
       if (chapeaux[0].xStart < 0) warns.push(`Le 1er cintrage tomberait avant le bout du tube : augmente la cote de l'axe ${dbl ? 'du tuyau 1' : 'de l\'obstacle'}.`);
       if (chapeaux.length === 2 && chapeaux[1].xStart < chapeaux[0].xEnd - 0.1) warns.push(`Les 2 chapeaux se chevauchent (entraxe trop petit) : choisis « Côte à côte ».`);
@@ -2008,12 +2045,12 @@
         } else if (c.plateau > 0) {
           segs.push({ k: 'A', ang: -c.al, tag: 'arc', nom: `${pre}cintre au-dessus du tuyau 1 (${deg(c.al)}°)` });
           segs.push({ k: 'L', L: c.plateau, tag: 'plateau', chap: c });
-          segs.push({ k: 'A', ang: -c.al, tag: 'arc', nom: `${pre}cintre au-dessus du tuyau 2 (${deg(c.al)}°)` });
+          segs.push({ k: 'A', ang: -c.a2, tag: 'arc', nom: `${pre}cintre au-dessus du tuyau 2 (${deg(c.a2)}°)` });
         } else {
-          segs.push({ k: 'A', ang: -2 * c.al, tag: 'arc', nom: `${pre}cintre central (${deg(2 * c.al)}°)`, centreChap: c });
+          segs.push({ k: 'A', ang: -(c.a1 + c.a2), tag: 'arc', nom: `${pre}cintre central (${deg(c.a1 + c.a2)}°)`, centreChap: c });
         }
         const estDernier = i === chapeaux.length - 1;
-        let aF = c.marche ? c.a2 : c.al;
+        let aF = c.a2;
         if (casse && estDernier) {
           // Casse : forme tangente à la forme du dessus, directement sur la pente qui redescend
           const dir = document.getElementById('cgCasseDir').value;
@@ -2022,7 +2059,7 @@
             // on arrête la forme du dessus plus tôt, à la pente phi qui donne y = 0 en sortie de casse
             const dessus = segs[segs.length - 1];
             parcourirSegments(segs, R);
-            const k = -dessus.C[1] / (R * Math.SQRT2);
+            const k = (Hs - dessus.C[1]) / (R * Math.SQRT2);
             if (k > -1 && k < 1) {
               const phi = Math.acos(k) - Math.PI / 4;
               if (phi > 0 && phi < aF) {
@@ -2055,7 +2092,7 @@
       const axesDev = obs.map(o => {
         const c = chapeaux.find(ch => ch.obs.includes(o.n));
         const sgC = segs.find(sg => sg.centreChap === c);
-        if (sgC) return { n: o.n, s: sgC.s0 + R * c.al };
+        if (sgC) return { n: o.n, s: sgC.s0 + R * c.a1 };
         // Sur le dessus du chapeau : point où le tube passe au droit de l'axe
         const sg = segs.find(x => x.tag !== 'casse' && x.p0[1] > 0.01 && x.p1[1] > 0.01 && x.p0[0] <= o.x + 1e-6 && x.p1[0] >= o.x - 1e-6)
                 || segs.find(x => x.tag !== 'casse' && Math.abs(x.p1[0] - o.x) < 0.05 && x.p1[1] > 0.01);
@@ -2099,7 +2136,8 @@
         } else {
         items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
         items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
-        items.push(['res-angle', 'Angle (formes tangentes)', fmtB(c.al * 180 / Math.PI) + '°', `Sommet : ${fmtB(2 * c.al * 180 / Math.PI)}°`]);
+        if (Hs) items.push(['res-angle', 'Angles (formes tangentes)', `${deg(c.a1)}° / ${deg(c.a2)}°`, `Côté arrivée / côté sortie · sommet : ${deg(c.a1 + c.a2)}°`]);
+        else items.push(['res-angle', 'Angle (formes tangentes)', fmtB(c.al * 180 / Math.PI) + '°', `Sommet : ${fmtB(2 * c.al * 180 / Math.PI)}°`]);
         if (c.plateau > 0) items.push(['res-droit', 'Plateau (dessus)', fmtB(c.plateau) + ' mm', 'Au-dessus des 2 tuyaux']);
         }
         if (casse) items.push(['res-proj', 'Encombrement', fmtB(xCasse - c.xStart) + ' mm', 'Du 1er cintre au sommet de la casse']);
@@ -2111,10 +2149,11 @@
         items.push(['res-proj', 'Écart entre chapeaux', fmtB(chapeaux[1].xStart - chapeaux[0].xEnd) + ' mm', 'Partie droite entre les 2']);
         items.push(['res-proj', 'Encombrement total', fmtB((casse ? xCasse : chapeaux[1].xEnd) - chapeaux[0].xStart) + ' mm', casse ? 'Jusqu\'au sommet de la casse' : '']);
       }
+      if (Hs) items.push(['span-2 res-hauteur', 'Décalage de la sortie', (Hs > 0 ? '+' : '−') + fmtB(Math.abs(Hs)) + ' mm', `Axe de sortie ${Hs > 0 ? 'plus haut' : 'plus bas'} que l'axe d'arrivée · angle côté sortie ${deg(dernier.a2)}°`]);
       if (casse) {
         const dirK = document.getElementById('cgCasseDir').value;
         const niv = (dirK === 'gauche' || dirK === 'droite')
-          ? ` · branche ${hBranche < -0.05 ? fmtB(-hBranche) + ' mm plus bas que' : hBranche > 0.05 ? fmtB(hBranche) + ' mm plus haut que' : 'au niveau du'} tube d'arrivée`
+          ? ` · branche ${hBranche - Hs < -0.05 ? fmtB(Hs - hBranche) + ' mm plus bas que' : hBranche - Hs > 0.05 ? fmtB(hBranche - Hs) + ' mm plus haut que' : 'au niveau'} ${Hs ? 'de la sortie décalée' : 'du tube d\'arrivée'}`
           : '';
         items.push(['span-2 res-angle', 'Sommet de la casse', fmtB(xCasse) + ' mm', `Depuis le bout, soit ${fmtB(Dcasse)} mm après l'axe ${dbl ? 'du tuyau 2' : 'de l\'obstacle'} · cintrer à ${fmtB(thCasse * 180 / Math.PI)}°${niv}`]);
       }
@@ -2134,7 +2173,7 @@
 
       const angTxt = [...new Set(chapeaux.map(c => deg(c.marche ? c.a1 : c.al) + '°'))].join(' / ');
       dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, angTxt, perteTot, dbl });
-      dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse });
+      dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse, Hs });
       majApercu3D({ segs, obs, R, dCu, total }, 'cx3d');
     }
 
@@ -2318,6 +2357,15 @@
       // Ligne de base
       const [bx, by] = Pp([0, 0]);
       html = `<line x1="10" y1="${by.toFixed(1)}" x2="520" y2="${by.toFixed(1)}" stroke="#334155" stroke-dasharray="3 3"/>` + html;
+      if (g.Hs) {
+        // Niveau de sortie décalé
+        const dern = g.chapeaux[g.chapeaux.length - 1];
+        const ys = Pp([0, g.Hs])[1], xs = Pp([dern.xEnd, 0])[0];
+        html = `<line x1="${(xs - 30).toFixed(1)}" y1="${ys.toFixed(1)}" x2="520" y2="${ys.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="3 3" opacity="0.7"/>` + html;
+        const xd = Math.min(Pp(g.segs[g.segs.length - 1].p1)[0] + 14, 510);
+        html += `<line x1="${xd.toFixed(1)}" y1="${by.toFixed(1)}" x2="${xd.toFixed(1)}" y2="${ys.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5"/>`;
+        html += drawBadge(Math.min(xd - 10, 470), Math.max(by, ys) + 20, `Sortie ${g.Hs > 0 ? '+' : '−'}${fmtB(Math.abs(g.Hs))}`, '#f59e0b', 0);
+      }
       // Cotes H
       g.chapeaux.forEach((c, i) => {
         if (c.marche) {
