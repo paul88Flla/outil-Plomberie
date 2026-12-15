@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.35</span>
+    <span>v3.36</span>
   </header>
 
   <!-- =====================================================================
@@ -1016,6 +1016,18 @@
           <tbody id="tabBodyRef"></tbody>
         </table>
       </div>
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="tab3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('tab3d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'tab3d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'tab3d')">－</button>
+        </div>
+      </div>
     </div>
 
     <!-- =====================================================================
@@ -1076,6 +1088,19 @@
             <div class="res-value" id="chHt">-- mm</div>
             <div class="res-sub">Du plan d'appui bas jusqu'au sommet extérieur du cuivre</div>
           </div>
+        </div>
+      </div>
+
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">Aperçu 3D</span>
+          <span class="schema-step-badge">Glisse pour tourner</span>
+        </div>
+        <div id="ch3d" class="vue-3d"><div class="vue-3d-msg">Chargement de l'aperçu 3D…</div></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-retour" style="margin:0;" onclick="vue3dReset('ch3d')">↺ Recentrer</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(0.8, 'ch3d')">＋</button>
+          <button class="btn-retour" style="margin:0;" onclick="vue3dZoom(1.25, 'ch3d')">－</button>
         </div>
       </div>
     </div>
@@ -2420,6 +2445,24 @@
 
       dessinerTableauFlat(paramsTab);
       dessinerTableauBent(paramsTab);
+
+      // Aperçu 3D : cintrages centrés sur les repères G / axe / D, angles de l'abaque
+      {
+        const aE = ligneChoisie.aExt * Math.PI / 180, aC = ligneChoisie.aCentre * Math.PI / 180;
+        const entre = Math.max(0, demiA - R * aE / 2 - R * aC / 2);
+        const segs3 = [];
+        const tete = Math.max(0, repGauche - R * aE / 2);
+        if (tete > 0) segs3.push({ k: 'L', L: tete });
+        segs3.push({ k: 'A', ang: aE });
+        if (entre > 0) segs3.push({ k: 'L', L: entre });
+        segs3.push({ k: 'A', ang: -aC });
+        if (entre > 0) segs3.push({ k: 'L', L: entre });
+        segs3.push({ k: 'A', ang: aE }, { k: 'L', L: Math.max(R * 1.2, 50) });
+        const total = parcourirSegments(segs3, R);
+        const mil = segs3.find(x => x.k === 'A' && x.ang < 0);
+        const xo = (mil.p0[0] + mil.p1[0]) / 2;
+        majApercu3D({ segs: segs3, R, dCu: dCuivre, total, obs: [{ x: xo, y: 0, d: dObs }] }, 'tab3d');
+      }
     }
 
     function dessinerTableauFlat(p) {
@@ -2593,6 +2636,23 @@
 
       dessinerChantierFlat(paramsCh);
       dessinerChantierBent(paramsCh);
+
+      // Aperçu 3D : même forme que le schéma (formes tangentes, droites si H > 2R)
+      {
+        let al, Ls = 0;
+        if (H <= 2 * R) al = Math.acos(Math.max(-1, Math.min(1, 1 - H / (2 * R))));
+        else { al = Math.PI / 4; Ls = Math.max(0, (H - 2 * R * (1 - Math.cos(al))) / Math.sin(al)); }
+        const Lproj = 4 * R * Math.sin(al) + 2 * Ls * Math.cos(al);
+        const segs3 = [];
+        const tete = Math.max(0, posAxe - Lproj / 2);
+        if (tete > 0) segs3.push({ k: 'L', L: tete });
+        segs3.push({ k: 'A', ang: al });
+        if (Ls > 0) segs3.push({ k: 'L', L: Ls });
+        segs3.push({ k: 'A', ang: -2 * al });
+        if (Ls > 0) segs3.push({ k: 'L', L: Ls });
+        segs3.push({ k: 'A', ang: al }, { k: 'L', L: Math.max(R * 1.2, 50) });
+        majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: tete + Lproj / 2, y: 0, d: dObs }] }, 'ch3d');
+      }
     }
 
     function dessinerChantierFlat(p) {
