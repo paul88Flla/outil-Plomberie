@@ -577,7 +577,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.23</span>
+    <span>v3.24</span>
   </header>
 
   <!-- =====================================================================
@@ -1019,6 +1019,124 @@
       </div>
     </div>
   </div><!-- /outil-cintrage90 -->
+
+  <!-- =====================================================================
+       OUTIL : BAÏONNETTE
+       ===================================================================== -->
+  <div id="outil-baionnette" class="outils-view outil-page" hidden>
+    <button class="btn-retour" onclick="allerA('#/outils')">← Tous les outils</button>
+    <div class="outil-titre-page">↗️ Baïonnette</div>
+
+    <div class="card">
+      <h2><span>Matériel &amp; cotes</span></h2>
+      <div class="form-group">
+        <label for="baOutil">Cintreuse d'établi / Outil</label>
+        <select id="baOutil" onchange="baOnToolChange()">
+          <option value="virax" selected>Cintreuse d'établi VIRAX</option>
+          <option value="unicum">Cintreuse d'établi UNICUM</option>
+          <option value="rothenberger">Cintreuse d'établi ROTHENBERGER</option>
+          <option value="pince_manuelle">Pince à cintrer manuelle (3xD)</option>
+          <option value="custom">Personnalisé (rayon libre)</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="baDiam">Ø Tube Cuivre (mm)</label>
+          <select id="baDiam" onchange="baOnDiameterChange()">
+            <option value="8">Ø 8 mm</option>
+            <option value="10">Ø 10 mm</option>
+            <option value="12">Ø 12 mm</option>
+            <option value="14">Ø 14 mm</option>
+            <option value="16" selected>Ø 16 mm</option>
+            <option value="18">Ø 18 mm</option>
+            <option value="20">Ø 20 mm</option>
+            <option value="22">Ø 22 mm</option>
+            <option value="28">Ø 28 mm</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="baR">Rayon forme R (mm)</label>
+          <input type="number" id="baR" value="71" min="10" max="250" oninput="baOnManualRadius()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="baAngle">Angle de cintrage (°)</label>
+          <input type="number" id="baAngle" value="45" min="5" max="90" step="1" oninput="calculerBaio()">
+        </div>
+        <div class="form-group">
+          <label for="baH">Décalage H, axe à axe (mm)</label>
+          <input type="number" id="baH" value="100" min="1" max="2000" oninput="calculerBaio()">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="baX">Cote X : bout du tube → sommet du 1er cintrage (mm)</label>
+        <input type="number" id="baX" value="300" min="1" max="5000" oninput="calculerBaio()">
+      </div>
+      <div id="baWarnOverlap" class="warning-box">⚠️ Décalage trop petit pour cet angle et ce rayon : les deux cintrages se chevauchent. Diminue l'angle ou augmente H.</div>
+      <div id="baWarnX" class="warning-box">⚠️ Cote X trop petite : le repère 1 tomberait avant le bout du tube.</div>
+    </div>
+
+    <div class="schema-box">
+      <div class="schema-header">
+        <span class="schema-title">1. Traçage sur barre à plat</span>
+        <span class="schema-step-badge">Les 2 repères au feutre</span>
+      </div>
+      <svg id="svgBaFlat" class="svg-flat" viewBox="0 0 530 205"></svg>
+      <div class="schema-legend">
+        <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Repère 1</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Repère 2</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Zones cintrées</span>
+      </div>
+    </div>
+
+    <div class="schema-box">
+      <div class="schema-header">
+        <span class="schema-title">2. Tube mis en forme</span>
+        <span class="schema-step-badge">Contrôle des cotes</span>
+      </div>
+      <svg id="svgBaBent" class="svg-bent" viewBox="0 0 530 300"></svg>
+      <div class="schema-legend">
+        <span class="legend-item"><span class="dot" style="background: #ef4444;"></span> Sommets (axes)</span>
+        <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Cote X</span>
+        <span class="legend-item"><span class="dot" style="background: #38bdf8;"></span> Décalage H</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Repères à tracer</h2>
+      <div class="results-grid">
+        <div class="res-item res-hauteur">
+          <div class="res-label">Repère 1</div>
+          <div class="res-value" id="baRep1">-- mm</div>
+          <div class="res-sub">Début du 1er cintrage</div>
+        </div>
+        <div class="res-item res-angle">
+          <div class="res-label">Repère 2</div>
+          <div class="res-value" id="baRep2">-- mm</div>
+          <div class="res-sub">Début du 2e cintrage</div>
+        </div>
+        <div class="res-item">
+          <div class="res-label">Entre sommets</div>
+          <div class="res-value" id="baSommets">-- mm</div>
+          <div class="res-sub">H ÷ sin(angle)</div>
+        </div>
+        <div class="res-item">
+          <div class="res-label">Avancée</div>
+          <div class="res-value" id="baAvancee">-- mm</div>
+          <div class="res-sub">H ÷ tan(angle)</div>
+        </div>
+        <div class="res-item span-2 res-arc">
+          <div class="res-label">Recul T = R × tan(angle ÷ 2)</div>
+          <div class="res-value" id="baT">-- mm</div>
+          <div class="res-sub" id="baTsub">--</div>
+        </div>
+      </div>
+      <div class="method-desc" style="margin-top:12px;">
+        Mesures depuis le bout du tube. Aligner chaque repère sur le <strong>début de la forme</strong> de la cintreuse. Pour le 2e cintrage, tourner le tube d'un demi-tour sur lui-même pour que les deux branches restent parallèles.
+      </div>
+    </div>
+  </div><!-- /outil-baionnette -->
   </section><!-- /section-outils -->
 
   <!-- =====================================================================
@@ -3051,6 +3169,170 @@
     }
 
     /* =====================================================================
+       OUTIL : BAÏONNETTE
+       Sommet = intersection des axes. Recul T = R × tan(α/2).
+       Repère 1 = X − T
+       Repère 2 = Repère 1 + arc (R·α) + droite entre cintres (H/sin α − 2T)
+       ===================================================================== */
+    function baOnToolChange() {
+      const outil = document.getElementById('baOutil').value;
+      const sel = document.getElementById('baDiam');
+      for (const o of sel.options) {
+        const d = parseInt(o.value, 10);
+        o.disabled = (outil === 'custom' || outil === 'pince_manuelle') ? false : !(d in rayonsParOutil[outil]);
+      }
+      if (sel.options[sel.selectedIndex].disabled) {
+        const premier = [...sel.options].find(o => !o.disabled);
+        if (premier) sel.value = premier.value;
+      }
+      baOnDiameterChange();
+    }
+
+    function baOnDiameterChange() {
+      const outil = document.getElementById('baOutil').value;
+      const d = parseInt(document.getElementById('baDiam').value, 10);
+      if (outil !== 'custom' && rayonsParOutil[outil] && rayonsParOutil[outil][d]) {
+        document.getElementById('baR').value = rayonsParOutil[outil][d];
+      }
+      calculerBaio();
+    }
+
+    function baOnManualRadius() {
+      document.getElementById('baOutil').value = 'custom';
+      for (const o of document.getElementById('baDiam').options) o.disabled = false;
+      calculerBaio();
+    }
+
+    function fmtB(v) { return (Math.round(v * 10) / 10).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 1 }); }
+
+    function calculerBaio() {
+      const d = parseFloat(document.getElementById('baDiam').value) || 16;
+      const R = Math.max(parseFloat(document.getElementById('baR').value) || 0, 1);
+      const angDeg = Math.min(Math.max(parseFloat(document.getElementById('baAngle').value) || 45, 1), 90);
+      const H = Math.max(parseFloat(document.getElementById('baH').value) || 0, 0.1);
+      const X = Math.max(parseFloat(document.getElementById('baX').value) || 0, 0);
+      const a = angDeg * Math.PI / 180;
+      const outil = document.getElementById('baOutil').value;
+
+      const T = R * Math.tan(a / 2);
+      const entreSommets = H / Math.sin(a);
+      const avancee = H / Math.tan(a);
+      const arc = R * a;
+      const droite = entreSommets - 2 * T;
+      const rep1 = X - T;
+      const rep2 = rep1 + arc + droite;
+
+      const chevauche = droite < 0;
+      const xTropPetit = rep1 < 0;
+      document.getElementById('baWarnOverlap').style.display = chevauche ? 'block' : 'none';
+      document.getElementById('baWarnX').style.display = xTropPetit ? 'block' : 'none';
+
+      const ok = !chevauche && !xTropPetit;
+      document.getElementById('baRep1').textContent = ok ? fmtB(rep1) + ' mm' : '—';
+      document.getElementById('baRep2').textContent = ok ? fmtB(rep2) + ' mm' : '—';
+      document.getElementById('baSommets').textContent = fmtB(entreSommets) + ' mm';
+      document.getElementById('baAvancee').textContent = fmtB(avancee) + ' mm';
+      document.getElementById('baT').textContent = fmtB(T) + ' mm';
+      document.getElementById('baTsub').textContent = `${C90_NOMS[outil]} · Ø${d} · R = ${fmtB(R)} · ${fmtB(angDeg)}°`;
+
+      dessinerBaFlat({ X, T, R, a, rep1, rep2, arc, d, ok });
+      dessinerBaBent({ X, T, R, a, H, angDeg, droite, d, ok, avancee });
+    }
+
+    function dessinerBaFlat(g) {
+      const svg = document.getElementById('svgBaFlat');
+      if (!g.ok) { svg.innerHTML = `<text x="265" y="105" fill="#94a3b8" font-size="14" text-anchor="middle">Cotes impossibles : voir l'alerte</text>`; return; }
+      const x0 = 30, xMax = 500, tubeY = 100, tubeH = 18;
+      const longueur = Math.max(g.rep2 + g.arc + Math.max(g.R, 40), 50);
+      const s = (xMax - x0) / longueur;
+      const X = mm => x0 + mm * s;
+      const x1 = X(g.rep1), x2 = X(g.rep2);
+      const cote = (xa, xb, y, col, txt) => `
+        <line x1="${xa.toFixed(1)}" y1="${y}" x2="${xb.toFixed(1)}" y2="${y}" stroke="${col}" stroke-width="1.6"/>
+        <line x1="${xa.toFixed(1)}" y1="${y - 5}" x2="${xa.toFixed(1)}" y2="${y + 5}" stroke="${col}" stroke-width="1.6"/>
+        <line x1="${xb.toFixed(1)}" y1="${y - 5}" x2="${xb.toFixed(1)}" y2="${y + 5}" stroke="${col}" stroke-width="1.6"/>
+        ${drawBadge((xa + xb) / 2, y + 4, txt, col, 0)}`;
+      const zone = xs => `<rect x="${xs.toFixed(1)}" y="${tubeY - tubeH / 2}" width="${(g.arc * s).toFixed(1)}" height="${tubeH}" fill="#facc15" opacity="0.35"/>`;
+      const repere = (x, col) => `<line x1="${x.toFixed(1)}" y1="${tubeY - tubeH / 2 - 7}" x2="${x.toFixed(1)}" y2="${tubeY + tubeH / 2 + 7}" stroke="${col}" stroke-width="2.6"/>`;
+      svg.innerHTML = `
+        <rect x="${x0}" y="${tubeY - tubeH / 2}" width="${xMax - x0}" height="${tubeH}" rx="3" fill="#b45309" stroke="#f97316" stroke-width="1.5"/>
+        ${zone(x1)}${zone(x2)}
+        <line x1="${x0}" y1="${tubeY}" x2="${xMax}" y2="${tubeY}" stroke="#f8fafc" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+        ${repere(x1, '#10b981')}${repere(x2, '#f97316')}
+        ${drawBadge(x1, tubeY - 26, 'Repère 1', '#10b981', 0)}
+        ${drawBadge(x2, tubeY - 26, 'Repère 2', '#f97316', 0)}
+        ${drawBadge(x0 + 16, tubeY - 26, 'Bout', '#94a3b8', 0)}
+        ${cote(x0, x1, tubeY + 34, '#10b981', `${fmtB(g.rep1)} mm`)}
+        ${cote(x0, x2, tubeY + 62, '#f97316', `${fmtB(g.rep2)} mm`)}
+        ${drawBadge((x1 + X(g.rep1 + g.arc)) / 2, tubeY - 52, 'Cintre 1', '#facc15', 0)}
+        ${drawBadge((x2 + X(g.rep2 + g.arc)) / 2, tubeY - 52, 'Cintre 2', '#facc15', 0)}
+        ${drawBadge(84, 196, `Cu Ø${g.d} • R = ${fmtB(g.R)} mm`, '#f97316', 0)}
+      `;
+    }
+
+    function dessinerBaBent(g) {
+      const svg = document.getElementById('svgBaBent');
+      if (!g.ok) { svg.innerHTML = `<text x="265" y="150" fill="#94a3b8" font-size="14" text-anchor="middle">Cotes impossibles : voir l'alerte</text>`; return; }
+      const { R, a, H, T, X } = g;
+      const sa = Math.sin(a), ca = Math.cos(a);
+      // Géométrie en mm (y vers le haut)
+      const t1 = [X - T, 0];
+      const e1 = [X - T + R * sa, R - R * ca];
+      const t2 = [e1[0] + g.droite * ca, e1[1] + g.droite * sa];
+      const c2 = [t2[0] + R * sa, t2[1] - R * ca];
+      const e2 = [c2[0], c2[1] + R];
+      const fin = Math.max(R * 1.2, 40);
+      const xEnd = e2[0] + fin;
+      const S1 = [X, 0], S2 = [X + g.avancee, H];
+      // Échelle
+      const zoneW = 440, zoneH = 170;
+      const s = Math.min(zoneW / Math.max(xEnd, 1), zoneH / Math.max(H, 1));
+      const ox = 45, oy = 225;
+      const P = p => [ox + p[0] * s, oy - p[1] * s];
+      const f = p => P(p).map(v => v.toFixed(1)).join(' ');
+      const rp = (R * s).toFixed(1);
+      const path = `M${f([0, 0])} L${f(t1)} A${rp} ${rp} 0 0 0 ${f(e1)} L${f(t2)} A${rp} ${rp} 0 0 1 ${f(e2)} L${f([xEnd, H])}`;
+      const ep = Math.max(g.d * s, 6);
+      const [s1x, s1y] = P(S1), [s2x, s2y] = P(S2), [bx, by] = P([0, 0]), [exx, eyy] = P([xEnd, H]);
+      const rArc = 30;
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="baTubeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdba74"/><stop offset="0.5" stop-color="#ea580c"/><stop offset="1" stop-color="#7c2d12"/>
+          </linearGradient>
+        </defs>
+        <!-- Axes prolongés jusqu'aux sommets -->
+        <line x1="${bx}" y1="${by}" x2="${(s1x + 40).toFixed(1)}" y2="${s1y.toFixed(1)}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <line x1="${s1x.toFixed(1)}" y1="${s1y.toFixed(1)}" x2="${s2x.toFixed(1)}" y2="${s2y.toFixed(1)}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <line x1="${(s2x - 40).toFixed(1)}" y1="${s2y.toFixed(1)}" x2="${exx}" y2="${eyy}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <!-- Tube en relief -->
+        <path d="${path}" fill="none" stroke="#7c2d12" stroke-width="${(ep + 3).toFixed(1)}" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="${path}" fill="none" stroke="#ea580c" stroke-width="${ep.toFixed(1)}" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="${path}" fill="none" stroke="#fdba74" stroke-width="${(ep * 0.28).toFixed(1)}" stroke-linejoin="round" opacity="0.85" transform="translate(0,${(-ep * 0.2).toFixed(1)})"/>
+        <!-- Sommets -->
+        <circle cx="${s1x.toFixed(1)}" cy="${s1y.toFixed(1)}" r="4" fill="#ef4444"/>
+        <circle cx="${s2x.toFixed(1)}" cy="${s2y.toFixed(1)}" r="4" fill="#ef4444"/>
+        ${drawBadge(s1x + 4, s1y + 22, 'Sommet 1', '#ef4444', 0)}
+        ${drawBadge(s2x - 4, s2y - 16, 'Sommet 2', '#ef4444', 0)}
+        <!-- Angle au sommet 1 -->
+        <path d="M${(s1x + rArc).toFixed(1)} ${s1y.toFixed(1)} A${rArc} ${rArc} 0 0 0 ${(s1x + rArc * Math.cos(a)).toFixed(1)} ${(s1y - rArc * Math.sin(a)).toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2"/>
+        ${drawBadge(s1x + rArc + 26, s1y - 12, `${fmtB(g.angDeg)}°`, '#a855f7', 0)}
+        <!-- Cote X : bout → sommet 1 -->
+        <line x1="${bx}" y1="${by + 40}" x2="${s1x.toFixed(1)}" y2="${by + 40}" stroke="#10b981" stroke-width="1.6"/>
+        <line x1="${bx}" y1="${by + 34}" x2="${bx}" y2="${by + 46}" stroke="#10b981" stroke-width="1.6"/>
+        <line x1="${s1x.toFixed(1)}" y1="${by + 34}" x2="${s1x.toFixed(1)}" y2="${by + 46}" stroke="#10b981" stroke-width="1.6"/>
+        ${drawBadge((bx + s1x) / 2, by + 44, `X = ${fmtB(X)} mm`, '#10b981', 0)}
+        <!-- Décalage H -->
+        <line x1="${(exx - 18).toFixed(1)}" y1="${by}" x2="${(exx - 18).toFixed(1)}" y2="${eyy}" stroke="#38bdf8" stroke-width="1.6"/>
+        <line x1="${(exx - 26).toFixed(1)}" y1="${by}" x2="${(exx - 10).toFixed(1)}" y2="${by}" stroke="#38bdf8" stroke-width="1.6"/>
+        <line x1="${(exx - 26).toFixed(1)}" y1="${eyy}" x2="${(exx - 10).toFixed(1)}" y2="${eyy}" stroke="#38bdf8" stroke-width="1.6"/>
+        ${drawBadge(exx - 18, (by + eyy) / 2 + 4, `H = ${fmtB(H)}`, '#38bdf8', 0)}
+        <line x1="${(s2x).toFixed(1)}" y1="${by}" x2="${(exx - 10).toFixed(1)}" y2="${by}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+        ${drawBadge(bx + 16, by - ep / 2 - 14, 'Bout', '#94a3b8', 0)}
+      `;
+    }
+
+    /* =====================================================================
        PARTIE OUTILS : LISTE DES OUTILS
        Pour ajouter un outil : ajoute une ligne ici + un bloc
        <div id="outil-xxx" class="outils-view outil-page" hidden>...</div>
@@ -3058,7 +3340,8 @@
        ===================================================================== */
     const OUTILS = [
       { id: 'chapeau', icone: '🎩', nom: 'Chapeau de gendarme', description: 'Contourner un obstacle : épure, tableau, chantier' },
-      { id: 'cintrage90', icone: '📐', nom: 'Cintrage à 90°', description: 'Position des repères selon le rayon de la forme' }
+      { id: 'cintrage90', icone: '📐', nom: 'Cintrage à 90°', description: 'Position des repères selon le rayon de la forme' },
+      { id: 'baionnette', icone: '↗️', nom: 'Baïonnette', description: 'Décaler un tube parallèlement, angle au choix' }
     ];
 
     function afficherAccueilOutils() {
@@ -3110,6 +3393,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       onToolChange();
       c90OnToolChange();
+      baOnToolChange();
       router();
     });
   </script>
