@@ -523,6 +523,8 @@
     .recherche-cours .loupe { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .resultat-chemin { font-size: 0.72rem; color: var(--muted); }
     .bloc ul, .bloc ol { margin: 4px 0 0 18px; }
+    .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text); margin: 4px 0 12px; cursor: pointer; }
+    .check-line input { width: 18px; height: 18px; accent-color: var(--accent); }
     .bloc-avantages { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.45); }
     .bloc-avantages .bloc-titre { color: #4ade80; }
     .bloc-inconvenients { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.45); }
@@ -577,7 +579,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.25</span>
+    <span>v3.26</span>
   </header>
 
   <!-- =====================================================================
@@ -602,8 +604,22 @@
   <div id="outil-chapeau" class="outils-view outil-page" hidden>
   <button class="btn-retour" onclick="allerA('#/outils')">← Tous les outils</button>
   <div class="outil-titre-page">🎩 Chapeau de gendarme</div>
+
+  <!-- Type de chapeau -->
+  <div class="card" style="padding:12px 16px;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="typeCG">Type de chapeau</label>
+      <select id="typeCG" onchange="onTypeCGChange()">
+        <option value="standard" selected>Standard</option>
+        <option value="casse">Avec casse à 90°</option>
+        <option value="double">Double (2 tuyaux)</option>
+        <option value="double_casse">Double avec casse à 90°</option>
+      </select>
+    </div>
+  </div>
+
   <!-- Sélecteur des 3 méthodes -->
-  <div class="method-selector">
+  <div class="method-selector" id="cgMethodSelector">
     <button class="method-btn active" id="btn-epure" onclick="setMethod('epure')">1. Épure</button>
     <button class="method-btn" id="btn-tableau" onclick="setMethod('tableau')">2. Tableau</button>
     <button class="method-btn" id="btn-chantier" onclick="setMethod('chantier')">3. Chantier</button>
@@ -652,7 +668,7 @@
 
       <div class="grid-2">
         <div class="form-group">
-          <label for="diamObstacle">Ø / Hauteur obstacle (mm)</label>
+          <label for="diamObstacle" id="lblDiamObstacle">Ø / Hauteur obstacle (mm)</label>
           <input type="number" id="diamObstacle" value="40" min="1" max="300" oninput="calculer()">
         </div>
 
@@ -679,7 +695,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom: 0;">
-          <label for="longueurAxe">Axe obstacle depuis bout (mm)</label>
+          <label for="longueurAxe" id="lblLongueurAxe">Axe obstacle depuis bout (mm)</label>
           <input type="number" id="longueurAxe" value="250" min="50" max="2000" oninput="calculer()">
         </div>
       </div>
@@ -691,6 +707,43 @@
           <input type="number" id="axeChantier" value="300" min="50" max="2000" oninput="calculer()">
         </div>
       </div>
+
+      <!-- Paramètres CG DOUBLE -->
+      <div id="params-double" style="display:none; margin-top:14px;">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cgDisposition">Disposition des tuyaux</label>
+            <select id="cgDisposition" onchange="onCGOptionsChange()">
+              <option value="cote" selected>Côte à côte (1 chapeau)</option>
+              <option value="espaces">Espacés (2 chapeaux)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cgEntraxe">Entraxe tuyau 1 → tuyau 2 (mm)</label>
+            <input type="number" id="cgEntraxe" value="80" min="1" max="3000" oninput="calculer()">
+          </div>
+        </div>
+        <label class="check-line"><input type="checkbox" id="cgMemeDiam" checked onchange="onCGOptionsChange()"> Les 2 tuyaux ont le même diamètre</label>
+        <div class="form-group" id="group-diam2" style="display:none;">
+          <label for="cgDiam2">Ø / Hauteur tuyau 2 (mm)</label>
+          <input type="number" id="cgDiam2" value="22" min="1" max="300" oninput="calculer()">
+        </div>
+        <label class="check-line"><input type="checkbox" id="cgMemeNiveau" checked onchange="onCGOptionsChange()"> Axes des 2 tuyaux au même niveau</label>
+        <div class="form-group" id="group-decalage" style="display:none; margin-bottom:0;">
+          <label for="cgDecalage">Décalage de l'axe du tuyau 2 (mm, + = plus haut)</label>
+          <input type="number" id="cgDecalage" value="10" min="-300" max="300" oninput="calculer()">
+        </div>
+      </div>
+
+      <!-- Paramètres CASSE -->
+      <div id="params-casse" style="display:none; margin-top:14px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="cgCasse" id="lblCasse">Axe obstacle → axe de la branche à 90° (mm)</label>
+          <input type="number" id="cgCasse" value="250" min="1" max="3000" oninput="calculer()">
+        </div>
+      </div>
+
+      <div id="msgWarningComplexe" class="warning-box"></div>
 
       <div id="msgWarningEpure" class="warning-box">
         ⚠️ Avec ce rayon de forme (<span id="warnR">60</span> mm) et cet angle, les arcs se chevauchent (pas de segment droit possible). Passe sur un angle plus faible (ex. 15° ou 30°) ou utilise la méthode Chantier.
@@ -777,6 +830,48 @@
             <div class="res-sub">Pour axe obstacle à <span id="epureLblDist">250</span> mm</div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         CONTENU CG COMPLEXES (casse / double) : méthode Épure
+         ===================================================================== -->
+    <div id="view-complexe" style="display: none;">
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">1. Traçage sur barre à plat</span>
+          <span class="schema-step-badge">Repères numérotés</span>
+        </div>
+        <svg id="svgCxFlat" class="svg-flat" viewBox="0 0 530 205"></svg>
+        <div class="schema-legend">
+          <span class="legend-item"><span class="dot" style="background: #ef4444;"></span> Axes des tuyaux</span>
+          <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Zones cintrées</span>
+          <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Casse à 90°</span>
+        </div>
+      </div>
+
+      <div class="schema-box">
+        <div class="schema-header">
+          <span class="schema-title">2. Tube mis en forme</span>
+          <span class="schema-step-badge" id="cxBentBadge">Contrôle des cotes</span>
+        </div>
+        <svg id="svgCxBent" class="svg-bent" viewBox="0 0 530 300"></svg>
+        <div class="schema-legend">
+          <span class="legend-item"><span class="dot" style="background: var(--c-hauteur);"></span> Déport H</span>
+          <span class="legend-item"><span class="dot" style="background: #ef4444;"></span> Axes des tuyaux</span>
+          <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Casse à 90°</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Récapitulatif (Épure)</h2>
+        <div class="results-grid" id="cxResults"></div>
+      </div>
+
+      <div class="card">
+        <h2>Repères à tracer (depuis le bout)</h2>
+        <table class="ref-table" id="cxTable"></table>
+        <div class="method-desc" style="margin-top:12px;" id="cxNote"></div>
       </div>
     </div>
 
@@ -1292,7 +1387,42 @@
       calculer();
     }
 
+    /* =====================================================================
+       TYPES DE CHAPEAU : standard / casse / double / double + casse
+       ===================================================================== */
+    function typeCG() { return document.getElementById('typeCG').value; }
+
+    function onTypeCGChange() {
+      const t = typeCG();
+      const complexe = t !== 'standard';
+      if (complexe && currentMethod !== 'epure') setMethod('epure');
+      document.getElementById('cgMethodSelector').style.display = complexe ? 'none' : 'grid';
+      onCGOptionsChange();
+    }
+
+    function onCGOptionsChange() {
+      const t = typeCG();
+      const dbl = t === 'double' || t === 'double_casse';
+      const casse = t === 'casse' || t === 'double_casse';
+      document.getElementById('params-double').style.display = dbl ? 'block' : 'none';
+      document.getElementById('params-casse').style.display = casse ? 'block' : 'none';
+      document.getElementById('group-diam2').style.display = dbl && !document.getElementById('cgMemeDiam').checked ? 'block' : 'none';
+      document.getElementById('group-decalage').style.display = dbl && !document.getElementById('cgMemeNiveau').checked ? 'block' : 'none';
+      document.getElementById('lblDiamObstacle').textContent = dbl ? 'Ø / Hauteur tuyau 1 (mm)' : 'Ø / Hauteur obstacle (mm)';
+      document.getElementById('lblLongueurAxe').textContent = dbl ? 'Axe tuyau 1 depuis bout (mm)' : 'Axe obstacle depuis bout (mm)';
+      document.getElementById('lblCasse').textContent = dbl ? 'Axe tuyau 2 → axe de la branche à 90° (mm)' : 'Axe obstacle → axe de la branche à 90° (mm)';
+      calculer();
+    }
+
     function calculer() {
+      if (typeCG() !== 'standard') { calculerComplexe(); return; }
+      document.getElementById('view-complexe').style.display = 'none';
+      document.getElementById('msgWarningComplexe').style.display = 'none';
+      if (currentMethod === 'epure') document.getElementById('view-epure').style.display = 'block';
+      calculerStandard();
+    }
+
+    function calculerStandard() {
       const dCuivre = parseFloat(document.getElementById('diamCuivre').value) || 14;
       const R = Math.max(parseFloat(document.getElementById('rayonCintrage').value) || 60, 1);
       const dObs = Math.max(parseFloat(document.getElementById('diamObstacle').value) || 0, 0);
@@ -1599,6 +1729,262 @@
         ${cotesDroiteHtml}
         ${projHtml}
       `;
+    }
+
+    /* =====================================================================
+       MOTEUR ÉPURE GÉNÉRIQUE pour les chapeaux complexes
+       Le tube est décrit par une suite de segments : droite (L) ou arc (angle, R)
+       ===================================================================== */
+    function calculerComplexe() {
+      const t = typeCG();
+      const dbl = t === 'double' || t === 'double_casse';
+      const casse = t === 'casse' || t === 'double_casse';
+      document.getElementById('view-epure').style.display = 'none';
+      document.getElementById('view-complexe').style.display = 'block';
+      document.getElementById('msgWarningEpure').style.display = 'none';
+
+      const dCu = parseFloat(document.getElementById('diamCuivre').value) || 14;
+      const R = Math.max(parseFloat(document.getElementById('rayonCintrage').value) || 60, 1);
+      const jeu = Math.max(parseFloat(document.getElementById('jeuSecurite').value) || 0, 0);
+      const aDeg = parseFloat(document.getElementById('angleEpure').value) || 30;
+      const a = aDeg * Math.PI / 180;
+      const x1 = Math.max(parseFloat(document.getElementById('longueurAxe').value) || 0, 0);
+      const d1 = Math.max(parseFloat(document.getElementById('diamObstacle').value) || 0, 0);
+      const memeDiam = document.getElementById('cgMemeDiam').checked;
+      const d2 = memeDiam ? d1 : Math.max(parseFloat(document.getElementById('cgDiam2').value) || 0, 0);
+      const memeNiv = document.getElementById('cgMemeNiveau').checked;
+      const dec = memeNiv ? 0 : (parseFloat(document.getElementById('cgDecalage').value) || 0);
+      const entraxe = Math.max(parseFloat(document.getElementById('cgEntraxe').value) || 0, 0);
+      const dispo = document.getElementById('cgDisposition').value;
+      const Dcasse = Math.max(parseFloat(document.getElementById('cgCasse').value) || 0, 0);
+
+      const warns = [];
+      const hArcs = 2 * R * (1 - Math.cos(a));
+      const Hof = (dObs, y) => y + dObs / 2 + jeu + dCu / 2;
+
+      // Obstacles (x = axe horizontal, y = niveau de l'axe par rapport à l'axe du tube)
+      const obs = [{ x: x1, y: 0, d: d1, n: 1 }];
+      if (dbl) obs.push({ x: x1 + entraxe, y: dec, d: d2, n: 2 });
+
+      // Chapeaux à réaliser : { centre, H, plateau }
+      const chapeaux = [];
+      if (!dbl) chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] });
+      else if (dispo === 'cote') chapeaux.push({ centre: x1 + entraxe / 2, H: Math.max(Hof(d1, 0), Hof(d2, dec)), plateau: entraxe, obs: [1, 2] });
+      else { chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec), plateau: 0, obs: [2] }); }
+
+      chapeaux.forEach(c => {
+        c.Lmid = (c.H - hArcs) / Math.sin(a);
+        if (c.Lmid < -0.1) warns.push(`Chapeau ${chapeaux.length > 1 ? chapeaux.indexOf(c) + 1 + ' ' : ''}: avec R = ${R} mm et ${aDeg}°, les arcs se chevauchent (H = ${c.H.toFixed(1)} mm). Passe sur un angle plus faible.`);
+        c.Lmid = Math.max(c.Lmid, 0);
+        c.Lproj = 4 * R * Math.sin(a) + 2 * c.Lmid * Math.cos(a) + c.plateau;
+        c.Ldev = 4 * R * a + 2 * c.Lmid + c.plateau;
+        c.perte = c.Ldev - c.Lproj;
+        c.xStart = c.centre - c.Lproj / 2;
+        c.xEnd = c.centre + c.Lproj / 2;
+      });
+      if (chapeaux[0].xStart < 0) warns.push(`Le 1er cintrage tomberait avant le bout du tube : augmente la cote de l'axe ${dbl ? 'du tuyau 1' : 'de l\'obstacle'}.`);
+      if (chapeaux.length === 2 && chapeaux[1].xStart < chapeaux[0].xEnd - 0.1) warns.push(`Les 2 chapeaux se chevauchent (entraxe trop petit) : choisis « Côte à côte ».`);
+      const dernier = chapeaux[chapeaux.length - 1];
+      const xRefCasse = obs[obs.length - 1].x;
+      const xCasse = xRefCasse + Dcasse;
+      if (casse && xCasse - R < dernier.xEnd - 0.1) warns.push(`La casse à 90° est trop proche du chapeau : il faut au moins ${fmtB(dernier.xEnd + R - xRefCasse)} mm.`);
+
+      const wb = document.getElementById('msgWarningComplexe');
+      wb.style.display = warns.length ? 'block' : 'none';
+      wb.innerHTML = warns.map(w => '⚠️ ' + w).join('<br>');
+
+      // Segments
+      const segs = [];
+      let xCur = 0;
+      const addLine = (L, tag) => { if (L > 0.001) segs.push({ k: 'L', L, tag }); };
+      chapeaux.forEach((c, i) => {
+        addLine(Math.max(c.xStart - xCur, 0), i === 0 ? 'depart' : 'entre');
+        const pre = chapeaux.length > 1 ? `C${i + 1} ` : '';
+        segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}1er cintre (${aDeg}°)` });
+        addLine(c.Lmid, 'mid');
+        if (c.plateau > 0) {
+          segs.push({ k: 'A', ang: -a, tag: 'arc', nom: `${pre}cintre haut (${aDeg}°)` });
+          segs.push({ k: 'L', L: c.plateau, tag: 'plateau', chap: c });
+          segs.push({ k: 'A', ang: -a, tag: 'arc', nom: `${pre}cintre haut (${aDeg}°)` });
+        } else {
+          segs.push({ k: 'A', ang: -2 * a, tag: 'arc', nom: `${pre}cintre central (${2 * aDeg}°)`, centreChap: c });
+        }
+        addLine(c.Lmid, 'mid');
+        segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}dernier cintre (${aDeg}°)` });
+        xCur = c.xEnd;
+      });
+      if (casse) {
+        addLine(Math.max(xCasse - R - xCur, 0), 'avantCasse');
+        segs.push({ k: 'A', ang: -Math.PI / 2, tag: 'casse', nom: 'casse à 90°' });
+        addLine(Math.max(R * 1.2, 50), 'fin');
+      } else addLine(Math.max(R * 1.2, 50), 'fin');
+
+      // Parcours : positions développées + géométrie
+      let s = 0, P = [0, 0], th = 0;
+      const marks = [];
+      const geo = [{ p: [0, 0] }];
+      segs.forEach(sg => {
+        sg.s0 = s;
+        if (sg.k === 'L') {
+          P = [P[0] + sg.L * Math.cos(th), P[1] + sg.L * Math.sin(th)];
+          s += sg.L; sg.p1 = P;
+        } else {
+          const phi = sg.ang, sign = phi > 0 ? 1 : -1;
+          const c = [P[0] - sign * R * Math.sin(th), P[1] + sign * R * Math.cos(th)];
+          const th2 = th + phi;
+          P = [c[0] + sign * R * Math.sin(th2), c[1] - sign * R * Math.cos(th2)];
+          th = th2; s += Math.abs(phi) * R; sg.p1 = P; sg.c = c;
+        }
+        sg.s1 = s;
+      });
+      const total = s;
+
+      // Positions développées des axes des tuyaux
+      const axesDev = obs.map(o => {
+        const c = chapeaux.find(ch => ch.obs.includes(o.n));
+        const sgPlat = segs.find(sg => sg.tag === 'plateau' && sg.chap === c);
+        if (sgPlat) return { n: o.n, s: sgPlat.s0 + (o.x - (c.centre - c.plateau / 2)) };
+        const sgC = segs.find(sg => sg.centreChap === c);
+        return { n: o.n, s: (sgC.s0 + sgC.s1) / 2 };
+      });
+
+      // Repères (début / fin de chaque cintre)
+      let num = 0;
+      const rows = [];
+      segs.forEach(sg => {
+        if (sg.k !== 'A') return;
+        rows.push({ n: ++num, s: sg.s0, txt: `Début ${sg.nom}`, casse: sg.tag === 'casse' });
+        rows.push({ n: ++num, s: sg.s1, txt: `Fin ${sg.nom}`, casse: sg.tag === 'casse' });
+      });
+      // Fusionne début/fin confondus (pas de droite entre 2 arcs)
+      const reps = [];
+      rows.forEach(r => {
+        const last = reps[reps.length - 1];
+        if (last && Math.abs(last.s - r.s) < 0.05) { last.txt += ' = ' + r.txt.charAt(0).toLowerCase() + r.txt.slice(1); }
+        else reps.push({ ...r });
+      });
+      reps.forEach((r, i) => r.n = i + 1);
+
+      // ---------- Résultats ----------
+      const perteTot = chapeaux.reduce((t, c) => t + c.perte, 0) + (casse ? (2 * R - Math.PI / 2 * R) : 0);
+      const items = [];
+      if (chapeaux.length === 1) {
+        const c = chapeaux[0];
+        items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
+        items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
+        items.push(['res-droit', 'Segment droit incliné', fmtB(c.Lmid) + ' mm', 'Entre cintres bas et haut']);
+        if (c.plateau > 0) items.push(['res-droit', 'Plateau (dessus)', fmtB(c.plateau) + ' mm', 'Au-dessus des 2 tuyaux']);
+        items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
+      } else {
+        chapeaux.forEach((c, i) => {
+          items.push(['res-hauteur', `Chapeau ${i + 1} : H`, fmtB(c.H) + ' mm', `Ht = ${fmtB(c.H + dCu)} mm · droit ${fmtB(c.Lmid)} mm`]);
+        });
+        items.push(['res-proj', 'Écart entre chapeaux', fmtB(chapeaux[1].xStart - chapeaux[0].xEnd) + ' mm', 'Partie droite entre les 2']);
+        items.push(['res-proj', 'Encombrement total', fmtB(chapeaux[1].xEnd - chapeaux[0].xStart) + ' mm', '']);
+      }
+      if (casse) items.push(['res-angle', 'Casse à 90° : sommet', fmtB(xCasse) + ' mm', `Depuis le bout (axe ${dbl ? 'tuyau 2' : 'obstacle'} + ${fmtB(Dcasse)})`]);
+      items.push(['span-2 res-perte', 'Perte de longueur totale', '+' + fmtB(perteTot) + ' mm', 'À ajouter à la longueur avant cintrage']);
+      document.getElementById('cxResults').innerHTML = items.map(([cls, l, v, sub]) =>
+        `<div class="res-item ${cls}"><div class="res-label">${l}</div><div class="res-value">${v}</div>${sub ? `<div class="res-sub">${sub}</div>` : ''}</div>`).join('');
+
+      document.getElementById('cxTable').innerHTML = `<thead><tr><th>N°</th><th>Repère</th><th>Cote</th></tr></thead><tbody>` +
+        [...reps.map(r => ({ ...r, kind: r.casse ? 'casse' : 'arc' })), ...axesDev.map(ax => ({ n: '—', s: ax.s, txt: `Axe tuyau ${dbl ? ax.n : ''}`.trim().replace('tuyau', dbl ? 'tuyau' : 'obstacle'), kind: 'axe' }))]
+          .sort((u, v) => u.s - v.s)
+          .map(r => `<tr${r.kind === 'axe' ? ' style="color:#fca5a5"' : r.kind === 'casse' ? ' style="color:#c4b5fd"' : ''}><td>${r.n}</td><td style="text-align:left">${r.txt}</td><td><strong>${fmtB(r.s)}</strong></td></tr>`).join('') + '</tbody>';
+      document.getElementById('cxNote').innerHTML = casse
+        ? 'Cintrer dans l\'ordre des repères. Pour la casse, aligner le repère « Début casse » sur le <strong>début de la forme</strong>, puis tourner le tube dans le plan voulu (vers le haut, vers le mur, sur le côté) avant de cintrer.'
+        : 'Cintrer dans l\'ordre des repères, en alignant le début de chaque cintre sur le <strong>début de la forme</strong>.';
+
+      dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, aDeg, perteTot, dbl });
+      dessinerCxBent({ segs, obs, chapeaux, R, dCu, dbl, casse, xCasse, Dcasse, x1, entraxe, xRefCasse });
+    }
+
+    function dessinerCxFlat(g) {
+      const svg = document.getElementById('svgCxFlat');
+      const x0 = 26, xMax = 508, tubeY = 100, tubeH = 18;
+      const sc = (xMax - x0) / g.total;
+      const X = v => x0 + v * sc;
+      let html = `<rect x="${x0}" y="${tubeY - tubeH / 2}" width="${xMax - x0}" height="${tubeH}" rx="3" fill="#b45309" stroke="#f97316" stroke-width="1.5"/>`;
+      g.segs.forEach(sg => {
+        if (sg.k === 'A') html += `<rect x="${X(sg.s0).toFixed(1)}" y="${tubeY - tubeH / 2}" width="${Math.max((sg.s1 - sg.s0) * sc, 1).toFixed(1)}" height="${tubeH}" fill="${sg.tag === 'casse' ? '#a855f7' : '#facc15'}" opacity="0.4"/>`;
+      });
+      html += `<line x1="${x0}" y1="${tubeY}" x2="${xMax}" y2="${tubeY}" stroke="#f8fafc" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>`;
+      g.reps.forEach((r, i) => {
+        const x = X(r.s), lvl = i % 2 === 0 ? 0 : 1;
+        const col = r.casse ? '#a855f7' : '#38bdf8';
+        html += `<line x1="${x.toFixed(1)}" y1="${tubeY - tubeH / 2 - 4 - lvl * 16}" x2="${x.toFixed(1)}" y2="${tubeY + tubeH / 2 + 4}" stroke="${col}" stroke-width="1.6"/>`;
+        html += `<circle cx="${x.toFixed(1)}" cy="${tubeY - tubeH / 2 - 12 - lvl * 16}" r="7.5" fill="#0b1120" stroke="${col}" stroke-width="1.3"/><text x="${x.toFixed(1)}" y="${(tubeY - tubeH / 2 - 8.8 - lvl * 16).toFixed(1)}" fill="${col}" font-size="9" font-weight="bold" text-anchor="middle">${r.n}</text>`;
+      });
+      g.axesDev.forEach(ax => {
+        const x = X(ax.s);
+        html += `<line x1="${x.toFixed(1)}" y1="${tubeY - tubeH / 2}" x2="${x.toFixed(1)}" y2="${tubeY + 34}" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+        html += drawBadge(x, tubeY + 44, g.dbl ? `Axe ${ax.n}` : 'Axe', '#ef4444', 0);
+      });
+      html += drawBadge(x0 + 14, tubeY + 26, 'Bout', '#94a3b8', 0);
+      html += drawBadge(150, 186, `Cu Ø${g.dCu} • R = ${g.R} • ${g.aDeg}° • Perte +${fmtB(g.perteTot)} mm`, '#f97316', 0);
+      html += `<text x="265" y="22" fill="#94a3b8" font-size="9.5" text-anchor="middle">Valeur de chaque repère : voir le tableau ci-dessous</text>`;
+      svg.innerHTML = html;
+    }
+
+    function dessinerCxBent(g) {
+      const svg = document.getElementById('svgCxBent');
+      const R = g.R;
+      const pts = [[0, 0]];
+      g.segs.forEach(sg => { pts.push(sg.p1); if (sg.c) pts.push([sg.c[0], sg.c[1]]); });
+      g.obs.forEach(o => { pts.push([o.x, o.y - o.d / 2]); pts.push([o.x, o.y + o.d / 2]); });
+      const minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
+      const minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+      const sc = Math.min(440 / Math.max(maxX - minX, 1), 170 / Math.max(maxY - minY, 1));
+      const ox = 40 - minX * sc, oy = 45 + maxY * sc;
+      const Pp = p => [ox + p[0] * sc, oy - p[1] * sc];
+      const f = p => Pp(p).map(v => v.toFixed(1)).join(' ');
+      const rp = (R * sc).toFixed(1);
+      let d = `M${f([0, 0])}`;
+      g.segs.forEach(sg => {
+        if (sg.k === 'L') d += ` L${f(sg.p1)}`;
+        else d += ` A${rp} ${rp} 0 0 ${sg.ang > 0 ? 0 : 1} ${f(sg.p1)}`;
+      });
+      const ep = Math.max(g.dCu * sc, 5);
+      let html = `
+        <path d="${d}" fill="none" stroke="#7c2d12" stroke-width="${(ep + 3).toFixed(1)}" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#ea580c" stroke-width="${ep.toFixed(1)}" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#fdba74" stroke-width="${(ep * 0.28).toFixed(1)}" stroke-linejoin="round" opacity="0.8" transform="translate(0,${(-ep * 0.2).toFixed(1)})"/>`;
+      // Obstacles
+      g.obs.forEach(o => {
+        const [cx, cy] = Pp([o.x, o.y]);
+        html = `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(o.d / 2 * sc, 4).toFixed(1)}" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>` + html;
+        html += `<text x="${cx.toFixed(1)}" y="${(cy + Math.max(o.d / 2 * sc, 4) + 12).toFixed(1)}" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">${g.dbl ? 'T' + o.n + ' ' : ''}Ø${fmtB(o.d)}</text>`;
+      });
+      // Ligne de base
+      const [bx, by] = Pp([0, 0]);
+      html = `<line x1="10" y1="${by.toFixed(1)}" x2="520" y2="${by.toFixed(1)}" stroke="#334155" stroke-dasharray="3 3"/>` + html;
+      // Cotes H
+      g.chapeaux.forEach((c, i) => {
+        const xc = Pp([c.centre, 0])[0], yTop = Pp([0, c.H])[1];
+        const xl = xc + (c.plateau > 0 ? c.plateau / 2 * sc + 18 : 18);
+        html += `<line x1="${xl.toFixed(1)}" y1="${by.toFixed(1)}" x2="${xl.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#10b981" stroke-width="1.5"/>`;
+        html += drawBadge(xl + 24, (by + yTop) / 2 + 4, `H${g.chapeaux.length > 1 ? i + 1 : ''} = ${fmtB(c.H)}`, '#10b981', 0);
+      });
+      // Cote bout → axe 1 (+ entraxe)
+      const yC = Math.max(...g.segs.map(sg => Pp(sg.p1)[1]), by) + 34;
+      const xa1 = Pp([g.x1, 0])[0];
+      html += `<line x1="${bx.toFixed(1)}" y1="${yC}" x2="${xa1.toFixed(1)}" y2="${yC}" stroke="#ef4444" stroke-width="1.4"/><line x1="${xa1.toFixed(1)}" y1="${(by + 4).toFixed(1)}" x2="${xa1.toFixed(1)}" y2="${yC + 5}" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 3"/>`;
+      html += drawBadge((bx + xa1) / 2, yC + 4, `Axe ${g.dbl ? '1' : 'obstacle'} : ${fmtB(g.x1)}`, '#ef4444', 0);
+      if (g.dbl) {
+        const xa2 = Pp([g.x1 + g.entraxe, 0])[0];
+        html += `<line x1="${xa1.toFixed(1)}" y1="${yC + 18}" x2="${xa2.toFixed(1)}" y2="${yC + 18}" stroke="#ef4444" stroke-width="1.4"/><line x1="${xa2.toFixed(1)}" y1="${(by + 4).toFixed(1)}" x2="${xa2.toFixed(1)}" y2="${yC + 23}" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 3"/>`;
+        html += drawBadge((xa1 + xa2) / 2, yC + 22, `Entraxe ${fmtB(g.entraxe)}`, '#ef4444', 0);
+      }
+      if (g.casse) {
+        const xr = Pp([g.xRefCasse, 0])[0], xk = Pp([g.xCasse, 0])[0];
+        html += `<line x1="${xk.toFixed(1)}" y1="${(by - 8).toFixed(1)}" x2="${xk.toFixed(1)}" y2="${(yC + 40).toFixed(1)}" stroke="#a855f7" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+        html += `<line x1="${xr.toFixed(1)}" y1="${yC + 36}" x2="${xk.toFixed(1)}" y2="${yC + 36}" stroke="#a855f7" stroke-width="1.4"/>`;
+        html += drawBadge((xr + xk) / 2, yC + 40, `Casse : ${fmtB(g.Dcasse)}`, '#a855f7', 0);
+        html += drawBadge(xk - 36, by - 16, 'Casse 90°', '#a855f7', 0);
+      }
+      html += drawBadge(bx + 14, by - ep / 2 - 12, 'Bout', '#94a3b8', 0);
+      svg.innerHTML = html;
+      document.getElementById('cxBentBadge').textContent = g.casse ? 'Casse dessinée à plat (plan au choix)' : 'Contrôle des cotes';
     }
 
     /* =====================================================================
