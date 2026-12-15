@@ -582,7 +582,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.28</span>
+    <span>v3.29</span>
   </header>
 
   <!-- =====================================================================
@@ -740,9 +740,20 @@
 
       <!-- Paramètres CASSE -->
       <div id="params-casse" style="display:none; margin-top:14px;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="cgCasse" id="lblCasse">Axe obstacle → axe de la branche à 90° (mm)</label>
-          <input type="number" id="cgCasse" value="250" min="1" max="3000" oninput="calculer()">
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cgCasse" id="lblCasse">Axe obstacle → axe de la branche à 90° (mm)</label>
+            <input type="number" id="cgCasse" value="250" min="1" max="3000" oninput="calculer()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cgCasseDir">Orientation de la casse</label>
+            <select id="cgCasseDir" onchange="calculer()">
+              <option value="bas" selected>Vers le bas</option>
+              <option value="haut">Vers le haut</option>
+              <option value="gauche">Vers la gauche</option>
+              <option value="droite">Vers la droite</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -1751,6 +1762,7 @@
        MOTEUR ÉPURE GÉNÉRIQUE pour les chapeaux complexes
        Le tube est décrit par une suite de segments : droite (L) ou arc (angle, R)
        ===================================================================== */
+    let d3rot = null;
     function calculerComplexe() {
       const t = typeCG();
       const dbl = t === 'double' || t === 'double_casse';
@@ -1832,28 +1844,45 @@
       });
       if (casse) {
         addLine(Math.max(xCasse - R - xCur, 0), 'avantCasse');
-        segs.push({ k: 'A', ang: -Math.PI / 2, tag: 'casse', nom: 'casse à 90°' });
+        const dir = document.getElementById('cgCasseDir').value;
+        // Axe de rotation (sens de parcours = +X, haut = +Y, droite = +Z)
+        const axeCasse = { haut: [0, 0, 1], bas: [0, 0, -1], gauche: [0, 1, 0], droite: [0, -1, 0] }[dir];
+        segs.push({ k: 'A', ang: Math.PI / 2, axe: axeCasse, tag: 'casse', nom: 'casse à 90°', dir });
         addLine(Math.max(R * 1.2, 50), 'fin');
       } else addLine(Math.max(R * 1.2, 50), 'fin');
 
-      // Parcours : positions développées + géométrie
-      let s = 0, P = [0, 0], th = 0;
-      const marks = [];
-      const geo = [{ p: [0, 0] }];
-      segs.forEach(sg => {
-        sg.s0 = s; sg.p0 = P; sg.th0 = th;
-        if (sg.k === 'L') {
-          P = [P[0] + sg.L * Math.cos(th), P[1] + sg.L * Math.sin(th)];
-          s += sg.L; sg.p1 = P;
-        } else {
-          const phi = sg.ang, sign = phi > 0 ? 1 : -1;
-          const c = [P[0] - sign * R * Math.sin(th), P[1] + sign * R * Math.cos(th)];
-          const th2 = th + phi;
-          P = [c[0] + sign * R * Math.sin(th2), c[1] - sign * R * Math.cos(th2)];
-          th = th2; s += Math.abs(phi) * R; sg.p1 = P; sg.c = c;
+      // Parcours : positions développées + géométrie 3D (projection X/Y pour les schémas)
+      const v3 = {
+        add: (u, w) => [u[0] + w[0], u[1] + w[1], u[2] + w[2]],
+        sub: (u, w) => [u[0] - w[0], u[1] - w[1], u[2] - w[2]],
+        mul: (u, k) => [u[0] * k, u[1] * k, u[2] * k],
+        cross: (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
+        dot: (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2],
+        rot: (u, k, phi) => { // Rodrigues : rotation de u autour de l'axe unitaire k
+          const c = Math.cos(phi), sn = Math.sin(phi), kxu = v3.cross(k, u), kdu = v3.dot(k, u);
+          return [u[0] * c + kxu[0] * sn + k[0] * kdu * (1 - c), u[1] * c + kxu[1] * sn + k[1] * kdu * (1 - c), u[2] * c + kxu[2] * sn + k[2] * kdu * (1 - c)];
         }
+      };
+      let s = 0, P3 = [0, 0, 0], Tg = [1, 0, 0];
+      segs.forEach(sg => {
+        sg.s0 = s; sg.P0 = P3; sg.T0 = Tg; sg.p0 = [P3[0], P3[1]];
+        if (sg.k === 'L') {
+          P3 = v3.add(P3, v3.mul(Tg, sg.L)); s += sg.L;
+        } else {
+          const A = sg.axe || [0, 0, sg.ang > 0 ? 1 : -1];
+          const phi = Math.abs(sg.ang);
+          const C = v3.add(P3, v3.mul(v3.cross(A, Tg), R));
+          sg.A = A; sg.C = C; sg.phi = phi;
+          P3 = v3.add(C, v3.rot(v3.sub(P3, C), A, phi));
+          Tg = v3.rot(Tg, A, phi);
+          s += phi * R;
+          sg.c = [C[0], C[1]];
+          sg.planXY = Math.abs(A[2]) > 0.5;
+        }
+        sg.P1 = P3; sg.p1 = [P3[0], P3[1]];
         sg.s1 = s;
       });
+      d3rot = v3.rot;
       const total = s;
 
       // Positions développées des axes des tuyaux
@@ -1908,8 +1937,10 @@
         [...reps.map(r => ({ ...r, kind: r.casse ? 'casse' : 'arc' })), ...axesDev.map(ax => ({ n: '—', s: ax.s, txt: `Axe tuyau ${dbl ? ax.n : ''}`.trim().replace('tuyau', dbl ? 'tuyau' : 'obstacle'), kind: 'axe' }))]
           .sort((u, v) => u.s - v.s)
           .map(r => `<tr${r.kind === 'axe' ? ' style="color:#fca5a5"' : r.kind === 'casse' ? ' style="color:#c4b5fd"' : ''}><td>${r.n}</td><td style="text-align:left">${r.txt}</td><td><strong>${fmtB(r.s)}</strong></td></tr>`).join('') + '</tbody>';
+      const dirCasse = casse ? document.getElementById('cgCasseDir').value : '';
+      const conseilDir = { bas: 'dans le même plan que le chapeau, du côté opposé au chapeau', haut: 'dans le même plan que le chapeau, du même côté que le chapeau', gauche: 'tube tourné d\'un quart de tour pour que la branche parte vers la gauche (dans le sens de pose)', droite: 'tube tourné d\'un quart de tour pour que la branche parte vers la droite (dans le sens de pose)' }[dirCasse];
       document.getElementById('cxNote').innerHTML = casse
-        ? 'Cintrer dans l\'ordre des repères. Pour la casse, aligner le repère « Début casse » sur le <strong>début de la forme</strong>, puis tourner le tube dans le plan voulu (vers le haut, vers le mur, sur le côté) avant de cintrer.'
+        ? `Cintrer dans l'ordre des repères. Pour la casse, aligner le repère « Début casse » sur le <strong>début de la forme</strong>, ${conseilDir}.`
         : 'Cintrer dans l\'ordre des repères, en alignant le début de chaque cintre sur le <strong>début de la forme</strong>.';
 
       dessinerCxFlat({ segs, reps, axesDev, total, dCu, R, aDeg, perteTot, dbl });
@@ -1978,9 +2009,9 @@
           const sv = Math.min(Math.max(t, 0), 1) * d.total;
           let sg = d.segs.find(x => sv <= x.s1 + 1e-6) || d.segs[d.segs.length - 1];
           const u = sv - sg.s0;
-          if (sg.k === 'L') return cible.set(sg.p0[0] + u * Math.cos(sg.th0), sg.p0[1] + u * Math.sin(sg.th0), 0);
-          const sign = sg.ang > 0 ? 1 : -1, th = sg.th0 + sign * u / d.R;
-          return cible.set(sg.c[0] + sign * d.R * Math.sin(th), sg.c[1] - sign * d.R * Math.cos(th), 0);
+          if (sg.k === 'L') return cible.set(sg.P0[0] + u * sg.T0[0], sg.P0[1] + u * sg.T0[1], sg.P0[2] + u * sg.T0[2]);
+          const q = d3rot([sg.P0[0] - sg.C[0], sg.P0[1] - sg.C[1], sg.P0[2] - sg.C[2]], sg.A, u / d.R);
+          return cible.set(sg.C[0] + q[0], sg.C[1] + q[1], sg.C[2] + q[2]);
         }
       }
       const tube = new T3.Mesh(
@@ -2068,8 +2099,8 @@
       const rp = (R * sc).toFixed(1);
       let d = `M${f([0, 0])}`;
       g.segs.forEach(sg => {
-        if (sg.k === 'L') d += ` L${f(sg.p1)}`;
-        else d += ` A${rp} ${rp} 0 0 ${sg.ang > 0 ? 0 : 1} ${f(sg.p1)}`;
+        if (sg.k === 'L' || !sg.planXY) d += ` L${f(sg.p1)}`;
+        else d += ` A${rp} ${rp} 0 0 ${sg.A[2] > 0 ? 0 : 1} ${f(sg.p1)}`;
       });
       const ep = Math.max(g.dCu * sc, 5);
       let html = `
@@ -2109,9 +2140,20 @@
         html += drawBadge((xr + xk) / 2, yC + 40, `Casse : ${fmtB(g.Dcasse)}`, '#a855f7', 0);
         html += drawBadge(xk - 36, by - 16, 'Casse 90°', '#a855f7', 0);
       }
+      // Casse hors du plan du dessin : ⊙ vers toi (droite) / ⊗ s'éloigne (gauche)
+      const sgCasse = g.segs.find(sg => sg.tag === 'casse');
+      if (sgCasse && !sgCasse.planXY) {
+        const [mx, my] = Pp(sgCasse.p1), rr = Math.max(ep * 0.9, 7);
+        html += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${rr.toFixed(1)}" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>`;
+        html += sgCasse.dir === 'droite'
+          ? `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${(rr * 0.28).toFixed(1)}" fill="#0b1120"/>`
+          : `<path d="M${mx - rr * 0.55} ${my - rr * 0.55} L${mx + rr * 0.55} ${my + rr * 0.55} M${mx + rr * 0.55} ${my - rr * 0.55} L${mx - rr * 0.55} ${my + rr * 0.55}" stroke="#0b1120" stroke-width="2.2"/>`;
+        html += drawBadge(mx, my + rr + 16, sgCasse.dir === 'droite' ? 'Vers toi' : "S'éloigne", '#a855f7', 0);
+      }
       html += drawBadge(bx + 14, by - ep / 2 - 12, 'Bout', '#94a3b8', 0);
       svg.innerHTML = html;
-      document.getElementById('cxBentBadge').textContent = g.casse ? 'Casse dessinée à plat (plan au choix)' : 'Contrôle des cotes';
+      const libDir = { bas: 'vers le bas', haut: 'vers le haut', gauche: 'vers la gauche', droite: 'vers la droite' };
+      document.getElementById('cxBentBadge').textContent = sgCasse ? 'Casse ' + libDir[sgCasse.dir] : 'Contrôle des cotes';
     }
 
     /* =====================================================================
