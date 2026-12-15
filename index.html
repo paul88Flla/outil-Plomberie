@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.41</span>
+    <span>v3.42</span>
   </header>
 
   <!-- =====================================================================
@@ -799,6 +799,7 @@
 
       <div id="msgInfoTableau" class="info-box"></div>
       <div id="msgInfoEpure" class="info-box"></div>
+      <div id="msgJeuMethode" class="warning-box"></div>
     </div>
 
     <!-- =====================================================================
@@ -1568,6 +1569,7 @@
 
     function calculer() {
       document.getElementById('msgInfoEpure').style.display = 'none';
+      document.getElementById('msgJeuMethode').style.display = 'none';
       if (typeCG() !== 'standard') { calculerComplexe(); return; }
       document.getElementById('view-complexe').style.display = 'none';
       document.getElementById('msgWarningComplexe').style.display = 'none';
@@ -1624,6 +1626,22 @@
       let lo = rho, hi = 2 * R;
       for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (degage(mid) >= rho) hi = mid; else lo = mid; }
       return hi;
+    }
+
+    // Jeu réellement obtenu entre le cuivre et l'obstacle (méthodes Tableau / Chantier : on n'en change pas les cotes)
+    function alerteJeuMethode(segs, R, dCu, o, nomMethode) {
+      const jeu = Math.max(parseFloat(document.getElementById('jeuSecurite').value) || 0, 0);
+      parcourirSegments(segs, R);
+      let m = Infinity;
+      echantillonsPlan(segs, R, 80).forEach(q => { m = Math.min(m, Math.hypot(q[0] - o.x, q[1] - o.y)); });
+      const obtenu = m - o.d / 2 - dCu / 2;
+      const box = document.getElementById('msgJeuMethode');
+      if (obtenu < jeu - 0.3) {
+        box.innerHTML = obtenu < 0
+          ? `⚠️ Avec la méthode ${nomMethode}, le cuivre touche l'obstacle (il manque ${fmtB(-obtenu)} mm). Passe en méthode Épure, ou prends une forme plus grande.`
+          : `⚠️ Avec la méthode ${nomMethode}, il ne reste que ${fmtB(obtenu)} mm entre le cuivre et l'obstacle (jeu voulu : ${fmtB(jeu)} mm). La méthode Épure garantit le jeu.`;
+        box.style.display = 'block';
+      } else box.style.display = 'none';
     }
 
     function calculerEpure(dCuivre, R, dObs, jeu, H, H_hors_tout) {
@@ -2854,6 +2872,7 @@
         if (Ls > 0) segs3.push({ k: 'L', L: Ls });
         segs3.push({ k: 'A', ang: al }, { k: 'L', L: Math.max(R * 1.2, 50) });
         majApercu3D({ segs: segs3, R, dCu: dCuivre, obs: [{ x: tete + Lproj / 2, y: 0, d: dObs }], parois: true }, 'ch3d');
+        alerteJeuMethode(segs3, R, dCuivre, { x: tete + Lproj / 2, y: 0, d: dObs }, 'Chantier');
       }
     }
 
@@ -4284,7 +4303,7 @@
         segs3.push({ k: 'A', ang: a });
         if (droite > 0) segs3.push({ k: 'L', L: droite });
         segs3.push({ k: 'A', ang: -a }, { k: 'L', L: Math.max(R * 1.2, 60) });
-        majApercu3D({ segs: segs3, R, dCu: d, obs: [] }, 'ba3d');
+        majApercu3D({ segs: segs3, R, dCu: d, obs: [], parois: true, Hs: H }, 'ba3d');
       } else vider3D('ba3d', 'Cotes impossibles : voir l\'alerte');
       dessinerBaBent({ X, T, R, a, H, angDeg, droite, d, ok, avancee });
     }
