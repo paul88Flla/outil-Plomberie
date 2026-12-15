@@ -526,6 +526,10 @@
     .vue-3d { position: relative; width: 100%; height: 300px; border-radius: 8px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1e293b, #0b1120 75%); touch-action: none; cursor: grab; }
     .vue-3d canvas { display: block; width: 100% !important; height: 100% !important; }
     .vue-3d-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.85rem; text-align: center; padding: 20px; }
+    .h2-toggle { cursor: pointer; user-select: none; margin-bottom: 0; }
+    .h2-toggle + div { margin-top: 12px; }
+    .fleche-toggle { font-size: 1.1rem; color: var(--accent); transition: transform 0.2s; display: inline-block; }
+    .fleche-toggle.ferme { transform: rotate(-90deg); }
     .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text); margin: 4px 0 12px; cursor: pointer; }
     .check-line input { width: 18px; height: 18px; accent-color: var(--accent); }
     .bloc-avantages { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.45); }
@@ -582,7 +586,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.30</span>
+    <span>v3.31</span>
   </header>
 
   <!-- =====================================================================
@@ -865,9 +869,14 @@
       </div>
 
       <div class="card">
-        <h2>Repères à tracer (depuis le bout)</h2>
-        <table class="ref-table" id="cxTable"></table>
-        <div class="method-desc" style="margin-top:12px;" id="cxNote"></div>
+        <h2 class="h2-toggle" onclick="basculerTableauReperes()">
+          <span>Repères à tracer (depuis le bout)</span>
+          <span class="fleche-toggle" id="cxFleche">▾</span>
+        </h2>
+        <div id="cxTableBloc">
+          <table class="ref-table" id="cxTable"></table>
+          <div class="method-desc" style="margin-top:12px;" id="cxNote"></div>
+        </div>
       </div>
 
       <div class="schema-box">
@@ -1763,6 +1772,12 @@
        Le tube est décrit par une suite de segments : droite (L) ou arc (angle, R)
        ===================================================================== */
     let d3rot = null;
+    function basculerTableauReperes() {
+      const bloc = document.getElementById('cxTableBloc'), fl = document.getElementById('cxFleche');
+      const ferme = bloc.style.display !== 'none';
+      bloc.style.display = ferme ? 'none' : 'block';
+      fl.classList.toggle('ferme', ferme);
+    }
     function calculerComplexe() {
       const t = typeCG();
       const dbl = t === 'double' || t === 'double_casse';
@@ -1798,10 +1813,38 @@
       // Chapeaux à réaliser : { centre, H, plateau }
       const chapeaux = [];
       if (!dbl) chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] });
-      else if (dispo === 'cote') chapeaux.push({ centre: x1 + entraxe / 2, H: Math.max(Hof(d1, 0), Hof(d2, dec)), plateau: entraxe, obs: [1, 2] });
+      else if (dispo === 'cote') {
+        const H1 = Hof(d1, 0), H2 = Hof(d2, dec);
+        if (Math.abs(H1 - H2) < 0.5) chapeaux.push({ centre: x1 + entraxe / 2, H: Math.max(H1, H2), plateau: entraxe, obs: [1, 2] });
+        else {
+          // Deux niveaux : même jeu au-dessus de chaque tuyau → marche entre les deux
+          const delta = Math.abs(H1 - H2);
+          let b = a, Ls = 0;
+          if (delta >= hArcs) Ls = (delta - hArcs) / Math.sin(a);
+          else b = Math.acos(1 - delta / (2 * R));            // marche plus douce si l'écart est petit
+          const Lmarche = 2 * R * Math.sin(b) + Ls * Math.cos(b);
+          const descend = H2 < H1;
+          if (Lmarche > entraxe + 0.1) warns.push(`Entraxe trop petit pour garder le même jeu au-dessus des 2 tuyaux (il faut ${fmtB(Lmarche)} mm entre les axes pour la marche).`);
+          const Pm = Math.max(entraxe - Lmarche, 0);
+          chapeaux.push({ marche: true, H1, H2, b, Ls, Lmarche, descend, P1: descend ? 0 : Pm, P2: descend ? Pm : 0, x1, x2: x1 + entraxe, obs: [1, 2], H: Math.max(H1, H2) });
+        }
+      }
       else { chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec), plateau: 0, obs: [2] }); }
 
       chapeaux.forEach(c => {
+        if (c.marche) {
+          // Côté trop bas pour l'angle de l'épure : on adoucit l'angle de ce côté (pas de droite)
+          const cote = Hc => Hc >= hArcs ? { ang: a, L: (Hc - hArcs) / Math.sin(a) } : { ang: Math.acos(Math.max(-1, 1 - Hc / (2 * R))), L: 0 };
+          const s1 = cote(c.H1), s2 = cote(c.H2);
+          c.a1 = s1.ang; c.a2 = s2.ang; c.Lmid1 = s1.L; c.Lmid2 = s2.L; c.Lmid = c.Lmid2;
+          c.xStart = c.x1 - (2 * R * Math.sin(c.a1) + c.Lmid1 * Math.cos(c.a1));
+          c.xEnd = c.x2 + (2 * R * Math.sin(c.a2) + c.Lmid2 * Math.cos(c.a2));
+          c.Lproj = c.xEnd - c.xStart;
+          c.Ldev = 2 * R * c.a1 + 2 * R * c.a2 + c.Lmid1 + c.Lmid2 + c.P1 + c.P2 + 2 * R * c.b + c.Ls;
+          c.perte = c.Ldev - c.Lproj;
+          c.centre = (c.xStart + c.xEnd) / 2; c.plateau = c.P1 + c.P2;
+          return;
+        }
         c.Lmid = (c.H - hArcs) / Math.sin(a);
         if (c.Lmid < -0.1) warns.push(`Chapeau ${chapeaux.length > 1 ? chapeaux.indexOf(c) + 1 + ' ' : ''}: avec R = ${R} mm et ${aDeg}°, les arcs se chevauchent (H = ${c.H.toFixed(1)} mm). Passe sur un angle plus faible.`);
         c.Lmid = Math.max(c.Lmid, 0);
@@ -1826,7 +1869,19 @@
       chapeaux.forEach((c, i) => {
         addLine(Math.max(c.xStart - xCur, 0), i === 0 ? 'depart' : 'entre');
         const pre = chapeaux.length > 1 ? `C${i + 1} ` : '';
-        segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}1er cintre (${aDeg}°)` });
+        const deg = x => fmtB(x * 180 / Math.PI);
+        segs.push({ k: 'A', ang: c.marche ? c.a1 : a, tag: 'arc', nom: `${pre}1er cintre (${c.marche ? deg(c.a1) : aDeg}°)` });
+        if (c.marche) {
+          const bDeg = deg(c.b), sg1 = c.descend ? -1 : 1;
+          addLine(c.Lmid1, 'mid');
+          segs.push({ k: 'A', ang: -c.a1, tag: 'arc', nom: `cintre haut (${deg(c.a1)}°)` });
+          addLine(c.P1, 'plateau');
+          segs.push({ k: 'A', ang: sg1 * c.b, tag: 'arc', nom: `marche, 1er cintre (${bDeg}°)` });
+          addLine(c.Ls, 'marche');
+          segs.push({ k: 'A', ang: -sg1 * c.b, tag: 'arc', nom: `marche, 2e cintre (${bDeg}°)` });
+          addLine(c.P2, 'plateau');
+          segs.push({ k: 'A', ang: -c.a2, tag: 'arc', nom: `cintre haut (${deg(c.a2)}°)` });
+        } else {
         addLine(c.Lmid, 'mid');
         if (c.plateau > 0) {
           segs.push({ k: 'A', ang: -a, tag: 'arc', nom: `${pre}cintre haut (${aDeg}°)` });
@@ -1835,15 +1890,17 @@
         } else {
           segs.push({ k: 'A', ang: -2 * a, tag: 'arc', nom: `${pre}cintre central (${2 * aDeg}°)`, centreChap: c });
         }
+        }
         const estDernier = i === chapeaux.length - 1;
         if (casse && estDernier) {
           // Casse directement sur la pente qui redescend.
           // Sommet de la casse = point où l'axe de la pente rejoint le plan du tube d'arrivée.
           const dir = document.getElementById('cgCasseDir').value;
           const vers = { bas: [0, -1, 0], haut: [0, 1, 0], gauche: [0, 0, -1], droite: [0, 0, 1] }[dir];
-          const pente = [Math.cos(a), -Math.sin(a), 0];
+          const aF = c.a2 || a;
+          const pente = [Math.cos(aF), -Math.sin(aF), 0];
           thCasse = Math.acos(Math.max(-1, Math.min(1, pente[0] * vers[0] + pente[1] * vers[1] + pente[2] * vers[2])));
-          const Ta = R * Math.tan(a / 2), Tc = R * Math.tan(thCasse / 2);
+          const Ta = R * Math.tan(aF / 2), Tc = R * Math.tan(thCasse / 2);
           xCasse = c.xEnd - Ta;
           Dcasse = xCasse - xRefCasse;
           const droitAvant = c.Lmid + Ta - Tc;
@@ -1854,7 +1911,7 @@
           addLine(Math.max(R * 1.2, 50), 'fin');
         } else {
           addLine(c.Lmid, 'mid');
-          segs.push({ k: 'A', ang: a, tag: 'arc', nom: `${pre}dernier cintre (${aDeg}°)` });
+          segs.push({ k: 'A', ang: c.a2 || a, tag: 'arc', nom: `${pre}dernier cintre (${c.a2 ? deg(c.a2) : aDeg}°)` });
         }
         xCur = c.xEnd;
       });
@@ -1902,10 +1959,14 @@
       // Positions développées des axes des tuyaux
       const axesDev = obs.map(o => {
         const c = chapeaux.find(ch => ch.obs.includes(o.n));
-        const sgPlat = segs.find(sg => sg.tag === 'plateau' && sg.chap === c);
-        if (sgPlat) return { n: o.n, s: sgPlat.s0 + (o.x - (c.centre - c.plateau / 2)) };
         const sgC = segs.find(sg => sg.centreChap === c);
-        return { n: o.n, s: (sgC.s0 + sgC.s1) / 2 };
+        if (sgC) return { n: o.n, s: (sgC.s0 + sgC.s1) / 2 };
+        // Sur le dessus du chapeau : point où le tube passe au droit de l'axe
+        const sg = segs.find(x => x.tag !== 'casse' && x.p0[1] > 0.01 && x.p1[1] > 0.01 && x.p0[0] <= o.x + 1e-6 && x.p1[0] >= o.x - 1e-6)
+                || segs.find(x => x.tag !== 'casse' && Math.abs(x.p1[0] - o.x) < 0.05 && x.p1[1] > 0.01);
+        if (!sg) return { n: o.n, s: o.x };
+        const k = sg.p1[0] - sg.p0[0] > 1e-6 ? (o.x - sg.p0[0]) / (sg.p1[0] - sg.p0[0]) : 1;
+        return { n: o.n, s: sg.s0 + k * (sg.s1 - sg.s0) };
       });
 
       // Repères (début / fin de chaque cintre)
@@ -1931,10 +1992,16 @@
       const items = [];
       if (chapeaux.length === 1) {
         const c = chapeaux[0];
+        if (c.marche) {
+          items.push(['res-hauteur', 'H au-dessus du tuyau 1', fmtB(c.H1) + ' mm', `Ht = ${fmtB(c.H1 + dCu)} mm`]);
+          items.push(['res-hauteur', 'H au-dessus du tuyau 2', fmtB(c.H2) + ' mm', `Ht = ${fmtB(c.H2 + dCu)} mm`]);
+          items.push(['span-2 res-droit', `Marche (${c.descend ? 'descente' : 'montée'} de ${fmtB(Math.abs(c.H1 - c.H2))} mm)`, fmtB(c.Lmarche) + ' mm', `Même jeu de ${fmtB(jeu)} mm au-dessus de chaque tuyau · cintres de ${fmtB(c.b * 180 / Math.PI)}°`]);
+        } else {
         items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
         items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
         items.push(['res-droit', 'Segment droit incliné', fmtB(c.Lmid) + ' mm', 'Entre cintres bas et haut']);
         if (c.plateau > 0) items.push(['res-droit', 'Plateau (dessus)', fmtB(c.plateau) + ' mm', 'Au-dessus des 2 tuyaux']);
+        }
         if (casse) items.push(['res-proj', 'Encombrement', fmtB(xCasse - c.xStart) + ' mm', 'Du 1er cintre au sommet de la casse']);
         else items.push(['res-proj', 'Encombrement chapeau', fmtB(c.Lproj) + ' mm', 'Développée : ' + fmtB(c.Ldev) + ' mm']);
       } else {
@@ -2138,6 +2205,14 @@
       html = `<line x1="10" y1="${by.toFixed(1)}" x2="520" y2="${by.toFixed(1)}" stroke="#334155" stroke-dasharray="3 3"/>` + html;
       // Cotes H
       g.chapeaux.forEach((c, i) => {
+        if (c.marche) {
+          [[c.x1, c.H1, 'H1', -1], [c.x2, c.H2, 'H2', 1]].forEach(([xo, Hh, lab, cote]) => {
+            const xl = Pp([xo, 0])[0] + cote * 16, yT = Pp([0, Hh])[1];
+            html += `<line x1="${xl.toFixed(1)}" y1="${by.toFixed(1)}" x2="${xl.toFixed(1)}" y2="${yT.toFixed(1)}" stroke="#10b981" stroke-width="1.5"/>`;
+            html += drawBadge(xl + cote * 26, (by + yT) / 2 + 4, `${lab} = ${fmtB(Hh)}`, '#10b981', 0);
+          });
+          return;
+        }
         const xc = Pp([c.centre, 0])[0], yTop = Pp([0, c.H])[1];
         const xl = xc + (c.plateau > 0 ? c.plateau / 2 * sc + 18 : 18);
         html += `<line x1="${xl.toFixed(1)}" y1="${by.toFixed(1)}" x2="${xl.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#10b981" stroke-width="1.5"/>`;
