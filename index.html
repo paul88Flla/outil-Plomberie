@@ -593,7 +593,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.42</span>
+    <span>v3.43</span>
   </header>
 
   <!-- =====================================================================
@@ -967,8 +967,8 @@
         <svg id="svgTableauFlat" class="svg-flat" viewBox="0 0 530 205"></svg>
         <div class="schema-legend">
           <span class="legend-item"><span class="dot" style="background: #ef4444;"></span> Axe obstacle</span>
-          <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Côte "A" totale</span>
-          <span class="legend-item"><span class="dot" style="background: var(--c-droit);"></span> Demi-côte A/2</span>
+          <span class="legend-item"><span class="dot" style="background: var(--c-arc);"></span> Côte "A" de chaque côté</span>
+          <span class="legend-item"><span class="dot" style="background: var(--c-droit);"></span> Traits G / D</span>
           <span class="legend-item"><span class="dot" style="background: var(--c-angle);"></span> Angles</span>
           <span class="legend-item"><span class="dot" style="background: var(--c-perte);"></span> Raccourci</span>
         </div>
@@ -993,7 +993,7 @@
         <h2>Valeurs relevées du tableau</h2>
         <div class="results-grid">
           <div class="res-item res-arc">
-            <div class="res-label">Côte "A" (Écartement total)</div>
+            <div class="res-label">Côte "A"</div>
             <div class="res-value" id="tabCoteA">-- mm</div>
             <div class="res-sub" id="tabDemiA">Soit -- mm à gauche et à droite de l'axe</div>
           </div>
@@ -1013,7 +1013,7 @@
           <div class="res-item span-2 res-droit">
             <div class="res-label">Repères à tracer sur le tube (depuis le bout)</div>
             <div class="res-value" id="tabReperes" style="font-size: 1.05rem;">--</div>
-            <div class="res-sub">Repère gauche (-A/2) • Axe obstacle • Repère droit (+A/2)</div>
+            <div class="res-sub" id="tabReperesSub">Milieu = cote + raccourci • G = milieu − A • D = milieu + A</div>
           </div>
         </div>
       </div>
@@ -1636,6 +1636,7 @@
       echantillonsPlan(segs, R, 80).forEach(q => { m = Math.min(m, Math.hypot(q[0] - o.x, q[1] - o.y)); });
       const obtenu = m - o.d / 2 - dCu / 2;
       const box = document.getElementById('msgJeuMethode');
+      box.className = 'warning-box';
       if (obtenu < jeu - 0.3) {
         box.innerHTML = obtenu < 0
           ? `⚠️ Avec la méthode ${nomMethode}, le cuivre touche l'obstacle (il manque ${fmtB(-obtenu)} mm). Passe en méthode Épure, ou prends une forme plus grande.`
@@ -2624,23 +2625,25 @@
         infoBox.style.display = "none";
       }
 
+      // Utilisation du tableau (fiche atelier) : trait du milieu = raccourci + cote à respecter,
+      // puis la cote A tracée de chaque côté du trait du milieu
       const coteA = ligneChoisie.A;
-      const demiA = coteA / 2;
       const raccourci = ligneChoisie.raccourci;
-      const repGauche = posAxe - demiA;
-      const repDroite = posAxe + demiA;
+      const milieu = posAxe + raccourci;
+      const repGauche = milieu - coteA;
+      const repDroite = milieu + coteA;
 
       document.getElementById('tabCoteA').textContent = coteA + ' mm';
-      document.getElementById('tabDemiA').textContent = `Soit ${demiA.toFixed(1)} mm à gauche et à droite de l'axe`;
+      document.getElementById('tabDemiA').textContent = `Tracée de chaque côté du trait du milieu`;
       document.getElementById('tabRaccourci').textContent = '+' + raccourci + ' mm';
       document.getElementById('tabAngles').textContent = `${ligneChoisie.aExt}°  ↔  ${ligneChoisie.aCentre}°  ↔  ${ligneChoisie.aExt}°`;
 
       if (repGauche >= 0) {
         document.getElementById('tabReperes').textContent =
-          `${repGauche.toFixed(1)} mm (G)  •  [${posAxe.toFixed(0)} mm AXE]  •  ${repDroite.toFixed(1)} mm (D)`;
+          `${fmtB(repGauche)} (G)  •  [${fmtB(milieu)} MILIEU]  •  ${fmtB(repDroite)} (D)`;
       } else {
         document.getElementById('tabReperes').textContent =
-          `Bout trop court pour -A/2 (${repGauche.toFixed(1)} mm) — Axe à ${posAxe.toFixed(0)} mm`;
+          `Bout trop court : le trait G tomberait à ${fmtB(repGauche)} mm — milieu à ${fmtB(milieu)} mm`;
       }
 
       document.getElementById('tabGroupeTitre').textContent = groupe.titre;
@@ -2657,32 +2660,46 @@
         `;
       }).join('');
 
-      const paramsTab = {
-        dCuivre, R, dObs, obsTab: ligneChoisie.obs, posAxe, coteA, demiA, raccourci,
-        aExt: ligneChoisie.aExt, aCentre: ligneChoisie.aCentre,
-        repGauche, repDroite
-      };
 
+      // Forme : cintre central centré sur le trait du milieu (aligné sur le repère de demi-angle),
+      // cintres extérieurs qui démarrent sur les traits G / D (repère zéro) et partent vers le milieu
+      const aE = ligneChoisie.aExt * Math.PI / 180, aC = ligneChoisie.aCentre * Math.PI / 180;
+      const entre = coteA - R * aE - R * aC / 2;
+      const chevauche = entre < -0.05;
+      const segs3 = [];
+      const tete = Math.max(0, repGauche);
+      if (tete > 0) segs3.push({ k: 'L', L: tete });
+      segs3.push({ k: 'A', ang: aE });
+      if (entre > 0) segs3.push({ k: 'L', L: entre });
+      segs3.push({ k: 'A', ang: -aC });
+      if (entre > 0) segs3.push({ k: 'L', L: entre });
+      segs3.push({ k: 'A', ang: aE }, { k: 'L', L: Math.max(R * 1.2, 50) });
+      const total = parcourirSegments(segs3, R);
+      const mil = segs3.find(x => x.k === 'A' && x.ang < 0);
+      const xo = (mil.p0[0] + mil.p1[0]) / 2;
+      let m = Infinity;
+      echantillonsPlan(segs3, R, 80).forEach(q => { m = Math.min(m, Math.hypot(q[0] - xo, q[1])); });
+      const jeuObtenu = m - dObs / 2 - dCuivre / 2;
+      const hauteur = Math.max(...echantillonsPlan(segs3, R, 40).map(q => q[1]));
+      const proj = segs3[segs3.length - 1].p0[0] - (tete > 0 ? segs3[0].p1[0] : 0);
+      const box = document.getElementById('msgJeuMethode');
+      const msgs = [];
+      if (chevauche) msgs.push(`⚠️ Avec cette cintreuse (R = ${fmtB(R)} mm), la cote A est trop courte : les cintres se chevauchent de ${fmtB(-entre)} mm. Le tableau est prévu pour un rayon plus petit, prends une cintreuse plus serrée ou la méthode Épure.`);
+      else if (jeuObtenu < 0) msgs.push(`⚠️ Avec cette cintreuse (R = ${fmtB(R)} mm), le cuivre touche l'obstacle (il manque ${fmtB(-jeuObtenu)} mm).`);
+      else msgs.push(`ℹ️ Jeu obtenu entre le cuivre et l'obstacle : ${fmtB(jeuObtenu)} mm (le tableau fait passer le cuivre au plus près).`);
+      box.innerHTML = msgs.join('<br>');
+      box.className = chevauche || jeuObtenu < 0 ? 'warning-box' : 'info-box';
+      box.style.display = 'block';
+
+      const paramsTab = {
+        dCuivre, R, dObs, obsTab: ligneChoisie.obs, posAxe, coteA, raccourci, milieu,
+        aExt: ligneChoisie.aExt, aCentre: ligneChoisie.aCentre,
+        repGauche, repDroite, segs: segs3, xo, hauteur, proj, chevauche
+      };
       dessinerTableauFlat(paramsTab);
       dessinerTableauBent(paramsTab);
-
-      // Aperçu 3D : cintrages centrés sur les repères G / axe / D, angles de l'abaque
-      {
-        const aE = ligneChoisie.aExt * Math.PI / 180, aC = ligneChoisie.aCentre * Math.PI / 180;
-        const entre = Math.max(0, demiA - R * aE / 2 - R * aC / 2);
-        const segs3 = [];
-        const tete = Math.max(0, repGauche - R * aE / 2);
-        if (tete > 0) segs3.push({ k: 'L', L: tete });
-        segs3.push({ k: 'A', ang: aE });
-        if (entre > 0) segs3.push({ k: 'L', L: entre });
-        segs3.push({ k: 'A', ang: -aC });
-        if (entre > 0) segs3.push({ k: 'L', L: entre });
-        segs3.push({ k: 'A', ang: aE }, { k: 'L', L: Math.max(R * 1.2, 50) });
-        const total = parcourirSegments(segs3, R);
-        const mil = segs3.find(x => x.k === 'A' && x.ang < 0);
-        const xo = (mil.p0[0] + mil.p1[0]) / 2;
-        majApercu3D({ segs: segs3, R, dCu: dCuivre, total, obs: [{ x: xo, y: 0, d: dObs }], parois: true }, 'tab3d');
-      }
+      if (chevauche) vider3D('tab3d', 'Cintres qui se chevauchent : voir l\'alerte');
+      else majApercu3D({ segs: segs3, R, dCu: dCuivre, total, obs: [{ x: xo, y: 0, d: dObs }], parois: true }, 'tab3d');
     }
 
     function dessinerTableauFlat(p) {
@@ -2690,138 +2707,68 @@
       const cx = 265;
       const tubeY = 82;
       const tubeH = 18;
-      const halfW = 105;
-
+      const halfW = 150;
       const xG = cx - halfW;
       const xD = cx + halfW;
-
       svg.innerHTML = `
-        <!-- Cartouche haut gauche : Raccourci -->
-        ${drawBadge(105, 16, `Raccourci : +${p.raccourci} mm`, '#f43f5e', 0)}
-        ${drawBadge(435, 16, `Cu Ø${p.dCuivre} • Obs. ${p.obsTab} mm`, '#f97316', 0)}
+        ${drawBadge(110, 16, `Raccourci : +${p.raccourci} mm`, '#f43f5e', 0)}
+        ${drawBadge(430, 16, `Cu Ø${p.dCuivre} • Obs. ${p.obsTab} mm`, '#f97316', 0)}
 
-        <!-- Axe central de l'obstacle -->
         <line x1="${cx}" y1="26" x2="${cx}" y2="195" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
-        ${drawBadge(cx, 38, `AXE : ${p.posAxe.toFixed(0)} mm`, '#fff', 0, '#ef4444')}
+        ${drawBadge(cx, 38, `MILIEU : ${fmtB(p.milieu)} mm`, '#fff', 0, '#ef4444')}
 
-        <!-- Tube cuivre à plat -->
-        <text x="32" y="${tubeY - 13}" fill="#94a3b8" font-size="8.5" font-weight="bold">0 mm</text>
-        <rect x="32" y="${tubeY - tubeH / 2}" width="466" height="${tubeH}" rx="2" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
-        <line x1="32" y1="${tubeY}" x2="498" y2="${tubeY}" stroke="#f8fafc" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
+        <text x="22" y="${tubeY - 13}" fill="#94a3b8" font-size="8.5" font-weight="bold">0 mm</text>
+        <rect x="22" y="${tubeY - tubeH / 2}" width="486" height="${tubeH}" rx="2" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+        <line x1="22" y1="${tubeY}" x2="508" y2="${tubeY}" stroke="#f8fafc" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
 
-        <!-- Repère Gauche (-A/2) -->
         <line x1="${xG}" y1="${tubeY - 16}" x2="${xG}" y2="${tubeY + 16}" stroke="#38bdf8" stroke-width="2.2"/>
-        ${drawBadge(xG, tubeY - 24, `G : ${p.repGauche >= 0 ? p.repGauche.toFixed(1) : '!'} mm`, '#38bdf8', 0)}
-
-        <!-- Repère Central (Axe) -->
+        ${drawBadge(xG, tubeY - 24, `G : ${p.repGauche >= 0 ? fmtB(p.repGauche) : '!'} mm`, '#38bdf8', 0)}
         <line x1="${cx}" y1="${tubeY - 16}" x2="${cx}" y2="${tubeY + 16}" stroke="#ef4444" stroke-width="2.2"/>
-
-        <!-- Repère Droit (+A/2) -->
         <line x1="${xD}" y1="${tubeY - 16}" x2="${xD}" y2="${tubeY + 16}" stroke="#38bdf8" stroke-width="2.2"/>
-        ${drawBadge(xD, tubeY - 24, `D : ${p.repDroite.toFixed(1)} mm`, '#38bdf8', 0)}
+        ${drawBadge(xD, tubeY - 24, `D : ${fmtB(p.repDroite)} mm`, '#38bdf8', 0)}
 
-        <!-- Badges d'angles aux 3 points de cintrage (Orange) -->
-        ${drawBadge(xG, tubeY + 26, `Angle ${p.aExt}°`, '#f97316', 0)}
-        ${drawBadge(cx, tubeY + 26, `Angle ${p.aCentre}°`, '#f97316', 0)}
-        ${drawBadge(xD, tubeY + 26, `Angle ${p.aExt}°`, '#f97316', 0)}
+        ${drawBadge(xG, tubeY + 26, `Zéro → ${p.aExt}°`, '#f97316', 0)}
+        ${drawBadge(cx, tubeY + 26, `Repère ${p.aCentre / 2}° → ${p.aCentre}°`, '#f97316', 0)}
+        ${drawBadge(xD, tubeY + 26, `Zéro → ${p.aExt}°`, '#f97316', 0)}
 
-        <!-- Demi-côtes A/2 (Cyan) -->
-        <line x1="${xG}" y1="${tubeY + 46}" x2="${cx}" y2="${tubeY + 46}" stroke="#38bdf8" stroke-width="1.5"/>
-        ${drawBadge((xG + cx) / 2, tubeY + 58, `A/2 = ${p.demiA.toFixed(1)} mm`, '#38bdf8', 0)}
+        <line x1="${xG}" y1="${tubeY + 50}" x2="${cx}" y2="${tubeY + 50}" stroke="#facc15" stroke-width="1.6"/>
+        ${drawBadge((xG + cx) / 2, tubeY + 62, `A = ${p.coteA} mm`, '#facc15', 0)}
+        <line x1="${cx}" y1="${tubeY + 50}" x2="${xD}" y2="${tubeY + 50}" stroke="#facc15" stroke-width="1.6"/>
+        ${drawBadge((cx + xD) / 2, tubeY + 62, `A = ${p.coteA} mm`, '#facc15', 0)}
 
-        <line x1="${cx}" y1="${tubeY + 46}" x2="${xD}" y2="${tubeY + 46}" stroke="#38bdf8" stroke-width="1.5"/>
-        ${drawBadge((cx + xD) / 2, tubeY + 58, `A/2 = ${p.demiA.toFixed(1)} mm`, '#38bdf8', 0)}
-
-        <!-- Côte totale "A" (Jaune) -->
-        <line x1="${xG}" y1="${tubeY + 78}" x2="${xD}" y2="${tubeY + 78}" stroke="#facc15" stroke-width="2"/>
-        <line x1="${xG}" y1="${tubeY + 73}" x2="${xG}" y2="${tubeY + 83}" stroke="#facc15" stroke-width="2"/>
-        <line x1="${xD}" y1="${tubeY + 73}" x2="${xD}" y2="${tubeY + 83}" stroke="#facc15" stroke-width="2"/>
-        ${drawBadge(cx, tubeY + 93, `Côte "A" = ${p.coteA} mm`, '#facc15', 0)}
+        ${drawBadge(cx, tubeY + 92, `Milieu = cote ${fmtB(p.posAxe)} + raccourci ${p.raccourci}`, '#f43f5e', 0)}
       `;
     }
 
     function dessinerTableauBent(p) {
       const svg = document.getElementById('svgTableauBent');
-      const cx = 220;
-      const baseY = 198;
-
-      const alphaRad = p.aExt * (Math.PI / 180);
-      const R = p.R;
-      const L_arc = R * alphaRad;
-      const L_straight = Math.max(0, p.demiA - (2 * L_arc));
-      const H = (2 * R * (1 - Math.cos(alphaRad))) + (L_straight * Math.sin(alphaRad));
-      const H_hors_tout = H + p.dCuivre;
-      const L_proj = (4 * R * Math.sin(alphaRad)) + (2 * L_straight * Math.cos(alphaRad));
-
-      const scale = Math.min(240 / Math.max(L_proj, 80), 115 / Math.max(H + p.dCuivre / 2, 30), 2.1);
-      const rCuivre = (p.dCuivre / 2) * scale;
-      const rObs = (p.obsTab / 2) * scale;
-      const rBend = R * scale;
-      const dMid = L_straight * scale;
-      const sinA = Math.sin(alphaRad);
-      const cosA = Math.cos(alphaRad);
-      const halfProj = (L_proj * scale) / 2;
-
-      const P0 = { x: cx - halfProj, y: baseY };
-      const P1 = { x: P0.x + rBend * sinA, y: baseY - rBend * (1 - cosA) };
-      const P2 = { x: P1.x + dMid * cosA, y: P1.y - dMid * sinA };
-      const P3 = { x: cx, y: P2.y - rBend * (1 - cosA) };
-      const P4 = { x: cx + rBend * sinA, y: P2.y };
-      const P5 = { x: P4.x + dMid * cosA, y: P1.y };
-      const P6 = { x: cx + halfProj, y: baseY };
-
-      const xLeft = Math.max(18, P0.x - 46);
-      const xRight = Math.min(400, P6.x + 28);
-
-      let tubePath = `M ${xLeft.toFixed(1)} ${baseY} L ${P0.x.toFixed(1)} ${P0.y.toFixed(1)} `;
-      tubePath += `A ${rBend.toFixed(1)} ${rBend.toFixed(1)} 0 0 0 ${P1.x.toFixed(1)} ${P1.y.toFixed(1)} `;
-      if (dMid > 0.1) tubePath += `L ${P2.x.toFixed(1)} ${P2.y.toFixed(1)} `;
-      tubePath += `A ${rBend.toFixed(1)} ${rBend.toFixed(1)} 0 0 1 ${P3.x.toFixed(1)} ${P3.y.toFixed(1)} `;
-      tubePath += `A ${rBend.toFixed(1)} ${rBend.toFixed(1)} 0 0 1 ${P4.x.toFixed(1)} ${P4.y.toFixed(1)} `;
-      if (dMid > 0.1) tubePath += `L ${P5.x.toFixed(1)} ${P5.y.toFixed(1)} `;
-      tubePath += `A ${rBend.toFixed(1)} ${rBend.toFixed(1)} 0 0 0 ${P6.x.toFixed(1)} ${P6.y.toFixed(1)} `;
-      tubePath += `L ${xRight.toFixed(1)} ${baseY}`;
-
-      const hLineX = Math.min(418, xRight + 10);
-      const yBottomOuter = baseY + rCuivre;
-      const yTopOuter = P3.y - rCuivre;
-      const htLineX = Math.min(474, hLineX + 52);
-      const projY = baseY + 34;
-
+      const pts = echantillonsPlan(p.segs, p.R, 30);
+      const x0 = Math.max(p.segs[0].k === 'L' ? p.segs[0].p1[0] - 40 : -40, 0), x1 = p.segs[p.segs.length - 1].p0[0] + 40;
+      const vis = pts.filter(q => q[0] >= x0 && q[0] <= x1);
+      const maxY = Math.max(p.hauteur, p.dObs / 2) + p.dCuivre;
+      const sc = Math.min(440 / Math.max(x1 - x0, 1), 110 / Math.max(maxY, 1), 45 / Math.max(p.dObs / 2, 1), 3);
+      const ox = 45 - x0 * sc, baseY = 165;
+      const P = q => [(ox + q[0] * sc).toFixed(1), (baseY - q[1] * sc).toFixed(1)];
+      const d = 'M' + vis.map(q => P(q).join(' ')).join(' L');
+      const ep = Math.max(p.dCuivre * sc, 4);
+      const [cxo, cyo] = P([p.xo, 0]);
+      const yTop = baseY - p.hauteur * sc;
+      const xh = Math.min(+cxo + 60, 500);
+      const pa = P([p.segs[0].k === 'L' ? p.segs[0].p1[0] : 0, 0]), pb = P([p.segs[p.segs.length - 1].p0[0], 0]);
       svg.innerHTML = `
-        <!-- Cartouches toutes cotes du tableau en haut -->
-        ${drawBadge(105, 16, `Côte "A" = ${p.coteA} mm`, '#facc15', 0)}
-        ${drawBadge(265, 16, `A/2 = ${p.demiA.toFixed(1)} mm`, '#38bdf8', 0)}
+        ${drawBadge(110, 16, `Côte "A" = ${p.coteA} mm`, '#facc15', 0)}
+        ${drawBadge(265, 16, `${p.aExt}° ↔ ${p.aCentre}° ↔ ${p.aExt}°`, '#f97316', 0)}
         ${drawBadge(425, 16, `Raccourci : +${p.raccourci} mm`, '#f43f5e', 0)}
-
-        <line x1="15" y1="${baseY}" x2="${xRight.toFixed(1)}" y2="${baseY}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>
-        <circle cx="${cx}" cy="${baseY}" r="${Math.max(rObs, 4).toFixed(1)}" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
-        <text x="${cx}" y="${(baseY + Math.max(rObs, 4) + 11).toFixed(1)}" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">Obs. ${p.obsTab} mm</text>
-
-        <path d="${tubePath}" fill="none" stroke="#f97316" stroke-width="${Math.max(rCuivre * 2, 3).toFixed(1)}" stroke-linecap="butt" stroke-linejoin="round"/>
-        <path d="${tubePath}" fill="none" stroke="#0b1120" stroke-width="${Math.max(rCuivre * 2 - 3, 1.2).toFixed(1)}" stroke-linecap="butt" stroke-linejoin="round"/>
-        <path d="${tubePath}" fill="none" stroke="#f8fafc" stroke-width="1" stroke-dasharray="4 3" opacity="0.9"/>
-
-        <!-- Badges d'angles sur la forme cintrée -->
-        ${drawBadge(P0.x - 10, P0.y - rCuivre - 14, `${p.aExt}°`, '#f97316', 0)}
-        ${drawBadge(cx, P3.y - rCuivre - 14, `Sommet ${p.aCentre}°`, '#f97316', 0)}
-        ${drawBadge(P6.x + 10, P6.y - rCuivre - 14, `${p.aExt}°`, '#f97316', 0)}
-
-        <!-- Cotes verticales H et Ht à droite -->
-        <line x1="${cx}" y1="${P3.y.toFixed(1)}" x2="${hLineX.toFixed(1)}" y2="${P3.y.toFixed(1)}" stroke="#10b981" stroke-dasharray="2 2" stroke-width="1"/>
-        <line x1="${hLineX.toFixed(1)}" y1="${baseY}" x2="${hLineX.toFixed(1)}" y2="${P3.y.toFixed(1)}" stroke="#10b981" stroke-width="1.6"/>
-        <text x="${(hLineX + 4).toFixed(1)}" y="${((baseY + P3.y) / 2 + 3).toFixed(1)}" fill="#10b981" font-size="9.5" font-weight="bold">H≈${H.toFixed(0)}</text>
-
-        <line x1="${xRight.toFixed(1)}" y1="${yBottomOuter.toFixed(1)}" x2="${htLineX.toFixed(1)}" y2="${yBottomOuter.toFixed(1)}" stroke="#ec4899" stroke-dasharray="2 2" stroke-width="1"/>
-        <line x1="${cx}" y1="${yTopOuter.toFixed(1)}" x2="${htLineX.toFixed(1)}" y2="${yTopOuter.toFixed(1)}" stroke="#ec4899" stroke-dasharray="2 2" stroke-width="1"/>
-        <line x1="${htLineX.toFixed(1)}" y1="${yBottomOuter.toFixed(1)}" x2="${htLineX.toFixed(1)}" y2="${yTopOuter.toFixed(1)}" stroke="#ec4899" stroke-width="1.6"/>
-        <text x="${(htLineX + 4).toFixed(1)}" y="${((yBottomOuter + yTopOuter) / 2 + 3).toFixed(1)}" fill="#ec4899" font-size="9.5" font-weight="bold">Ht≈${H_hors_tout.toFixed(0)}</text>
-
-        <!-- Encombrement au sol -->
-        <line x1="${P0.x.toFixed(1)}" y1="${projY}" x2="${P6.x.toFixed(1)}" y2="${projY}" stroke="#a855f7" stroke-width="1.6"/>
-        <line x1="${P0.x.toFixed(1)}" y1="${projY - 4}" x2="${P0.x.toFixed(1)}" y2="${projY + 4}" stroke="#a855f7" stroke-width="1.6"/>
-        <line x1="${P6.x.toFixed(1)}" y1="${projY - 4}" x2="${P6.x.toFixed(1)}" y2="${projY + 4}" stroke="#a855f7" stroke-width="1.6"/>
-        ${drawBadge(cx, projY + 15, `Encombrement L ≈ ${L_proj.toFixed(0)} mm`, '#a855f7', 0)}
+        <line x1="15" y1="${baseY}" x2="515" y2="${baseY}" stroke="#334155" stroke-dasharray="3 3"/>
+        <circle cx="${cxo}" cy="${cyo}" r="${Math.max(p.dObs / 2 * sc, 4).toFixed(1)}" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="${d}" fill="none" stroke="#7c2d12" stroke-width="${(ep + 3).toFixed(1)}" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="${p.chevauche ? '#ef4444' : '#ea580c'}" stroke-width="${ep.toFixed(1)}" stroke-linejoin="round"/>
+        <line x1="${cxo}" y1="${yTop.toFixed(1)}" x2="${xh}" y2="${yTop.toFixed(1)}" stroke="#10b981" stroke-dasharray="2 2"/>
+        <line x1="${xh}" y1="${baseY}" x2="${xh}" y2="${yTop.toFixed(1)}" stroke="#10b981" stroke-width="1.6"/>
+        ${drawBadge(xh + 30, (baseY + yTop) / 2 + 4, `H ≈ ${fmtB(p.hauteur)}`, '#10b981', 0)}
+        <text x="${cxo}" y="${+cyo + 3}" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">Obs. ${p.obsTab}</text>
+        <line x1="${pa[0]}" y1="${baseY + 70}" x2="${pb[0]}" y2="${baseY + 70}" stroke="#a855f7" stroke-width="1.6"/>
+        ${drawBadge((+pa[0] + +pb[0]) / 2, baseY + 85, `Encombrement ≈ ${fmtB(p.proj)} mm`, '#a855f7', 0)}
       `;
     }
 
