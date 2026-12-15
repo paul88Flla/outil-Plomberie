@@ -586,7 +586,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.31</span>
+    <span>v3.32</span>
   </header>
 
   <!-- =====================================================================
@@ -1817,32 +1817,40 @@
         const H1 = Hof(d1, 0), H2 = Hof(d2, dec);
         if (Math.abs(H1 - H2) < 0.5) chapeaux.push({ centre: x1 + entraxe / 2, H: Math.max(H1, H2), plateau: entraxe, obs: [1, 2] });
         else {
-          // Deux niveaux : même jeu au-dessus de chaque tuyau → marche entre les deux
-          const delta = Math.abs(H1 - H2);
-          let b = a, Ls = 0;
-          if (delta >= hArcs) Ls = (delta - hArcs) / Math.sin(a);
-          else b = Math.acos(1 - delta / (2 * R));            // marche plus douce si l'écart est petit
-          const Lmarche = 2 * R * Math.sin(b) + Ls * Math.cos(b);
-          const descend = H2 < H1;
-          if (Lmarche > entraxe + 0.1) warns.push(`Entraxe trop petit pour garder le même jeu au-dessus des 2 tuyaux (il faut ${fmtB(Lmarche)} mm entre les axes pour la marche).`);
-          const Pm = Math.max(entraxe - Lmarche, 0);
-          chapeaux.push({ marche: true, H1, H2, b, Ls, Lmarche, descend, P1: descend ? 0 : Pm, P2: descend ? Pm : 0, x1, x2: x1 + entraxe, obs: [1, 2], H: Math.max(H1, H2) });
+          // Deux niveaux : même jeu au-dessus de chaque tuyau, section droite d'un dessus à l'autre
+          const gam = Math.atan2(H2 - H1, entraxe);
+          if (Math.abs(gam) >= a - 0.01) warns.push(`Écart de hauteur trop grand pour cet entraxe avec une épure à ${aDeg}° : choisis un angle plus fort ou « Espacés ».`);
+          chapeaux.push({ marche: true, H1, H2, gam, x1, x2: x1 + entraxe, obs: [1, 2], H: Math.max(H1, H2) });
         }
       }
       else { chapeaux.push({ centre: x1, H: Hof(d1, 0), plateau: 0, obs: [1] }); chapeaux.push({ centre: x1 + entraxe, H: Hof(d2, dec), plateau: 0, obs: [2] }); }
 
       chapeaux.forEach(c => {
         if (c.marche) {
-          // Côté trop bas pour l'angle de l'épure : on adoucit l'angle de ce côté (pas de droite)
-          const cote = Hc => Hc >= hArcs ? { ang: a, L: (Hc - hArcs) / Math.sin(a) } : { ang: Math.acos(Math.max(-1, 1 - Hc / (2 * R))), L: 0 };
-          const s1 = cote(c.H1), s2 = cote(c.H2);
-          c.a1 = s1.ang; c.a2 = s2.ang; c.Lmid1 = s1.L; c.Lmid2 = s2.L; c.Lmid = c.Lmid2;
-          c.xStart = c.x1 - (2 * R * Math.sin(c.a1) + c.Lmid1 * Math.cos(c.a1));
-          c.xEnd = c.x2 + (2 * R * Math.sin(c.a2) + c.Lmid2 * Math.cos(c.a2));
+          const g = Math.max(Math.min(c.gam, a - 0.01), -a + 0.01);
+          const Q1 = [c.x1, c.H1], Q2 = [c.x2, c.H2];
+          const C1 = [Q1[0] + R * Math.sin(g), Q1[1] - R * Math.cos(g)];
+          const C2 = [Q2[0] + R * Math.sin(g), Q2[1] - R * Math.cos(g)];
+          // Angle de chaque côté : celui de l'épure, ou plus doux si le côté est trop bas (pas de droite)
+          const angCote = (Cy, gLim) => {
+            let ang = a, L = (Cy + R * Math.cos(a) - R * (1 - Math.cos(a))) / Math.sin(a);
+            if (L < 0) { ang = Math.acos(Math.max(-1, Math.min(1, (R - Cy) / (2 * R)))); L = 0; }
+            if (ang <= gLim) { ang = gLim + 0.01; warns.push(`Un côté du chapeau est trop bas pour ce rayon : vérifie les hauteurs.`); }
+            return [ang, L];
+          };
+          [c.a1, c.Lmid1] = angCote(C1[1], Math.max(g, 0));
+          [c.a2, c.Lmid2] = angCote(C2[1], Math.max(-g, 0));
+          c.Lmid = c.Lmid2;
+          const A1 = [C1[0] - R * Math.sin(c.a1), C1[1] + R * Math.cos(c.a1)];
+          const D2 = [C2[0] + R * Math.sin(c.a2), C2[1] + R * Math.cos(c.a2)];
+          c.xStart = A1[0] - c.Lmid1 * Math.cos(c.a1) - R * Math.sin(c.a1);
+          c.xEnd = D2[0] + c.Lmid2 * Math.cos(c.a2) + R * Math.sin(c.a2);
+          c.L12 = Math.hypot(c.x2 - c.x1, c.H2 - c.H1);
+          c.g = g;
           c.Lproj = c.xEnd - c.xStart;
-          c.Ldev = 2 * R * c.a1 + 2 * R * c.a2 + c.Lmid1 + c.Lmid2 + c.P1 + c.P2 + 2 * R * c.b + c.Ls;
+          c.Ldev = R * c.a1 + R * (c.a1 - g) + R * (c.a2 + g) + R * c.a2 + c.Lmid1 + c.Lmid2 + c.L12;
           c.perte = c.Ldev - c.Lproj;
-          c.centre = (c.xStart + c.xEnd) / 2; c.plateau = c.P1 + c.P2;
+          c.centre = (c.xStart + c.xEnd) / 2; c.plateau = c.L12;
           return;
         }
         c.Lmid = (c.H - hArcs) / Math.sin(a);
@@ -1872,15 +1880,10 @@
         const deg = x => fmtB(x * 180 / Math.PI);
         segs.push({ k: 'A', ang: c.marche ? c.a1 : a, tag: 'arc', nom: `${pre}1er cintre (${c.marche ? deg(c.a1) : aDeg}°)` });
         if (c.marche) {
-          const bDeg = deg(c.b), sg1 = c.descend ? -1 : 1;
           addLine(c.Lmid1, 'mid');
-          segs.push({ k: 'A', ang: -c.a1, tag: 'arc', nom: `cintre haut (${deg(c.a1)}°)` });
-          addLine(c.P1, 'plateau');
-          segs.push({ k: 'A', ang: sg1 * c.b, tag: 'arc', nom: `marche, 1er cintre (${bDeg}°)` });
-          addLine(c.Ls, 'marche');
-          segs.push({ k: 'A', ang: -sg1 * c.b, tag: 'arc', nom: `marche, 2e cintre (${bDeg}°)` });
-          addLine(c.P2, 'plateau');
-          segs.push({ k: 'A', ang: -c.a2, tag: 'arc', nom: `cintre haut (${deg(c.a2)}°)` });
+          segs.push({ k: 'A', ang: c.g - c.a1, tag: 'arc', nom: `cintre au-dessus du tuyau 1 (${deg(c.a1 - c.g)}°)` });
+          addLine(c.L12, 'plateau');
+          segs.push({ k: 'A', ang: -c.a2 - c.g, tag: 'arc', nom: `cintre au-dessus du tuyau 2 (${deg(c.a2 + c.g)}°)` });
         } else {
         addLine(c.Lmid, 'mid');
         if (c.plateau > 0) {
@@ -1995,7 +1998,7 @@
         if (c.marche) {
           items.push(['res-hauteur', 'H au-dessus du tuyau 1', fmtB(c.H1) + ' mm', `Ht = ${fmtB(c.H1 + dCu)} mm`]);
           items.push(['res-hauteur', 'H au-dessus du tuyau 2', fmtB(c.H2) + ' mm', `Ht = ${fmtB(c.H2 + dCu)} mm`]);
-          items.push(['span-2 res-droit', `Marche (${c.descend ? 'descente' : 'montée'} de ${fmtB(Math.abs(c.H1 - c.H2))} mm)`, fmtB(c.Lmarche) + ' mm', `Même jeu de ${fmtB(jeu)} mm au-dessus de chaque tuyau · cintres de ${fmtB(c.b * 180 / Math.PI)}°`]);
+          items.push(['span-2 res-droit', 'Section droite entre les 2 tuyaux', fmtB(c.L12) + ' mm', `${c.H2 < c.H1 ? 'Descend' : 'Monte'} de ${fmtB(Math.abs(c.H1 - c.H2))} mm (pente ${fmtB(Math.abs(c.g) * 180 / Math.PI)}°) · même jeu de ${fmtB(jeu)} mm au-dessus de chaque tuyau`]);
         } else {
         items.push(['res-hauteur', 'Déport d\'axe (H)', fmtB(c.H) + ' mm', dbl ? 'Fixé par le tuyau le plus haut' : 'Axe bas à axe sommet']);
         items.push(['res-hors-tout', 'Hauteur hors-tout (Ht)', fmtB(c.H + dCu) + ' mm', 'Bord bas à haut cuivre']);
