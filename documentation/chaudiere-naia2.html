@@ -12,11 +12,15 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .n.e{background:var(--bg);color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<script>
+// Dans l'appli, la page défile d'un seul bloc : la hauteur de la 3D suit l'écran de l'appli, pas celle du cadre.
+if(window.parent!==window){const vh=()=>document.documentElement.style.setProperty('--vh',window.parent.innerHeight/100+'px');vh();window.parent.addEventListener('resize',vh)}
+</script>
 <style>
 header{padding:18px 20px 14px;max-width:1240px;margin:auto}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600}
 header p{margin:0;color:var(--soft);max-width:68ch}
-#stage{position:relative;height:min(74vh,820px);min-height:500px;background:var(--stage);overflow:hidden}
+#stage{position:relative;height:min(calc(var(--vh,1vh)*74),820px);min-height:500px;background:var(--stage);overflow:hidden}
 #stage canvas{position:absolute;inset:0;display:block}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
@@ -34,7 +38,7 @@ header p{margin:0;color:var(--soft);max-width:68ch}
 .bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
 #info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
 #info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
-@media(max-width:700px){#stage{height:54vh;min-height:380px}.bt button{flex:1}header{padding:12px 16px 10px}h1{font-size:26px}}
+@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1}header{padding:12px 16px 10px}h1{font-size:26px}}
 </style>
 <header><h1>Atlantic Naia 2 Micro en vue éclatée</h1><p>Glisse pour tourner, pince pour zoomer, utilise les flèches (ou deux doigts) pour te déplacer, touche un organe pour l'isoler.</p></header>
 <div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>

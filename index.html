@@ -594,7 +594,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.51</span>
+    <span>v3.52</span>
   </header>
 
   <!-- =====================================================================
@@ -1413,7 +1413,7 @@
     </div>
     <div id="doc-dossier" class="doc-view" hidden>
       <button class="btn-retour" onclick="allerA('#/documentation')">← Documentation</button>
-      <iframe id="doc-cadre" class="doc-frame" title="Dossier"></iframe>
+      <iframe id="doc-cadre" class="doc-frame" title="Dossier" scrolling="no"></iframe>
     </div>
   </section>
 
@@ -5346,15 +5346,20 @@
         </button>`).join('');
     }
 
-    // Le cadre occupe la hauteur de l'écran, entre le bouton retour et la barre du bas.
+    // Le cadre prend la hauteur de son contenu : c'est la page entière qui défile.
     function ajusterCadreDoc() {
       const cadre = document.getElementById('doc-cadre');
-      if (!cadre || cadre.offsetParent === null) return;
-      const haut = cadre.getBoundingClientRect().top + window.scrollY;
-      const barre = document.querySelector('.main-nav').offsetHeight;
-      cadre.style.height = Math.max(320, window.innerHeight - haut - barre - 8) + 'px';
+      const doc = cadre && cadre.contentDocument;
+      if (!doc || !doc.body || cadre.offsetParent === null) return;
+      const h = Math.ceil(doc.body.getBoundingClientRect().height);
+      if (h > 0) cadre.style.height = h + (cadre.offsetHeight - cadre.clientHeight) + 'px';
     }
     window.addEventListener('resize', ajusterCadreDoc);
+    document.getElementById('doc-cadre').addEventListener('load', () => {
+      const doc = document.getElementById('doc-cadre').contentDocument;
+      if (doc && doc.body) new ResizeObserver(ajusterCadreDoc).observe(doc.body);
+      ajusterCadreDoc();
+    });
 
     function afficherDossier(id) {
       const d = DOSSIERS.find(x => x.id === id);
