@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark"><head><meta charset="utf-8"><title>Chaudière en vue éclatée</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f172a);--ink:light-dark(#1b1d1e,#f8fafc);--soft:light-dark(#565c5f,#94a3b8);--stage:light-dark(#cfd4d5,#1e293b);--red:light-dark(#a3213f,#d2436a);--line:light-dark(#d5d9da,#334155)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.n{display:inline-grid;place-items:center;width:26px;height:24px;background:var(--red);color:#fff;font-size:14px;font-weight:600;border:2px solid var(--red)}
+.n.e{background:var(--bg);color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:18px 20px 14px;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600}
+header p{margin:0;color:var(--soft);max-width:68ch}
+#stage{position:relative;height:min(74vh,820px);min-height:500px;background:var(--stage);overflow:hidden}
+#stage canvas{position:absolute;inset:0;display:block}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
+#tags div{display:none;position:absolute;left:0;top:0;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;background:var(--bg);font-weight:500;font-size:15px;white-space:nowrap;pointer-events:none}#tags .on{display:flex}
+#ud{display:flex;gap:10px;padding:12px 20px 0;max-width:1240px;margin:auto}#ud button{display:grid;place-items:center;flex:1;max-width:90px;height:44px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#bar{padding:14px 20px 4px;max-width:1240px;margin:auto}
+#bar label{display:flex;justify-content:space-between;font-weight:500}#pc{font-variant-numeric:tabular-nums}
+#ex{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#ex::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+#ex::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-6px}
+.bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
+#info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
+#info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
+@media(max-width:700px){#stage{height:54vh;min-height:380px}.bt button{flex:1}header{padding:12px 16px 10px}h1{font-size:26px}}
+</style>
+<header><h1>Atlantic Naia 2 Micro en vue éclatée</h1><p>Glisse pour tourner, pince pour zoomer, utilise les flèches (ou deux doigts) pour te déplacer, touche un organe pour l'isoler.</p></header>
+<div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="ud"><button id="left" aria-label="Aller à gauche"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button><button id="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button><button id="right" aria-label="Aller à droite"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button></div>
+<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button></div></div>
+<div id="info" aria-live="polite"></div>
+<style>
+main{padding:26px 20px 40px;max-width:1240px;margin:auto;border-top:1px solid var(--line)}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px;font-weight:600}main>p{margin:0 0 16px;max-width:70ch}
+#list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+#list button{display:flex;gap:14px;align-items:center;width:100%;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:4px}
+#list .sub{font-weight:600;padding:22px 4px 8px;border-bottom:1px solid var(--line)}#list .on button{background:var(--stage)}
+.n{flex:none}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin-top:30px}
+.notes h3{margin:0 0 4px;font-size:17px;font-weight:600}.notes p{margin:0}
+</style>
+<main><h2>Légende</h2><p>Repère évidé : organe du plan papier qui n'existe pas sur ce modèle.</p><ol id="list"></ol>
+<div class="notes"><div><h3>Couleur des raccords</h3><p id="col"></p><p>Les traits qui descendent sous la chaudière partent vers l'installation : de gauche à droite, départ chauffage, eau chaude, gaz, eau froide, retour chauffage, plus les deux évacuations à gauche.</p></div>
+<div><h3>Sources</h3><p>Positions, piquages et circuits : notice d'installation Naia 2 Micro (figures 2, 3 et 5) et nomenclature des pièces Naema 2 Micro et Naia 2 Micro.</p></div>
+<div><h3>Ce qui reste simplifié</h3><p>Les formes, les profondeurs et l'intérieur des blocs en plastique sont simplifiés. L'affectation haut/bas des piquages de l'échangeur à plaques est déduite du schéma. Les faisceaux électriques ne sont pas dessinés, sauf celui de l'électrode.</p></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>{
+const D=[,["Entrée/sortie d'air", "Adaptateur concentrique sur le dessus : l'air frais entre par l'extérieur, les fumées sortent par le centre.", "Position d'après la notice Naia 2 Micro"],
+["Corps de chauffe", "Échangeur inox où la chaleur des fumées passe dans l'eau du chauffage. Départ et retour se raccordent tous les deux en bas à gauche.", "Position d'après la notice Naia 2 Micro"],
+["Spire condensation CH", "Spire froide à l'arrière, la première traversée par l'eau de retour. C'est là que les fumées condensent.", "Interne au corps de chauffe, forme simplifiée"],
+["Capteur T° retour CH", "Sonde clipsée sur le tube de retour, à l'arrière gauche, juste avant le corps de chauffe.", "Position d'après la notice Naia 2 Micro"],
+["Récupérateur condensats", "Siphon translucide à gauche. Il reçoit l'eau de condensation du corps de chauffe et l'évacue sous la chaudière.", "Position d'après la notice Naia 2 Micro"],
+["Mécanisme gaz", "Vanne gaz au centre en bas. Le gaz entre par-dessous et monte au venturi du ventilateur par le tube cuivre.", "Position d'après la notice Naia 2 Micro"],
+["Évacuation purge", "Purgeur automatique monté sur le bloc retour, au-dessus de la pompe. Il évacue l'air du circuit de chauffage.", "Position d'après la notice Naia 2 Micro"],
+["Pompe haute efficacité", "Circulateur Grundfos UPM3, monté sur le bloc retour. Il pousse l'eau de retour vers le corps de chauffe.", "Position d'après la notice Naia 2 Micro"],
+["Soupape de vidange", "Soupape de sécurité chauffage 3 bar, à capuchon rouge, sur le bloc retour. Un flexible noir emmène l'eau rejetée vers l'évacuation, à gauche.", "Position d'après la notice Naia 2 Micro"],
+["Vanne 3 voies", "Vanne directionnelle sur le retour, entre l'échangeur à plaques et la pompe. Son moteur est le cylindre métallique derrière le débitmètre.", "Position d'après la notice Naia 2 Micro"],
+["Capteur T° ballon sanitaire", "Sonde d'un ballon sanitaire. La Naia 2 Micro n'a pas de ballon : l'eau chaude est produite par l'échangeur à plaques.", "Absent de la Naia 2 Micro, non représenté"],
+["Vase d'expansion 8 litres", "Vase du circuit de chauffage, relié au bloc retour par un flexible tressé. Il fait 7 litres sur les Micro 25 et 30, 8 litres sur la Micro 35.", "Position d'après la notice Naia 2 Micro"],
+["Électrode d'allumage", "Pièce unique vissée sur la porte du brûleur : elle allume le gaz et contrôle la flamme. Le fil jaune/vert est sa mise à la terre.", "Position d'après la notice Naia 2 Micro"],
+["Électrode de contrôle FlameFit®", "Sur la Naia 2, ce n'est pas une pièce séparée : c'est la même électrode que le repère 13.", "Même pièce que le repère 13"],
+["Capteur T° départ CH", "Sonde clipsée sur le tube de départ, à l'avant gauche, juste après le corps de chauffe.", "Position d'après la notice Naia 2 Micro"],
+["Ventilateur", "Il aspire l'air par le silencieux, le mélange au gaz dans le venturi et pousse le mélange dans le conduit du brûleur.", "Position d'après la notice Naia 2 Micro"],
+["Échangeur à plaques", "Il transfère la chaleur de l'eau de chauffage à l'eau sanitaire. Quatre piquages : deux pour le chauffage, deux pour le sanitaire.", "Position d'après la notice Naia 2 Micro"],
+["Détecteur de débit ECS", "Débitmètre sur l'arrivée d'eau froide, entre le filtre et l'échangeur à plaques.", "Position d'après la notice Naia 2 Micro"],
+["Détecteur de pression", "Capteur de pression du circuit de chauffage, monté sur le bloc retour, à droite au-dessus de la pompe.", "Position d'après la notice Naia 2 Micro"],
+["Capteur T° sortie ECS", "Sonde plongée dans le groupe départ eau chaude, à la sortie de l'échangeur à plaques.", "Position d'après la notice Naia 2 Micro"],
+["Soupape sécurité sanitaire", "Soupape du circuit sanitaire sur les modèles à ballon. Elle n'apparaît ni dans les organes ni dans le schéma hydraulique de la Naia 2 Micro.", "Absent de la Naia 2 Micro, non représenté"],
+["Filtre eau froide", "Filtre et limiteur de débit sanitaire, accessible en façade, juste après l'arrivée d'eau froide.", "Position d'après la notice Naia 2 Micro"],
+["Silencieux d'admission d'air", "Boîtier en plastique noir caché derrière le venturi, relié au ventilateur par un coude en demi-tour.", "Absent du plan papier, repère 20 de la notice Naia 2 Micro"],
+["Spires chaudes", "Spires inox à l'avant du corps de chauffe, enroulées autour du brûleur.", "Absent du plan papier, interne au corps de chauffe, forme simplifiée"],
+["Porte du brûleur", "Porte froide en aluminium, tenue par quatre écrous. Elle porte le brûleur, l'électrode et le conduit qui vient du ventilateur.", "Absent du plan papier, pièce 14 de la nomenclature"],
+["Tube gaz", "Tube cuivre coudé entre la vanne gaz et le venturi du ventilateur.", "Absent du plan papier, pièce 214 de la nomenclature"],
+["Tube départ chauffage", "Tube cuivre avant gauche, entre le corps de chauffe et le groupe départ.", "Absent du plan papier, pièce 218 de la nomenclature"],
+["Tube retour chauffage", "Tube cuivre qui passe derrière le ventilateur, du bloc retour à droite jusqu'au corps de chauffe à gauche.", "Absent du plan papier, pièce 220 de la nomenclature"],
+["Tube des condensats", "Tube noir souple entre le bas du corps de chauffe et le siphon.", "Absent du plan papier, pièce 210 de la nomenclature"],
+["Groupe départ chauffage", "Bloc noir en bas à gauche, sous le tube de départ.", "Absent du plan papier, pièce 64 de la nomenclature"],
+["Groupe départ eau chaude", "Bloc noir à gauche de la vanne gaz, branché sur les deux piquages gauches de l'échangeur à plaques.", "Absent du plan papier, pièce 65 de la nomenclature"],
+["Groupe arrivée eau froide", "Bloc noir à droite de la vanne gaz, sur l'arrivée d'eau froide sanitaire.", "Absent du plan papier, pièce 74 de la nomenclature"],
+["Bloc retour", "Corps noir à droite, derrière le moteur de la pompe. Il réunit la pompe, le purgeur, la soupape, le capteur de pression, le bipasse et le raccord du vase.", "Absent du plan papier, pièce 59 de la nomenclature"],
+["Bipasse", "Petit clapet à ressort logé dans le bloc retour.", "Absent du plan papier, repère 22 de la notice Naia 2 Micro"],
+["Vis de vidange", "Vis en laiton sous le bloc retour.", "Absent du plan papier, repère 23 de la notice Naia 2 Micro"],
+["Flexible du vase", "Flexible tressé entre le vase d'expansion et le bloc retour.", "Absent du plan papier, pièce 222 de la nomenclature"],
+["Flexible de la soupape", "Flexible noir qui part de la soupape et passe derrière jusqu'à l'évacuation, à gauche.", "Absent du plan papier, pièce 235 de la nomenclature"],
+["Purgeur manuel", "Petit robinet de purge en haut à gauche du corps de chauffe, au point le plus haut.", "Absent du plan papier, repère 13 de la notice Naia 2 Micro"],
+["Sonde de sécurité thermique", "Petite sonde vissée en haut à droite du corps de chauffe, près de la sortie des fumées.", "Absent du plan papier, repère 25 de la notice Naia 2 Micro"],
+["Caisson", "Enveloppe en tôle blanche qui porte tous les organes. La façade n'est pas dessinée.", "Absent du plan papier"]];
+const F=["", "Deux tubes l'un dans l'autre. Le ventilateur aspire l'air neuf par l'espace extérieur et pousse les fumées dans le tube central. Les fumées réchauffent l'air au passage, et la combustion reste isolée de la pièce.", "Le brûleur, au centre, chauffe des spires inox parcourues par l'eau. Les fumées passent entre les spires et leur cèdent leur chaleur. L'eau entre froide à l'arrière et ressort chaude à l'avant.", "L'eau de retour traverse d'abord cette spire. Si elle arrive sous environ 55 °C, la vapeur contenue dans les fumées se condense sur le métal et libère de la chaleur en plus. Plus le retour est froid, plus la chaudière condense.", "C'est une sonde dont la résistance électrique varie avec la température. La carte compare le retour au départ : l'écart entre les deux lui indique si l'eau circule bien et si la chaleur est bien évacuée.", "Les condensats coulent du corps de chauffe dans le siphon par un tube souple. Il reste toujours de l'eau au fond : elle laisse passer le liquide vers l'égout mais barre la route aux fumées. Il doit être rempli avant la mise en service.", "Au repos, la vanne est fermée. Quand la carte demande de la chaleur, elle alimente la vanne, qui s'ouvre et laisse passer le gaz. Si la flamme n'est pas détectée, l'alimentation est coupée et la vanne se referme.", "L'air du circuit s'accumule dans le purgeur. Un flotteur descend quand l'air remplace l'eau et ouvre un petit clapet : l'air sort, l'eau remonte et le clapet se referme. Le corps de chauffe a en plus son propre purgeur manuel, en haut à gauche.", "Un moteur électronique fait tourner une roue à aubes qui pousse l'eau dans le circuit. Sa vitesse est réglable, ce qui évite de consommer plus d'électricité que nécessaire.", "Un ressort maintient un clapet fermé. Si la pression du chauffage dépasse 3 bar, elle soulève le clapet et l'eau part dans le flexible d'évacuation. Tourner le capuchon l'ouvre à la main.", "Un moteur déplace un clapet qui choisit d'où vient l'eau aspirée par la pompe. En chauffage, elle vient du retour des radiateurs. Dès qu'on tire de l'eau chaude, le clapet bascule : elle vient de l'échangeur à plaques, et les radiateurs ne sont plus alimentés.", "Sur un modèle à ballon, la sonde mesure l'eau stockée. Quand elle passe sous la consigne, la carte relance la chaudière pour réchauffer le ballon.", "Une membrane sépare l'eau d'un coussin de gaz sous pression. Quand l'eau chauffe, elle se dilate et comprime le gaz. Quand elle refroidit, le gaz la repousse dans le circuit. La pression reste ainsi à peu près stable.", "Au démarrage, le câble noir amène une haute tension : une étincelle jaillit entre la pointe et la tige de masse et enflamme le mélange air-gaz. Ensuite, la même pointe mesure le courant qui traverse la flamme (ionisation). Sans ce courant, la carte coupe le gaz.", "Une flamme conduit un faible courant électrique. Après l'allumage, l'électrode mesure ce courant d'ionisation, qui revient par la masse. Pas de courant signifie pas de flamme, et la carte coupe le gaz.", "La sonde est clipsée sur le tube de départ. La carte compare la mesure à la consigne et augmente ou réduit la puissance du brûleur. En cas de surchauffe, elle arrête la chaudière.", "La turbine aspire l'air et le gaz, puis pousse le mélange vers le brûleur. Plus elle tourne vite, plus le débit est grand et plus la puissance augmente. C'est ainsi que la chaudière module.", "L'eau de chauffage entre à gauche, ressort à droite et retourne à la pompe. L'eau froide entre à droite et ressort chaude à gauche. Les deux passent dans un espace sur deux, en sens inverse, sans se toucher.", "L'eau fait tourner une petite turbine aimantée. Un capteur compte les tours et envoie des impulsions à la carte, qui en déduit le débit. Au-dessus d'un débit minimal, elle lance la production d'eau chaude.", "La pression de l'eau agit sur un élément sensible qui la convertit en signal électrique. Si elle est trop basse, la carte bloque le brûleur pour éviter de chauffer sans assez d'eau.", "La sonde est placée à la sortie de l'échangeur à plaques. Si l'eau sort trop chaude ou trop froide, la carte corrige la puissance du brûleur pour tenir la température demandée.", "Un ressort tient le clapet fermé. Si la pression de l'eau sanitaire dépasse le tarage, le clapet se soulève et laisse s'échapper un peu d'eau.", "L'eau froide traverse un tamis fin avant d'entrer dans la chaudière. Sable et particules y restent, ce qui protège le détecteur de débit et l'échangeur. Un débit d'eau chaude qui baisse peut venir d'un filtre encrassé.", "L'air frais arrivé par la ventouse remplit le caisson. Il entre dans le boîtier par l'ouverture ronde, à droite, traverse le boîtier puis le coude, et arrive au venturi où il se mélange au gaz. Ce passage dans le boîtier atténue le bruit d'aspiration du ventilateur.", "L'eau déjà réchauffée par la spire de condensation les traverse en dernier. Elles reçoivent directement la chaleur de la flamme, puis l'eau part vers le départ chauffage.", "Le mélange air-gaz descend dans le conduit, entre dans le brûleur cylindrique et sort par ses petits trous, où il brûle. Un joint et un isolant gardent la chaleur et les fumées à l'intérieur. On l'ouvre pour nettoyer le corps de chauffe.", "Il amène le gaz dosé par la vanne jusqu'au venturi, où il se mélange à l'air. Les joints à chaque bout assurent l'étanchéité. Après toute intervention dessus, il faut contrôler l'absence de fuite.", "Il descend l'eau chaude qui sort du corps de chauffe. La sonde de départ est clipsée dessus pour lire sa température.", "La pompe y pousse l'eau refroidie vers le corps de chauffe. La sonde de retour est clipsée dessus, juste avant l'entrée.", "L'eau de condensation y descend par gravité jusqu'au siphon. S'il se bouche, l'eau remonte dans le corps de chauffe et la chaudière peut se mettre en défaut.", "Il reçoit l'eau chaude et lui offre deux chemins : vers les radiateurs par le bas, ou vers l'échangeur à plaques par le côté. C'est la vanne 3 voies, sur le retour, qui décide lequel est utilisé.", "Il a deux circuits séparés. L'un envoie l'eau de chauffage dans l'échangeur. L'autre récupère l'eau sanitaire chauffée et l'envoie vers les robinets. La sonde d'eau chaude est montée dessus.", "L'eau froide du réseau entre par le bas, passe dans le filtre et le limiteur de débit, puis monte vers le débitmètre et l'échangeur à plaques.", "L'eau y arrive des radiateurs ou de l'échangeur à plaques selon la vanne 3 voies. La roue de la pompe tourne à l'intérieur et renvoie l'eau vers le corps de chauffe.", "Si les robinets thermostatiques des radiateurs se ferment, la pression monte et pousse le clapet. Un peu d'eau revient alors directement à la pompe, ce qui garde un débit minimal dans le corps de chauffe et évite la surchauffe.", "En la desserrant, on vide l'eau de chauffage contenue dans la chaudière. Avant, il faut la mettre hors tension, la laisser refroidir et fermer les vannes départ et retour.", "Il relie le vase au circuit de chauffage. L'eau y circule dans les deux sens : vers le vase quand elle se dilate en chauffant, vers le circuit quand elle refroidit.", "Quand la soupape s'ouvre, il conduit l'eau rejetée sous la chaudière, vers l'égout. Il ne doit jamais être bouché. S'il goutte souvent, la pression est trop haute ou la soupape fuit.", "On l'ouvre à la main au remplissage pour chasser l'air resté en haut du corps de chauffe, jusqu'à ce que l'eau sorte sans bulles. On le referme ensuite.", "Elle surveille la température à cet endroit. Si elle devient anormalement haute, la carte coupe le brûleur pour protéger le corps de chauffe et le conduit de fumées.", "Façade fermée, il est étanche : l'air venu de la ventouse le remplit avant d'entrer dans le silencieux. La combustion ne prend donc pas d'air dans la pièce. La fixation de terre de l'électrode y est vissée."];
+const key=i=>i===14?13:i,hollow=i=>i===11||i===21,$=q=>document.querySelector(q),tag=i=>`<i class="n${hollow(i)?' e':''}" style="font-style:normal">${i}</i>`;
+$('#list').innerHTML=D.map((d,i)=>`${i===23?'<li class="sub">Pièces absentes du plan papier</li>':''}<li id="li${i}"><button data-i="${i}">${tag(i)}${d[0]}</button></li>`).join('');
+$('#tags').innerHTML=D.map((d,i)=>`<div>${tag(i)}${d[0]}</div>`).join('');
+$('#col').innerHTML=[['#d02a35','départ chauffage'],['#1f7fc4','retour chauffage'],['#35b0d8','eau froide sanitaire'],['#e8832a','eau chaude sanitaire'],['#d9b100','gaz'],['#7b8489','air, fumées et fixations'],['#6f8f3a','évacuations']].map(c=>`<span style="display:block"><i style="display:inline-block;width:26px;height:5px;margin-right:10px;vertical-align:middle;background:${c[0]}"></i>${c[1]}</span>`).join('');
+$('#lines').innerHTML=D.map((d,i)=>`<g data-i="${i}"><line/><circle r="3"/></g>`).join('');
+const tags=[...$('#tags').children],lines=[...$('#lines').children];
+const MAX=1.3;let sel=0,ex=.77*MAX,ready=false,draw=()=>{};
+const info=()=>{$('#info').innerHTML=sel?`${tag(sel)}<b>${D[sel][0]}</b><p>${D[sel][1]}</p><h3>Fonctionnement</h3><p>${F[sel]}</p><small>${D[sel][2]}</small>`:`<p>Touche un organe sur le modèle ou dans la légende pour afficher son nom, son rôle et son fonctionnement.</p>`;
+ for(let i=1;i<D.length;i++){const o=i===sel;$('#li'+i).classList.toggle('on',o);tags[i-1].classList.toggle('on',o&&!hollow(i));lines[i-1].classList.toggle('on',o)}};
+const pick=(i,scroll)=>{sel=sel===i?0:i;info();paint();draw();if(scroll&&sel)$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+let paint=()=>{};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,1)};
+info();
+try{
+const T=THREE,S=$('#stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;
+S.insertBefore(R.domElement,$('#lines'));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(22,1,10,2000),pm=new T.PMREMGenerator(R);
+sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;
+const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-60,90,120);sc.add(sun);
+const ctl=new T.OrbitControls(cam,R.domElement);ctl.screenSpacePanning=true;ctl.minPolarAngle=.35;ctl.maxPolarAngle=2.5;
+// matériaux
+const m=(c,me=0,ro=.5,o=1)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro,transparent:o<1,opacity:o,side:o<1?T.DoubleSide:T.FrontSide});
+const inox=()=>m(0xc9ccd0,.95,.24),alu=()=>m(0xa9adb0,.8,.46),cu=()=>m(0xc27a52,.95,.3),brass=()=>m(0xc9a04e,.95,.3),blk=()=>m(0x0c0d0e,.05,.55),wht=()=>m(0xf2f3f3,0,.45),red=()=>m(0xc3202f,0,.4),zinc=()=>m(0xaab0b5,.85,.38);
+// pièces
+const parts=[];
+const part=(n,off,anchor)=>{const g=new T.Group();g.userData={n,off:new T.Vector3(...off),a:anchor&&new T.Vector3(...anchor)};sc.add(g);parts.push(g);return g};
+const add=(g,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+const H=Math.PI/2,cyl=(r,h,r2=r,s=40)=>new T.CylinderGeometry(r2,r,h,s),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-H,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,H);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,H,2*H);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,2*H,3*H);return s};
+const slab=(w,h,r,d,b=.4)=>{const g=new T.ExtrudeGeometry(rr(w-2*b,h-2*b,r),{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:20});g.translate(0,0,b);return g};
+const ring=(w,h,r,d,t,b=0)=>{const s=rr(w,h,r);s.holes.push(new T.Path(rr(w-2*t,h-2*t,Math.max(.1,r-t)).getPoints(20)));return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,curveSegments:20})};
+const pipe=(g,pts,r,mat)=>add(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',.25),70,r,18),mat);
+const clip=(g,x,y,z)=>{add(g,new T.TorusGeometry(1.35,.28,12,30),blk(),x,y,z,H);add(g,box(1.5,1.9,1.5),m(0xe4572e,0,.5),x,y,z+1.7);add(g,box(.9,1.1,1.1),wht(),x,y,z+2.8)};
+const valve=(g,x,y,z,cap)=>{add(g,cyl(1.2,3),brass(),x,y,z);add(g,cyl(1.55,1.7),cap,x,y+2.2,z);for(let i=0;i<14;i++)add(g,box(.22,1.6,.22),cap,x+1.55*Math.cos(i*.449),y+2.2,z+1.55*Math.sin(i*.449));add(g,cyl(.75,2.4),brass(),x-1.7,y-.3,z,0,0,H)};
+// pièces, en cm, d'après les figures 2, 3 et 5 de la notice Naia 2 Micro. x : axe ventouse, y : milieu du caisson, z : depuis le mur
+const id={};
+const Pz=(k,n,off,a)=>{const g=part(n,off,a);id[k]=g;return g};
+const tube=(g,pts,r,mat,rb=2.2)=>{const v=pts.map(p=>new T.Vector3(...p)),c=new T.CurvePath();let a=v[0];
+ for(let i=1;i<v.length-1;i++){const d=Math.min(rb,v[i].distanceTo(v[i-1])*.48,v[i].distanceTo(v[i+1])*.48),p=v[i].clone().lerp(v[i-1],d/v[i].distanceTo(v[i-1])),q=v[i].clone().lerp(v[i+1],d/v[i].distanceTo(v[i+1]));c.add(new T.LineCurve3(a,p));c.add(new T.QuadraticBezierCurve3(p,v[i],q));a=q}
+ c.add(new T.LineCurve3(a,v[v.length-1]));return add(g,new T.TubeGeometry(c,30*v.length,r,20),mat)};
+const nut=(g,x,y,z,r=1.7,h=1.4)=>add(g,cyl(r,h,r,6),brass(),x,y,z);
+const oring=(g,x,y,z,r,rx=H)=>add(g,new T.TorusGeometry(r,.16,10,32),m(0x111111,0,.6),x,y,z,rx);
+const XD=-14.5,XS=-7.6,XG=-.96,XE=5.7,XR=12.2,ZP=12.75;
+let g;
+// caisson
+g=Pz('caisson',40,[0,0,-30],[-19, -20, 25]);add(g,box(40,71.4,.4),wht(),0,0,0);for(const x of[-19.8,19.8])add(g,box(.4,71.4,25),wht(),x,0,12.5);
+{const s=new T.Shape([[-20,0],[20,0],[20,25],[-20,25]].map(p=>new T.Vector2(...p))),h=new T.Path();h.absarc(-1.9,13,6.6,0,7);s.holes.push(h);add(g,new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:40}),wht(),0,35.7,0,H);
+ const t=new T.Shape([[-20,0],[20,0],[20,25],[-20,25]].map(p=>new T.Vector2(...p)));for(const[x,z,r]of[[XD,ZP,1.9],[XS,ZP,1.6],[XG,18.3,1.6],[XE,ZP,1.6],[XR,ZP,1.9],[-15.4,21.5,2.7],[-17.4,17.4,1],[14.9,10.6,1]]){const c=new T.Path();c.absarc(x,z,r,0,7);t.holes.push(c)}
+ add(g,new T.ExtrudeGeometry(t,{depth:.5,bevelEnabled:false,curveSegments:24}),wht(),0,-29.4,0,H);add(g,box(40,2,.4),wht(),0,-30.4,25)}
+add(g,box(1.6,.2,1.6),brass(),7.6,-29.2,22);add(g,cyl(.35,.7),brass(),7.6,-28.9,22);
+// 1 adaptateur concentrique
+g=Pz('ventouse',1,[0,15,0],[3,39,19]);add(g,slab(14.5,12.5,5,.5,.1),blk(),-1.9,36,13,-H);add(g,new T.CylinderGeometry(5,5.4,5,48,1,true),Object.assign(blk(),{side:2}),0,38.6,15.5);add(g,new T.CylinderGeometry(3,3,6,40,1,true),Object.assign(alu(),{side:2}),0,39.6,15.5);tube(g,[[-4.3,28.6,9.5],[-4.3,31.5,9.5],[0,34.5,15.5],[0,37,15.5]],3,blk(),2.6);add(g,slab(15,12.5,4,1.4,.3),blk(),-3.6,30,10.5,-H);
+// 2 corps de chauffe : enveloppe, collecteur gauche, sortie fumées, sortie condensats
+g=Pz('corps',2,[0,4,-12],[3,27.6,9]);add(g,ring(28.4,28,11,17,.5,.1),inox(),-4.3,13.7,2.4);add(g,slab(28.6,28.2,11.2,.8,.3),inox(),-4.3,13.7,1.7);add(g,ring(29.6,29.2,11.6,.7,5.4,.2),inox(),-4.3,13.7,18.7);
+add(g,box(3.2,25,11.6),m(0x26292b,.1,.55),-16,13.9,9.2);add(g,box(4.6,1.4,12),m(0x26292b,.1,.55),-15.6,27,9.2);add(g,box(4.6,1.4,12),m(0x26292b,.1,.55),-15.6,1.4,9.2);
+for(const z of[5.6,ZP])add(g,cyl(1.5,2.2),m(0x26292b,.1,.55),XD,0,z);
+add(g,cyl(4.2,1.6),inox(),-4.3,28.2,9.5);add(g,cyl(1.1,2.6),inox(),-10.7,-.6,9.2);
+for(const x of[-18.9,10.3]){add(g,box(.4,8,5),zinc(),x,13.7,12)}
+g=Pz('purgman',38,[0,9,-12],[-15.6, 29.2, 12.8]);add(g,cyl(.7,1.5),brass(),-15.6,28.4,12);add(g,box(.5,1,1.6),brass(),-15.6,29.4,12);
+g=Pz('secu',39,[2,9,-12],[6.4, 25.6, 12.4]);add(g,cyl(.35,1.6),brass(),6.4,25.2,12);
+// 3 spire de condensation (arrière) puis 2 spires chaudes
+const spire=(g,z,c)=>{for(let k=0;k<4;k++)add(g,ring(18.6,18.6,7.4,.72,2.8,.1),m(c,.75,.32),-4.3,13.7,z+k*.98);for(const y of[7,20.4])add(g,box(2.4,1.6,3.4),m(c,.75,.32),-13.6,y,z+1.8)};
+g=Pz('froide',3,[0,4,8],[-4,23.8,5]);spire(g,3.2,0x6db4d8);add(g,slab(13.4,13.4,5,.7,.15),m(0xd8d3c6,0,.9),-4.3,13.7,7.4);
+g=Pz('chaude',24,[0,4,24],[-4, 23, 15]);spire(g,8.6,0xb5354c);spire(g,13.2,0xb5354c);
+// porte froide, brûleur et conduit
+g=Pz('porte',25,[0,4,44],[-8, 17, 20.7]);add(g,cyl(3.3,9.5),m(0xe3b273,.3,.7),-4.3,13.7,14.4,H);for(let k=0;k<8;k++)add(g,new T.TorusGeometry(3.35,.11,8,40),zinc(),-4.3,13.7,10.3+k*1.1);
+add(g,slab(20.4,20.4,4.2,1.2,.35),alu(),-4.3,13.7,19.3);add(g,new T.TorusGeometry(8.6,.3,12,60),alu(),-4.3,13.7,20.5);for(const a of[-1,1])for(const b of[-1,1]){add(g,cyl(1.2,.7,1.2,24),alu(),-4.3+a*8.8,13.7+b*8.8,20.4,H);add(g,cyl(.7,.8,.7,6),inox(),-4.3+a*8.8,13.7+b*8.8,21,H)}
+add(g,new T.SphereGeometry(3.6,40,24,0,7,0,H),alu(),-4.3,13.9,20.2,H);tube(g,[[-4.3,13.9,21.6],[-2.6,8.6,23],[.6,1,20],[1.85,-1.4,15]],2.3,alu(),4);add(g,cyl(4,1.1,2.8),alu(),1.85,-2.1,15);add(g,cyl(4.2,.6),red(),1.85,-2.95,15);
+// 13 électrode unique : allumage + ionisation, terre jaune/vert sur la platine
+g=Pz('electrode',13,[10,4,60],[2.5,10.7,23.6]);add(g,slab(2.3,4.6,1.1,.35,.08),inox(),2.5,10.5,20.6,0,0,-.5);for(const s of[-1,1])add(g,cyl(.32,.4),inox(),2.5+s*.85,10.5+s*1.55,21.1,H);
+add(g,cyl(.55,2.2),m(0xf4efe6,0,.4),2.5,10.6,21.5,H);add(g,cyl(.5,2),m(0xf4efe6,0,.4),2.5,10.6,19.8,H);add(g,cyl(.12,4.5),inox(),2.5,10.6,17.2,H);add(g,cyl(.12,4.5),inox(),1.7,11.2,18.2,H);add(g,cyl(.12,1.1),inox(),1.9,11,16,0,0,1);
+add(g,box(1.4,1.4,1.6),blk(),2.5,10.6,22.9);add(g,cyl(.5,1.6),blk(),3.3,9.9,23,0,0,.8);add(g,box(.8,.9,.15),brass(),3.3,12.1,21.3);tube(g,[[3.3,12.1,21.5],[4.2,11.4,22],[4.6,10,22.4]],.15,m(0xc9d21a,0,.5));
+g=Pz('cables',13,[10,4,60]);g.userData.near=1;tube(g,[[3.8,9.4,23],[6.4,5,24.4],[9.6,-5,24],[9.2,-17,23.4],[9.2,-36,23.4]],.36,blk(),3);tube(g,[[4.6,10,22.4],[7,4,23.8],[8.7,-6,23.2],[7.6,-20,22.4],[7.6,-28.8,22]],.15,m(0xc9d21a,0,.5),3);
+// 16 ventilateur + venturi + adaptateur gaz
+g=Pz('ventilo',16,[-1,-6,38],[6.5,-9.9,20]);add(g,cyl(3.9,.5),alu(),1.85,-3.5,15);add(g,box(3,3,6),alu(),1.85,-4.9,15);add(g,cyl(4.9,2.9),alu(),1.85,-9.9,15,0,0,H);for(let i=0;i<6;i++)add(g,cyl(.6,3.4),alu(),1.85,-9.9+4.9*Math.cos(i*1.05),15+4.9*Math.sin(i*1.05),0,0,H);add(g,cyl(4.9,5.2),blk(),5.9,-9.9,15,0,0,H);add(g,cyl(4,.6),blk(),8.7,-9.9,15,0,0,H);
+add(g,cyl(2.6,5.2),alu(),-2.2,-8.6,15,0,0,H);add(g,cyl(3,.7),blk(),-5,-8.6,15,0,0,H);add(g,box(4.2,3.4,3.4),blk(),-3.2,-10.4,17.2);add(g,cyl(1.7,1.2),blk(),-3.2,-12.2,18.3);
+// silencieux d'admission
+g=Pz('silencieux',23,[-17,-6,38],[-6,-5.4,10.2]);add(g,cyl(2.9,.7),blk(),-5.6,-8.6,15,0,0,H);tube(g,[[-5.6,-8.6,15],[-10.4,-9.3,15],[-10.4,-8.6,7],[-8,-7.2,7]],2.2,blk(),4);
+add(g,slab(9.8,5.6,.7,6,.25),blk(),-3.6,-7,4);add(g,box(10,.35,6.2),blk(),-3.6,-7,7);for(const x of[-6.4,-1])add(g,box(1,1.5,.4),blk(),x,-7,10.1);add(g,box(.8,1.2,.5),blk(),-8.1,-9,16.9);add(g,cyl(.45,1.3),blk(),-8.2,-11.4,15.2);
+add(g,new T.CylinderGeometry(1.9,1.9,1.6,36,1,true),Object.assign(blk(),{side:2}),2,-7,7,0,0,H);add(g,cyl(1.75,.1),m(0x000000,0,1),1.35,-7,7,0,0,H);add(g,new T.TorusGeometry(1.95,.2,10,36),blk(),2.8,-7,7,0,H)
+// tube gaz
+g=Pz('tubegaz',26,[-1,-11,40],[-2, -16, 19.2]);tube(g,[[-3.2,-12.6,18.3],[-3.2,-14.2,18.3],[XG,-17.4,18.3],[XG,-19.6,18.3]],.95,cu(),1.6);nut(g,XG,-19.7,18.3,1.8,1.5);
+// 6 vanne gaz
+g=Pz('gaz',6,[-1,-18,42],[-2.4,-24,22.4]);add(g,cyl(1.3,1.4),zinc(),XG,-21,18.3);add(g,slab(5.6,7.6,.9,6,.3),alu(),XG,-25.2,15.4);add(g,cyl(1.4,1),alu(),-1.4,-24.6,21.8,H);add(g,cyl(.85,.8),inox(),-1.4,-24.6,22.4,H);for(const[a,b]of[[-2.1,-2.9],[2.1,-2.9],[2.1,2.9],[-2.1,2.9]])add(g,cyl(.4,.6),inox(),XG+a,-25.2+b,21.6,H);add(g,slab(4.6,2.8,1.2,2,.2),blk(),-1.4,-28,21);add(g,cyl(1.6,2.6),blk(),.2,-27.8,22,H);add(g,box(1.2,1.5,.8),m(0x2b8fe0,0,.5),.2,-25.6,21.8);add(g,cyl(1.3,5),brass(),XG,-31.5,18.3);
+// tube départ, 15 sonde départ
+g=Pz('tdepart',27,[0,-3,-11],[-14.5, -12, 13.8]);tube(g,[[XD,-.9,ZP],[XD,-9,ZP],[XD,-18.4,ZP]],1,cu());for(const y of[-1.5,-17.8])add(g,cyl(1.25,.5),cu(),XD,y,ZP);
+const sonde=(g,x,y,z)=>{add(g,new T.TorusGeometry(1.15,.24,12,30,4.6),m(0xb9bcc0,.9,.3),x,y,z,H,0,2.4);add(g,box(1.3,1.6,1.1),m(0xe4572e,0,.5),x,y,z+1.5);add(g,box(.9,1.1,.9),wht(),x,y,z+2.4)};
+g=Pz('sdepart',15,[0,-3,-1],[XD,-5.6,15.5]);sonde(g,XD,-5.6,ZP);
+// tube retour, 4 sonde retour
+g=Pz('tretour',28,[0,-4,-12],[2, -11.1, 6.6]);tube(g,[[16.4,-16.6,11],[16.4,-11.1,11],[16.4,-11.1,5.6],[XD,-11.1,5.6],[XD,-.9,5.6]],1,cu(),2);nut(g,16.4,-16.8,11,1.75,1.5);add(g,cyl(1.25,.5),cu(),XD,-1.5,5.6);
+g=Pz('sretour',4,[-8,-4,-12],[XD,-4.2,8.2]);sonde(g,XD,-4.2,5.6);
+// condensats : tube et 5 siphon
+g=Pz('tcond',29,[-7,-4,2],[-17.6, -9, 10.6]);tube(g,[[-10.7,-1.6,9.2],[-10.7,-4.3,9.5],[-17.6,-5.6,9.6],[-17.6,-12,12],[-17.2,-13.2,18.5],[-15.6,-13.2,20.4]],.85,blk(),2.4);
+const tr=()=>m(0xdfe3d2,0,.25,.5);g=Pz('siphon',5,[-12,-11,14],[-15.4,-24,23.8]);add(g,cyl(1.5,5),tr(),-15.4,-13.6,21.5);add(g,cyl(1.75,1.5),m(0xb7c6d2,0,.3,.85),-15.4,-10.8,21.5);add(g,cyl(.95,1.6),tr(),-15.6,-13.2,20.1,H);add(g,cyl(2.3,13.6,2.15),tr(),-15.4,-22.8,21.5);add(g,cyl(1.9,12),m(0xcfc08a,0,.3,.55),-15.4,-23.4,21.5);add(g,cyl(2.6,1),tr(),-15.4,-29.4,21.5);add(g,cyl(1.5,4.4),m(0xb7c6d2,0,.3,.85),-15.4,-32,21.5);
+// 17 échangeur à plaques : 4 piquages en façade
+g=Pz('plaques',17,[0,-20,-16],[1,-21,8.4]);for(let i=0;i<10;i++)add(g,slab(18.4,7.8,2,.4,.08),i%2?cu():inox(),1.3,-23.1,3+i*.46);add(g,slab(18.8,8.2,2.1,.5,.15),inox(),1.3,-23.1,7.5);for(const x of[-5.8,8.4])for(const y of[-25,-21.2]){add(g,cyl(1.15,.8),inox(),x,y,8.3,H)}add(g,box(5,2.8,.05),wht(),1,-23.6,8.05);
+// groupe départ chauffage
+g=Pz('gdepart',30,[-9,-20,-4],[-14.5, -22, 14.3]);add(g,cyl(1.6,11),blk(),XD,-23.6,ZP);add(g,box(4,1.4,3.6),blk(),XD,-18.9,ZP);tube(g,[[XD,-25,ZP],[-12,-25,ZP]],1.25,blk());add(g,cyl(1.35,5),brass(),XD,-31.5,ZP);add(g,box(4.4,.8,4),blk(),XD,-28.8,ZP);
+// groupe départ ECS : primaire vers piquage bas, sanitaire depuis piquage haut
+g=Pz('gecs',31,[-3,-20,3],[-7.6, -22, 14.2]);tube(g,[[-12,-25,ZP],[-10.6,-25,ZP],[-10.2,-25,10],[-5.8,-25,10],[-5.8,-25,8.6]],.95,blk(),1.2);add(g,cyl(1.3,.5),blk(),-11.8,-25,ZP,0,0,H);tube(g,[[-5.8,-21.2,8.6],[-5.8,-21.2,ZP],[XS,-21.2,ZP]],1.05,blk(),1.4);add(g,cyl(1.35,9.4),blk(),XS,-24.2,ZP);add(g,cyl(1.9,1.4),blk(),XS,-19.4,ZP);add(g,box(.4,1,2.2),blk(),XS,-18.4,ZP);add(g,box(1.1,4.4,.05),wht(),XS,-23,14.15);add(g,cyl(1,1.2),blk(),XS,-26.6,14.2,H);add(g,box(6,.8,4),blk(),XS,-28.8,ZP);add(g,cyl(1.15,5),brass(),XS,-31.5,ZP);
+// 20 sonde ECS
+g=Pz('secs',20,[-3,-20,17],[XS,-26.6,17.6]);add(g,cyl(.4,2.4),inox(),XS,-26.6,14.6,H);add(g,cyl(.95,1),inox(),XS,-26.6,15.6,H);add(g,box(.9,.9,1.2),blk(),XS,-26.6,16.7);
+// groupe arrivée EFS et 22 filtre + limiteur
+g=Pz('gefs',32,[3,-28,5],[5.7, -28.6, 14.8]);add(g,cyl(1.15,5),brass(),XE,-31.5,ZP);add(g,box(5,.8,4),blk(),XE,-28.8,ZP);add(g,cyl(1.2,5),blk(),XE,-26.9,ZP);add(g,new T.CylinderGeometry(1.8,1.8,3.4,36,1,true),Object.assign(blk(),{side:2}),XE,-27,14.6,H);add(g,cyl(1.5,.5),blk(),XE,-24.8,ZP);
+g=Pz('filtre',22,[3,-28,19],[XE,-27,17.4]);add(g,cyl(1.95,.8),blk(),XE,-27,16.8,H);add(g,box(.5,2.2,.6),blk(),XE,-27,17.4,0,0,-.6);add(g,cyl(1.2,3),m(0xd9e2e6,0,.4,.6),XE,-27,15,H);for(let i=0;i<4;i++)add(g,new T.TorusGeometry(1.25,.11,8,30),wht(),XE,-27,13.9+i*.7);add(g,cyl(.9,.5),red(),XE,-27,13.3,H);
+// 18 débitmètre dans son logement
+g=Pz('debit',18,[3,-20,11],[XE,-21.6,18.2]);add(g,cyl(1.3,1.4),blk(),XE,-24,ZP);add(g,cyl(1.9,3.8),blk(),XE,-21.6,14.2,H);tube(g,[[XE,-21.6,13],[8.4,-21.2,12],[8.4,-21.2,8.6]],1.05,blk(),1.6);add(g,cyl(1.7,.6),blk(),XE,-21.6,16.3,H);add(g,box(1.5,5,.9),blk(),XE-.2,-22.2,17);add(g,box(1.4,.9,.9),wht(),XE-.2,-25,17);{const s=rr(4.2,4.8,.9);s.holes.push(new T.Path(rr(3.6,4.2,.6).getPoints(12)));add(g,new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false}),zinc(),XE,-21.2,15.7)}
+// 10 vanne directionnelle : sortie primaire échangeur -> bloc retour
+g=Pz('v3v',10,[3,-20,-6],[3,-20.8,11.2]);add(g,cyl(1.3,3.4),zinc(),3,-21.2,10);add(g,cyl(1,.8),blk(),3,-19.2,10);add(g,cyl(.55,1.2),blk(),3,-18.4,10);add(g,box(2.4,1.5,1.6),blk(),.9,-21,10);add(g,box(3.2,.5,2.8),blk(),3,-23,10);tube(g,[[3,-23,10],[3,-25,10],[10.7,-25,10]],1,blk(),1.4);tube(g,[[8.4,-25,10],[8.4,-25,8.6]],1.05,blk());add(g,cyl(1.35,1),brass(),9.8,-25,10,0,0,H);
+// bloc retour (corps de pompe)
+g=Pz('retour',33,[8,-21,-4],[17.5, -24, 11]);add(g,slab(7.6,9.2,1.6,4.6,.4),blk(),13.8,-23.4,8);add(g,cyl(4,2.2),blk(),13.6,-23.6,13.4,H);add(g,cyl(1.5,1.2),blk(),10.6,-25,10,0,0,H);add(g,cyl(1.4,2.4),blk(),16.4,-18.6,11);add(g,cyl(1.3,1),blk(),13.6,-18.5,10.6);add(g,cyl(1.1,1),blk(),11,-18.5,9.4);add(g,cyl(.8,1.2),blk(),11,-18.4,12.1);add(g,cyl(.75,.8),blk(),13.6,-18.6,12.1);add(g,cyl(.6,1),blk(),16.6,-18.6,13);add(g,cyl(1.35,6),brass(),XR,-31,ZP);add(g,box(6,.8,4),blk(),13.4,-28.6,11.6);
+// 8 circulateur
+g=Pz('pompe',8,[8,-21,13],[13.6,-26,21.6]);add(g,cyl(4.3,1.6),alu(),13.6,-23.6,15.3,H);add(g,slab(8.4,8.8,1.3,5,.5),blk(),13.6,-23.6,16);add(g,cyl(.4,.1),m(0),13.6,-23.8,21.05,H);add(g,box(2.4,1.2,1.1),wht(),12.6,-18.7,17);
+{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#e8eaea';x.textAlign='center';x.font='600 40px Fira Sans,sans-serif';x.fillText('GRUNDFOS',128,44);x.font='34px Fira Sans,sans-serif';x.fillText('UPM3',128,104);add(g,new T.PlaneGeometry(6.4,3.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}),13.6,-21.4,21.06)}
+// 7 purgeur automatique, 9 soupape 3 bar, 19 capteur de pression, bipasse, vis de vidange
+g=Pz('purgeur',7,[8,-12,-4],[11,-15.6,10]);add(g,cyl(.9,1.4),blk(),11,-17.6,9.4);add(g,cyl(1.05,1),blk(),11,-16.8,9.4);add(g,cyl(.65,1.5),m(0x9ba1a5,0,.5),11,-15.6,9.4);
+g=Pz('soupape',9,[8,-12,-4],[13.6,-15,12]);add(g,cyl(1.05,2),brass(),13.6,-17.2,10.6);add(g,cyl(1.3,1.3),red(),13.6,-15.5,10.6);for(let i=0;i<14;i++)add(g,box(.18,1.2,.18),red(),13.6+1.3*Math.cos(i*.449),-15.5,10.6+1.3*Math.sin(i*.449));add(g,cyl(.65,1.8),brass(),13.6,-17.1,9.2,H);
+g=Pz('pression',19,[8,-13,-4],[16.6,-17.4,14]);add(g,cyl(.5,1.3),brass(),16.6,-17.9,13);add(g,box(1.7,1.4,1.6),blk(),16.6,-17,13.2);add(g,box(1.2,1,1.2),blk(),16.6,-17,14.5);
+g=Pz('bipasse',34,[8,-14.5,-4],[13.6, -17, 12.6]);add(g,cyl(.7,1.4),blk(),13.6,-18,12.1);add(g,new T.TorusGeometry(.5,.16,8,24),blk(),13.6,-17,12.1);
+g=Pz('vidange',35,[8,-28,-4],[14.9, -31, 11.2]);add(g,cyl(.6,3.4),brass(),14.9,-30.4,10.6);add(g,cyl(.85,1,.85,6),brass(),14.9,-32.2,10.6);
+// 12 vase, flexible
+g=Pz('vase',12,[17,3,-4],[18.6,20,14]);{const q=slab(40.6,22.6,9.5,3.7,1.7),a=(s,x)=>{const o=add(g,q,zinc(),x,13.5,13);o.rotation.order='YXZ';o.rotation.set(0,s*H,H)};a(1,15);a(-1,15);const c=add(g,ring(42,24,10,.5,1.3,.15),zinc(),14.8,13.5,13);c.rotation.order='YXZ';c.rotation.set(0,H,H)}
+add(g,cyl(.75,1.4),brass(),11.1,13.7,20.4,0,0,H);add(g,cyl(.35,1),blk(),18.9,13.7,18,0,0,H);
+g=Pz('flexible',36,[8,-7,-4],[10.7, 5, 24]);tube(g,[[10.6,13.7,20.4],[10.4,13.7,23.2],[10.6,6,23.4],[11.2,-8,20],[11,-15.6,12.1],[11,-17.8,12.1]],.62,m(0xb9bcc0,.8,.5),2.6);for(const[a,b,c,r]of[[10.6,13.7,20.6,0],[11,-17.2,12.1,1]])add(g,cyl(.85,1),blk(),a,b,c,0,0,r?0:H);
+// évacuation soupape
+g=Pz('evac',37,[0,-8,-14],[0, -14.6, 8]);tube(g,[[13.6,-17.1,8.3],[13.6,-15.2,7],[0,-14.6,7.4],[-11.4,-16,9.2],[-17.5,-18.4,11],[-17.4,-22,17.4],[-17.4,-34,17.4]],.6,blk(),3);
+// raccords : [pièce A, pièce B, point commun, circuit]
+const CH=0xd02a35,FR=0x1f7fc4,EC=0xe8832a,EF=0x35b0d8,GZ=0xd9b100,AR=0x7b8489,CO=0x6f8f3a;
+const J=[['caisson','ventouse',[-1.9,35.8,18],AR],['ventouse','corps',[-4.3,28.8,9.5],AR],['corps','purgman',[-15.6,27.7,12],FR],['corps','secu',[6.4,24.5,12],AR],['corps','froide',[-14.4,7,5],FR],['corps','chaude',[-14.4,20.4,15],CH],['corps','porte',[-13.1,22.5,19.4],AR],['porte','electrode',[2.5,10.6,20.6],AR],
+['porte','ventilo',[1.85,-3.25,15],AR],['ventilo','silencieux',[-5.3,-8.6,15],AR],['ventilo','tubegaz',[-3.2,-12.7,18.3],GZ],['tubegaz','gaz',[XG,-20.4,18.3],GZ],['gaz','caisson',[XG,-29.5,18.3],GZ],
+['corps','tdepart',[XD,-1,ZP],CH],['tdepart','sdepart',[XD,-5.6,13.8],CH],['tdepart','gdepart',[XD,-18.3,ZP],CH],['gdepart','gecs',[-12,-25,ZP],CH],['gecs','plaques',[-5.8,-25,8.6],CH],['gdepart','caisson',[XD,-29.5,ZP],CH],
+['plaques','v3v',[8.4,-25,8.6],FR],['v3v','retour',[10.4,-25,10],FR],['caisson','retour',[XR,-29.5,ZP],FR],['retour','pompe',[13.6,-23.6,14.5],FR],['retour','tretour',[16.4,-17.4,11],FR],['tretour','sretour',[XD,-4.2,6.6],FR],['tretour','corps',[XD,-1,5.6],FR],
+['gefs','caisson',[XE,-29.5,ZP],EF],['gefs','filtre',[XE,-27,16.4],EF],['gefs','debit',[XE,-24.6,ZP],EF],['debit','plaques',[8.4,-21.2,8.6],EF],['plaques','gecs',[-5.8,-21.2,8.6],EC],['gecs','secs',[XS,-26.6,14.8],EC],['gecs','caisson',[XS,-29.5,ZP],EC],
+['retour','purgeur',[11,-18.1,9.4],FR],['retour','soupape',[13.6,-18.1,10.6],FR],['retour','pression',[16.6,-18.3,13],FR],['retour','bipasse',[13.6,-18.4,12.1],FR],['retour','vidange',[14.9,-28.8,10.6],FR],['retour','flexible',[11,-17.8,12.1],FR],['flexible','vase',[10.6,13.7,20.4],FR],['soupape','evac',[13.6,-17.1,8.4],CO],['evac','caisson',[-17.4,-29.5,17.4],CO],
+['corps','tcond',[-10.7,-1.8,9.2],CO],['tcond','siphon',[-15.6,-13.2,20.2],CO],['siphon','caisson',[-15.4,-29.5,21.5],CO]];
+const EXT=[['gdepart',[XD,-34,ZP],CH],['gecs',[XS,-34,ZP],EC],['gaz',[XG,-34,18.3],GZ],['gefs',[XE,-34,ZP],EF],['retour',[XR,-34,ZP],FR],['siphon',[-15.4,-34.2,21.5],CO],['evac',[-17.4,-34,17.4],CO]];
+const DN=900,dash=new T.InstancedMesh(new T.CylinderGeometry(.17,.17,1,6),new T.MeshBasicMaterial({toneMapped:false}),DN);dash.frustumCulled=false;dash.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DN*3),3);sc.add(dash);
+const links=()=>{let n=0;const a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),c=new T.Color();
+ for(const[A,B,pt,col]of[...J,...EXT.map(e=>[e[0],0,e[1],e[2]])]){const ga=id[A],gb=id[B]||ga;if(B==='caisson'&&A!=='ventouse'||A==='caisson'&&B!=='ventouse')continue;if(sel&&!hollow(sel)&&ga.userData.n!==key(sel)&&gb.userData.n!==key(sel))continue;a.set(...pt).add(ga.position);b.set(...pt).add(gb.position);if(!B)b.y-=6.5;d.subVectors(b,a);const L=d.length();if(L<.6)continue;d.divideScalar(L);q.setFromUnitVectors(up,d);c.set(col).convertSRGBToLinear();
+  for(let t=0;t<L&&n<DN;t+=2){const l=Math.min(1.25,L-t);M.compose(p.copy(a).addScaledVector(d,t+l/2),q,new T.Vector3(1,l,1));dash.setMatrixAt(n,M);dash.setColorAt(n++,c)}}
+ dash.count=n;dash.instanceMatrix.needsUpdate=true;dash.instanceColor.needsUpdate=true};
+
+parts.forEach(p=>p.traverse(o=>{if(o.material){o.userData.o=o.material.opacity;o.material.envMapIntensity=o.material.metalness>.5?.85:.4}}));
+paint=()=>parts.forEach(p=>{const me=sel>0&&p.userData.n===key(sel),dim=sel&&!hollow(sel)&&!me;p.traverse(o=>{const a=o.material;if(!a)return;const k=o.userData.o;a.opacity=dim?k*.13:k;const t=a.opacity<1;if(a.transparent!==t&&!a.map){a.transparent=t;a.needsUpdate=true}a.depthWrite=!dim&&k===1;if(a.emissive)a.emissive.set(me?0x3a0610:0)});p.visible=!p.userData.near||ex<.2});
+const v=new T.Vector3(),home=()=>W<700?new T.Vector3(.4,.26,1):new T.Vector3(.62,.3,1),face=new T.Vector3(0,.04,1);
+let W=1,Hh=1,last=0,reach=40,wide=25,busy=false;const off=new T.Vector3();const base=new T.Vector3();
+const place=()=>parts.forEach(p=>{p.position.copy(p.userData.off).multiplyScalar(ex);if(W<700){p.position.x*=.62;p.position.y*=1.3}});
+const pts=[];
+const lim=o=>{const h=Math.hypot(o.x,o.z),k=h>wide?wide/h:1;o.x*=k;o.z*=k;o.y=Math.max(-reach,Math.min(reach,o.y));return o};
+const fit=dir=>{place();const d=dir?dir.clone().normalize():cam.position.clone().sub(ctl.target).normalize();
+ const r=new T.Vector3(0,1,0).cross(d).normalize(),u=d.clone().cross(r),b=new T.Box3(),q=new T.Box3();
+ parts.forEach(p=>{if(!p.visible)return;q.setFromObject(p);for(let i=0;i<8;i++){v.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z);b.expandByPoint(new T.Vector3(v.dot(r),v.dot(u),v.dot(d)))}});
+ b.min.y-=7;const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),pad=W>=900?70:ex>.1?14:30,t=Math.tan(cam.fov*Math.PI/360);
+ const old=ctl.target.clone();busy=true;if(dir)off.set(0,0,0);reach=s.y*.5;wide=s.x*.5;lim(off);const dist=Math.max(s.y/2/t*1.02,s.x/2/(t*(W-2*pad)/Hh))+s.z*.12;
+ ctl.target.copy(r.multiplyScalar(c.x).add(u.multiplyScalar(c.y)).add(d.clone().multiplyScalar(c.z)));const zoom=!dir&&last?cam.position.distanceTo(old)/last:1;last=dist;cam.position.copy(ctl.target).addScaledVector(d,dist*zoom);ctl.minDistance=dist*.2;ctl.maxDistance=dist*1.8;base.copy(ctl.target);ctl.target.add(off);cam.position.add(off);ctl.update();busy=false};
+const hold=()=>{if(busy)return;const o=ctl.target.clone().sub(base),n=lim(o.clone());off.copy(n);n.sub(o);ctl.target.add(n);cam.position.add(n)};
+const move=(kx,ky)=>{const n=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize().multiplyScalar(kx).add(off);n.y+=ky;lim(n);const d=n.clone().sub(off);busy=true;off.copy(n);ctl.target.add(d);cam.position.add(d);ctl.update();busy=false;draw()};
+const label=()=>{const p=parts.find(p=>p.userData.n===key(sel));if(!sel||!p)return;v.copy(p.userData.a).add(p.position).project(cam);const x=(v.x+1)*W/2,y=(1-v.y)*Hh/2,b=tags[sel-1],w=b.offsetWidth,l=lines[sel-1].firstChild,c=lines[sel-1].lastChild,
+ tx=Math.max(8,Math.min(W-w-8,x<W/2?x-w-30:x+30)),ty=Math.max(8,Math.min(Hh-42,y<130?y+64:y-98)),up=ty>y;
+ b.style.transform=`translate(${tx}px,${ty}px)`;l.setAttribute('x1',Math.max(tx+14,Math.min(tx+w-14,x)));l.setAttribute('y1',up?ty:ty+34);l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y)};
+let q=0;draw=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;links();R.render(sc,cam);label()})};
+const size=()=>{if(!S.clientWidth||!S.clientHeight)return;W=S.clientWidth;Hh=S.clientHeight;R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();paint();fit(ready?null:home());ready=true;draw()};
+const ro=new ResizeObserver(size);ro.observe(S);ctl.addEventListener('change',()=>{hold();draw()});
+for(const[q,kx,ky]of[['#up',0,1],['#down',0,-1],['#left',-1,0],['#right',1,0]]){const b=$(q);let on=0,t0=0;const step=t=>{if(!on)return;const dt=Math.min(50,t-(t0||t-16));t0=t;const f=dt*.04*Math.min(1,cam.position.distanceTo(ctl.target)/last);move(kx*f,ky*f);on=requestAnimationFrame(step)},stop=()=>{cancelAnimationFrame(on);on=0;t0=0};
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move(kx*3,ky*3);if(!on)on=requestAnimationFrame(step)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(kx*5,ky*5)}};b.oncontextmenu=e=>e.preventDefault()}
+const bar=()=>{const e=$('#ex');e.style.setProperty('--p',e.value+'%');$('#pc').textContent=e.value+' %';ex=e.value/100*MAX};bar();
+$('#ex').oninput=()=>{bar();paint();fit();draw()};
+$('#face').onclick=()=>{fit(face);draw()};$('#reset').onclick=()=>{sel=0;info();paint();fit(home());draw()};
+let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=S.getBoundingClientRect(),rc=new T.Raycaster(),vis=parts.filter(p=>p.visible);let h=0;
+ for(const[a,c]of[[0,0],[8,0],[-8,0],[0,8],[0,-8],[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]]){rc.setFromCamera(new T.Vector2((e.clientX-b.left+a)/W*2-1,1-(e.clientY-b.top+c)/Hh*2),cam);const o=rc.intersectObjects(vis,true)[0];const n=o&&o.object.parent.userData.n;if(n&&n!==40){h=n;break}if(n)h=40}
+ if(h)pick(h);else if(sel)pick(sel)});
+$('#msg').remove();
+}catch(e){console.error(e);$('#msg').textContent="La 3D n'a pas pu se lancer sur ce navigateur. La légende reste disponible plus bas."}
+}</script></body></html>

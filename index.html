@@ -312,7 +312,7 @@
       left: 0; right: 0; bottom: 0;
       z-index: 50;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       background: rgba(15, 23, 42, 0.96);
       border-top: 1px solid var(--border);
       padding: 8px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
@@ -336,7 +336,8 @@
     .main-nav-btn .ico { font-size: 1.35rem; line-height: 1; }
     .main-nav-btn.active { color: var(--accent); background: rgba(249, 115, 22, 0.12); }
 
-    .app-section[hidden], .cours-view[hidden], .outils-view[hidden] { display: none !important; }
+    .app-section[hidden], .cours-view[hidden], .outils-view[hidden], .doc-view[hidden] { display: none !important; }
+    .doc-frame { display: block; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
 
     /* --- Outils : accueil (un bouton par outil) --- */
     .outils-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -593,7 +594,7 @@
 
   <header>
     <h1>[Nom à trouver]</h1>
-    <span>v3.47</span>
+    <span>v3.48</span>
   </header>
 
   <!-- =====================================================================
@@ -602,6 +603,7 @@
   <nav class="main-nav" aria-label="Navigation principale">
     <button class="main-nav-btn" id="nav-outils" onclick="allerA('#/outils')"><span class="ico">🔧</span>Outils</button>
     <button class="main-nav-btn" id="nav-cours" onclick="allerA('#/cours')"><span class="ico">📘</span>Cours</button>
+    <button class="main-nav-btn" id="nav-doc" onclick="allerA('#/documentation')"><span class="ico">📂</span>Documentation</button>
   </nav>
 
   <!-- =====================================================================
@@ -1396,6 +1398,22 @@
       <button class="btn-retour" id="lecon-retour">← Retour</button>
       <div class="card" id="lecon-contenu"></div>
       <div class="lecon-pager" id="lecon-pager"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PARTIE 3 : DOCUMENTATION
+       Chaque dossier est une page à part (dossier documentation/),
+       affichée dans un cadre. Pour ajouter un dossier : une ligne dans DOSSIERS.
+       ===================================================================== -->
+  <section id="section-doc" class="app-section" hidden>
+    <div id="doc-accueil" class="doc-view">
+      <div class="section-title">Documentation</div>
+      <div class="outils-grid" id="doc-grille"></div>
+    </div>
+    <div id="doc-dossier" class="doc-view" hidden>
+      <button class="btn-retour" onclick="allerA('#/documentation')">← Documentation</button>
+      <iframe id="doc-cadre" class="doc-frame" title="Dossier"></iframe>
     </div>
   </section>
 
@@ -5004,6 +5022,40 @@
       { id: 'baionnette', icone: '↗️', nom: 'Baïonnette', description: 'Décaler un tube parallèlement, angle au choix' }
     ];
 
+    /* =====================================================================
+       PARTIE DOCUMENTATION : LISTE DES DOSSIERS
+       ===================================================================== */
+    const DOSSIERS = [
+      { id: 'chaudiere-naia2', icone: '🔥', nom: 'Chaudière Atlantic Naia 2 Micro', description: 'Vue éclatée 3D', page: 'documentation/chaudiere-naia2.html' }
+    ];
+
+    function afficherAccueilDoc() {
+      document.getElementById('doc-grille').innerHTML = DOSSIERS.map(d => `
+        <button class="outil-btn" onclick="allerA('#/documentation/${d.id}')">
+          <span class="theme-ico">${d.icone}</span>
+          <span class="nom">${d.nom}</span>
+          <span class="desc">${d.description}</span>
+        </button>`).join('');
+    }
+
+    // Le cadre occupe la hauteur de l'écran, entre le bouton retour et la barre du bas.
+    function ajusterCadreDoc() {
+      const cadre = document.getElementById('doc-cadre');
+      if (!cadre || cadre.offsetParent === null) return;
+      const haut = cadre.getBoundingClientRect().top + window.scrollY;
+      const barre = document.querySelector('.main-nav').offsetHeight;
+      cadre.style.height = Math.max(320, window.innerHeight - haut - barre - 8) + 'px';
+    }
+    window.addEventListener('resize', ajusterCadreDoc);
+
+    function afficherDossier(id) {
+      const d = DOSSIERS.find(x => x.id === id);
+      const cadre = document.getElementById('doc-cadre');
+      if (cadre.getAttribute('src') !== d.page) cadre.setAttribute('src', d.page);
+      cadre.title = d.nom;
+      ajusterCadreDoc();
+    }
+
     function afficherAccueilOutils() {
       document.getElementById('outils-grille').innerHTML = OUTILS.map(o => `
         <button class="outil-btn" onclick="allerA('#/outils/${o.id}')">
@@ -5023,14 +5075,22 @@
 
     function router() {
       const parts = (location.hash || '#/outils').replace(/^#\/?/, '').split('/');
-      const section = parts[0] === 'cours' ? 'cours' : 'outils';
+      const section = parts[0] === 'cours' ? 'cours' : parts[0] === 'documentation' ? 'documentation' : 'outils';
 
       document.getElementById('section-outils').hidden = section !== 'outils';
       document.getElementById('section-cours').hidden = section !== 'cours';
+      document.getElementById('section-doc').hidden = section !== 'documentation';
       document.getElementById('nav-outils').classList.toggle('active', section === 'outils');
       document.getElementById('nav-cours').classList.toggle('active', section === 'cours');
+      document.getElementById('nav-doc').classList.toggle('active', section === 'documentation');
 
-      if (section === 'cours') {
+      if (section === 'documentation') {
+        const dossierOk = DOSSIERS.some(d => d.id === parts[1]);
+        document.getElementById('doc-accueil').hidden = dossierOk;
+        document.getElementById('doc-dossier').hidden = !dossierOk;
+        window.scrollTo(0, 0);
+        if (dossierOk) afficherDossier(parts[1]); else afficherAccueilDoc();
+      } else if (section === 'cours') {
         const enFiche = parts.length >= 3 && parts[2];
         document.getElementById('cours-catalogue').hidden = !!enFiche;
         document.getElementById('cours-lecon').hidden = !enFiche;
