@@ -317,7 +317,9 @@
       border-top: 1px solid var(--border);
       padding: 8px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
       backdrop-filter: blur(6px);
+      transition: transform 0.25s ease;
     }
+    .main-nav.cachee { transform: translateY(100%); }
     .main-nav-inner { display: contents; }
     .main-nav-btn {
       background: transparent;
@@ -603,7 +605,7 @@
 
   <header>
     <h1>Plomberie et Chauffage</h1>
-    <span>v3.73</span>
+    <span>v3.74</span>
   </header>
 
   <!-- =====================================================================
@@ -5659,6 +5661,21 @@
     }
 
     window.addEventListener('hashchange', router);
+
+    // Barre du bas : cachée en descendant, réaffichée en remontant
+    (function () {
+      const nav = document.querySelector('.main-nav');
+      const posY = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      let dernierY = posY();
+      window.addEventListener('scroll', () => {
+        const y = posY();
+        const d = y - dernierY;
+        if (Math.abs(d) < 6) return;
+        nav.classList.toggle('cachee', d > 0 && y > 40);
+        dernierY = y;
+      }, { passive: true });
+      window.addEventListener('hashchange', () => { nav.classList.remove('cachee'); dernierY = posY(); });
+    })();
     document.addEventListener('DOMContentLoaded', () => {
       onToolChange();
       c90OnToolChange();
