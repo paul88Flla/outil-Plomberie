@@ -126,7 +126,7 @@ const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-60,90,120);sc.a
 const ctl=new T.OrbitControls(cam,R.domElement);ctl.screenSpacePanning=true;ctl.minPolarAngle=.35;ctl.maxPolarAngle=2.5;
 // matériaux
 const m=(c,me=0,ro=.5,o=1)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro,transparent:o<1,opacity:o,side:o<1?T.DoubleSide:T.FrontSide});
-const inox=()=>m(0xc9ccd0,.95,.24),alu=()=>m(0xa9adb0,.8,.46),cu=()=>m(0xc27a52,.95,.3),brass=()=>m(0xc9a04e,.95,.3),blk=()=>m(0x0c0d0e,.05,.55),wht=()=>m(0xf2f3f3,0,.45),red=()=>m(0xc3202f,0,.4),zinc=()=>m(0xaab0b5,.85,.38);
+const inox=()=>m(0xc9ccd0,.95,.24),alu=()=>m(0xa9adb0,.8,.46),cu=()=>m(0xc27a52,.95,.3),brass=()=>m(0xc9a04e,.95,.3),blk=()=>m(0x31363c,.1,.5),wht=()=>m(0xf2f3f3,0,.45),red=()=>m(0xc3202f,0,.4),zinc=()=>m(0xaab0b5,.85,.38);
 // pièces
 const parts=[];
 const part=(n,off,anchor)=>{const g=new T.Group();g.userData={n,off:new T.Vector3(...off),a:anchor&&new T.Vector3(...anchor)};sc.add(g);parts.push(g);return g};
@@ -140,7 +140,7 @@ const clip=(g,x,y,z)=>{add(g,new T.TorusGeometry(1.35,.28,12,30),blk(),x,y,z,H);
 const valve=(g,x,y,z,cap)=>{add(g,cyl(1.2,3),brass(),x,y,z);add(g,cyl(1.55,1.7),cap,x,y+2.2,z);for(let i=0;i<14;i++)add(g,box(.22,1.6,.22),cap,x+1.55*Math.cos(i*.449),y+2.2,z+1.55*Math.sin(i*.449));add(g,cyl(.75,2.4),brass(),x-1.7,y-.3,z,0,0,H)};
 // pièces, en cm, d'après les figures 2, 3 et 5 de la notice Naia 2 Micro. x : axe ventouse, y : milieu du caisson, z : depuis le mur
 const id={};
-const Pz=(k,n,off,a)=>{const g=part(n,off,a);id[k]=g;return g};
+const Pz=(k,n,off,a)=>{if(off[1]<-10)off=[off[0]*1.5,off[1],off[2]];const g=part(n,off,a);id[k]=g;return g};
 const tube=(g,pts,r,mat,rb=2.2)=>{const v=pts.map(p=>new T.Vector3(...p)),c=new T.CurvePath();let a=v[0];
  for(let i=1;i<v.length-1;i++){const d=Math.min(rb,v[i].distanceTo(v[i-1])*.48,v[i].distanceTo(v[i+1])*.48),p=v[i].clone().lerp(v[i-1],d/v[i].distanceTo(v[i-1])),q=v[i].clone().lerp(v[i+1],d/v[i].distanceTo(v[i+1]));c.add(new T.LineCurve3(a,p));c.add(new T.QuadraticBezierCurve3(p,v[i],q));a=q}
  c.add(new T.LineCurve3(a,v[v.length-1]));return add(g,new T.TubeGeometry(c,30*v.length,r,20),mat)};
@@ -149,7 +149,7 @@ const oring=(g,x,y,z,r,rx=H)=>add(g,new T.TorusGeometry(r,.16,10,32),m(0x111111,
 const XD=-14.5,XS=-7.6,XG=-.96,XE=5.7,XR=12.2,ZP=12.75;
 let g;
 // caisson
-g=Pz('caisson',40,[0,0,-30],[-19, -20, 25]);add(g,box(40,71.4,.4),wht(),0,0,0);for(const x of[-19.8,19.8])add(g,box(.4,71.4,25),wht(),x,0,12.5);
+g=Pz('caisson',40,[0,0,-45],[-19, -20, 25]);add(g,box(40,71.4,.4),wht(),0,0,0);for(const x of[-19.8,19.8])add(g,box(.4,71.4,25),wht(),x,0,12.5);
 {const s=new T.Shape([[-20,0],[20,0],[20,25],[-20,25]].map(p=>new T.Vector2(...p))),h=new T.Path();h.absarc(-1.9,13,6.6,0,7);s.holes.push(h);add(g,new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:40}),wht(),0,35.7,0,H);
  const t=new T.Shape([[-20,0],[20,0],[20,25],[-20,25]].map(p=>new T.Vector2(...p)));for(const[x,z,r]of[[XD,ZP,1.9],[XS,ZP,1.6],[XG,18.3,1.6],[XE,ZP,1.6],[XR,ZP,1.9],[-15.4,21.5,2.7],[-17.4,17.4,1],[14.9,10.6,1]]){const c=new T.Path();c.absarc(x,z,r,0,7);t.holes.push(c)}
  add(g,new T.ExtrudeGeometry(t,{depth:.5,bevelEnabled:false,curveSegments:24}),wht(),0,-29.4,0,H);add(g,box(40,2,.4),wht(),0,-30.4,25)}
