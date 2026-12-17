@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark"><head><meta charset="utf-8"><title>Chaudière fioul au sol basse température</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f172a);--ink:light-dark(#1b1d1e,#f8fafc);--soft:light-dark(#565c5f,#94a3b8);--stage:light-dark(#cfd4d5,#1e293b);--red:light-dark(#a3213f,#d2436a);--line:light-dark(#d5d9da,#334155)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.n{display:inline-grid;place-items:center;width:26px;height:24px;background:var(--red);color:#fff;font-size:14px;font-weight:600;border:2px solid var(--red)}
+.n.e{background:var(--bg);color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<script>
+// Dans l'appli, la page défile d'un seul bloc : la hauteur de la 3D suit l'écran de l'appli, pas celle du cadre.
+if(window.parent!==window){const vh=()=>document.documentElement.style.setProperty('--vh',window.parent.innerHeight/100+'px');vh();window.parent.addEventListener('resize',vh)}
+</script>
+<style>
+header{padding:18px 20px 14px;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600}
+header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);font-weight:500;margin-bottom:6px}header .pres{margin:0 0 12px;max-width:70ch}header .pres p{color:var(--ink);margin:0 0 8px}header .pres b{font-weight:600}
+#stage{position:relative;height:min(calc(var(--vh,1vh)*74),820px);min-height:500px;background:var(--stage);overflow:hidden}
+#stage canvas{position:absolute;inset:0;display:block}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
+#tags div{display:none;position:absolute;left:0;top:0;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;background:var(--bg);font-weight:500;font-size:15px;white-space:nowrap;pointer-events:none}#tags .on{display:flex}
+#ud{display:flex;gap:10px;padding:12px 20px 0;max-width:1240px;margin:auto}#ud button{display:grid;place-items:center;flex:1;max-width:90px;height:44px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#bar{padding:14px 20px 4px;max-width:1240px;margin:auto}
+#bar label{display:flex;justify-content:space-between;font-weight:500}#pc{font-variant-numeric:tabular-nums}
+#ex{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#ex::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+#ex::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-6px}
+.bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
+#info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
+#info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
+@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1}header{padding:12px 16px 10px}h1{font-size:26px}}
+</style>
+<header><h1>Chaudière fioul au sol basse température</h1><p class="mod">Modèle : De Dietrich GTU 124, brûleur fioul M 104</p><div class="pres"><p><b>Au sol :</b> elle se pose au sol, en chaufferie ou en cave. Le corps de chauffe est fait d'éléments en fonte assemblés. Le brûleur est un appareil à part, fixé sur la porte du foyer. Ce modèle chauffe seulement l'eau des radiateurs : il n'a pas de ballon d'eau chaude.</p><p><b>Fioul :</b> le fioul domestique est stocké dans une cuve. La pompe du brûleur l'aspire, le gicleur le pulvérise en fin brouillard et le ventilateur y souffle l'air de la chaufferie. Les fumées partent par la cheminée, par tirage naturel.</p><p><b>Basse température, sans condensation :</b> elle peut tourner avec une eau de chauffage à température réduite (thermostat réglable de 30 à 90 °C), ce qui limite les pertes. Mais elle ne condense pas : les fumées sortent encore chaudes, à moins de 180 °C, et emportent dans le conduit leur vapeur d'eau et la chaleur qu'elle contient. Une chaudière à condensation récupère cette chaleur en refroidissant les fumées sous leur point de rosée, environ 47 °C pour le fioul. Elle a pour cela un échangeur qui résiste aux condensats et un siphon pour les évacuer. Sur une chaudière sans condensation, au contraire, il faut éviter que les fumées condensent : les condensats du fioul sont acides et attaquent la fonte et le conduit.</p></div><p>Glisse pour tourner, pince pour zoomer, utilise les flèches (ou deux doigts) pour te déplacer, touche un organe pour l'isoler.</p></header>
+<div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="ud"><button id="left" aria-label="Aller à gauche"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button><button id="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button><button id="right" aria-label="Aller à droite"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button></div>
+<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button></div></div>
+<div id="info" aria-live="polite"></div>
+<style>
+main{padding:26px 20px 40px;max-width:1240px;margin:auto;border-top:1px solid var(--line)}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px;font-weight:600}main>p{margin:0 0 16px;max-width:70ch}
+#list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+#list button{display:flex;gap:14px;align-items:center;width:100%;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:4px}
+#list .sub{font-weight:600;padding:22px 4px 8px;border-bottom:1px solid var(--line)}#list .on button{background:var(--stage)}
+.n{flex:none}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin-top:30px}
+.notes h3{margin:0 0 4px;font-size:17px;font-weight:600}.notes p{margin:0}
+</style>
+<main><h2>Légende</h2><ol id="list"></ol>
+<div class="notes"><div><h3>Couleur des raccords</h3><p id="col"></p><p>Les traits qui partent à l'arrière vont vers l'installation : départ chauffage en haut, retour en bas, fumées vers le conduit. Sous le filtre, les canalisations descendent vers la cuve.</p></div>
+<div><h3>Sources</h3><p>Caractéristiques, foyer, turbulateurs, porte, raccordements et tableau de commande : notices De Dietrich GT 120 / GTU 120. Le brûleur suit l'architecture générale d'un brûleur fioul à pulvérisation : sa propre notice (M 104) n'a pas été consultée.</p></div>
+<div><h3>Ce qui reste simplifié</h3><p>Les positions des piquages arrière et de la buse sont déduites. Les formes des éléments en fonte, des carneaux et du brûleur sont simplifiées. Le tableau de commande est réduit à ses trois organes et à l'interrupteur. Les faisceaux électriques ne sont pas dessinés, sauf les câbles haute tension.</p></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>{
+const D=[,["Jaquette", "Habillage en tôle doublé d'isolant : panneaux latéraux, panneau arrière et chapiteau. La façade n'est pas dessinée.", "Notice GT 120 / GTU 120"],
+["Corps de chauffe en fonte", "Quatre éléments en fonte assemblés : avant, deux intermédiaires, arrière. Il contient 24,5 litres d'eau sur la GTU 124.", "Notice GT 120 / GTU 120, forme simplifiée"],
+["Chambre de combustion", "Foyer cylindrique creusé dans les éléments : 240 mm de diamètre, 435 mm de profondeur, 21 litres sur la GTU 124.", "Notice GTU 120, sortie du corps pour la voir"],
+["Turbulateurs", "Trois turbulateurs, gauche, central et droit, glissés dans les carneaux au-dessus du foyer.", "Notice GT 120 / GTU 120, forme simplifiée"],
+["Porte foyère", "Porte isolée en trois couches qui ferme le foyer et porte le brûleur. Elle s'ouvre à droite et peut être inversée.", "Notice GT 120 / GTU 120"],
+["Regard de flamme", "Voyant à vitre en haut de la porte foyère.", "Notice GT 120 / GTU 120"],
+["Buse de fumées", "Sortie Ø 125 mm à l'arrière, vers le conduit de cheminée.", "Diamètre d'après la notice, position déduite"],
+["Départ chauffage", "Piquage R 1¼ en haut, à l'arrière : l'eau chaude part vers les radiateurs.", "Filetage d'après la notice, position déduite"],
+["Retour chauffage", "Piquage R 1¼ en bas, à l'arrière : l'eau refroidie revient des radiateurs.", "Filetage d'après la notice, position déduite"],
+["Robinet de remplissage et vidange", "Robinet en bas, à l'avant, pour un tuyau de 14 mm de diamètre intérieur.", "Notice GT 120 / GTU 120"],
+["Doigt de gant", "Tube fermé plongé dans l'eau du corps de chauffe, en haut. Il reçoit les bulbes des thermostats et du thermomètre.", "Notice GT 120 / GTU 120, position simplifiée"],
+["Tableau de commande", "Tableau en haut, à l'avant : interrupteur marche/arrêt, thermostat de chaudière, thermostat de sécurité et thermomètre.", "Notice d'utilisation GT 120, tableau simplifié"],
+["Thermostat de chaudière", "Bouton réglable de 30 à 90 °C.", "Notice GT 120 / GTU 120"],
+["Thermostat de sécurité", "Sécurité réglée à 110 °C, à réarmement manuel.", "Notice GT 120 / GTU 120"],
+["Thermomètre", "Cadran qui indique la température de l'eau de la chaudière.", "Notice d'utilisation GT 120"],
+["Bride et joint", "Bride du brûleur, fixée sur la porte foyère par quatre vis, avec son joint.", "Notice GT 120 / GTU 120"],
+["Canon et accroche-flamme", "Tube du brûleur qui entre dans le foyer. Au bout, l'accroche-flamme (déflecteur de tête).", "Brûleur fioul à pulvérisation, forme simplifiée"],
+["Ligne gicleur et gicleur", "Tube qui amène le fioul sous pression jusqu'au gicleur, vissé au bout, au centre du canon.", "Brûleur fioul à pulvérisation, forme simplifiée"],
+["Électrodes d'allumage", "Deux tiges isolées par de la porcelaine, pointes placées juste devant le gicleur.", "Brûleur fioul à pulvérisation, forme simplifiée"],
+["Transformateur d'allumage", "Boîtier sur le dessus du brûleur, relié aux électrodes par deux câbles haute tension.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Moteur", "Moteur électrique sur le côté gauche du brûleur.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Ventilateur", "Turbine logée dans le carter du brûleur, sur l'axe du moteur.", "Brûleur fioul à pulvérisation, forme simplifiée"],
+["Volet d'air", "Volet réglable sur l'entrée d'air, sous le carter.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Pompe fioul", "Pompe à engrenages sur le côté droit, entraînée par le moteur. Elle porte la vis de réglage de pression.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Électrovanne fioul", "Bobine montée sur la pompe, entre la pompe et la ligne gicleur.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Cellule de détection de flamme", "Cellule photorésistante logée dans le carter, tournée vers la flamme.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Coffret de sécurité", "Boîtier de commande du brûleur, sous le moteur, avec son bouton de réarmement.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Capot du brûleur", "Capot qui couvre le brûleur. On l'enlève pour l'entretien.", "Brûleur fioul à pulvérisation, forme simplifiée"],
+["Flexibles fioul", "Deux flexibles, aspiration et retour, entre la pompe et la canalisation de la cuve.", "Brûleur fioul à pulvérisation, position simplifiée"],
+["Filtre fioul", "Filtre monté sur l'installation, avant les flexibles.", "Pièce de l'installation, position simplifiée"]];
+const F=["", "L'isolant garde la chaleur dans le corps de chauffe. Sans lui, une partie de la chaleur produite partirait dans la chaufferie au lieu d'aller aux radiateurs.", "La flamme et les fumées chauffent les parois des éléments. L'eau qui circule entre ces parois récupère la chaleur. La fonte est épaisse : elle résiste bien et garde la chaleur, mais elle craint les chocs thermiques. Il ne faut pas remplir d'eau froide une chaudière encore chaude.", "La flamme du brûleur s'y développe. Ses parois, baignées d'eau, reçoivent directement le rayonnement de la flamme. Les fumées passent ensuite dans les carneaux, où elles cèdent le reste de leur chaleur avant de sortir par la buse.", "Ils freinent et brassent les fumées dans les carneaux : elles frottent davantage les parois et y laissent plus de chaleur. Au ramonage, porte ouverte, on les sort par l'avant, on brosse les carneaux et on les remet. Sans eux, les fumées sortent plus chaudes et le rendement baisse.", "Elle doit être bien serrée sur son joint, sinon les fumées s'échappent dans la chaufferie. On l'ouvre pour l'entretien, brûleur à l'arrêt et débranché.", "Il permet de voir la flamme sans ouvrir la porte. Une flamme fioul bien réglée est vive, jaune orangé, sans fumée noire.", "Les fumées montent dans le conduit par tirage naturel. Le conduit doit créer une légère dépression à la buse, de 8 à 12 Pa sur ce modèle. Trop peu de tirage : la combustion se dégrade. Trop de tirage : la chaleur part dans le conduit.", "L'eau la plus chaude monte en haut du corps de chauffe : c'est là qu'on la prend. Le circulateur, monté sur l'installation, la pousse dans le réseau de radiateurs.", "L'eau refroidie revient par le bas du corps de chauffe. Sur une chaudière sans condensation, un retour trop froid trop longtemps refroidit les parois : les fumées peuvent alors condenser sur la fonte et l'attaquer.", "Il sert à remplir l'installation, lentement, et à vider la chaudière. Avant de vidanger, on coupe le brûleur, on laisse refroidir et on ferme les vannes du circuit.", "Le bulbe ne touche pas l'eau : il mesure sa température à travers la paroi du tube. On peut donc changer un thermostat ou le thermomètre sans vidanger.", "Il alimente le brûleur et le circulateur. Quand le thermostat de chaudière demande de la chaleur, il met le brûleur en route. Le coffret de sécurité du brûleur gère ensuite l'allumage.", "Il arrête le brûleur quand l'eau atteint la consigne et le relance quand elle redescend. Le brûleur fonctionne en tout ou rien : il tourne à pleine puissance ou il s'arrête.", "Si le thermostat de chaudière ne coupe pas, l'eau continue de chauffer. À 110 °C, la sécurité coupe le brûleur et reste coupée. On réarme à la main, en dévissant le capuchon et en appuyant sur le bouton, une fois la cause trouvée.", "Son bulbe est dans le doigt de gant. Il permet de vérifier que la chaudière chauffe et que le thermostat coupe à la bonne température.", "Elle tient le brûleur sur la porte et fixe l'enfoncement du canon dans le foyer. Le joint empêche les fumées de sortir autour du canon.", "L'air soufflé passe dans le canon puis à travers l'accroche-flamme, qui le fait tourbillonner autour du brouillard de fioul. Le mélange air-fioul est meilleur et la flamme reste accrochée devant le canon.", "Le gicleur est un petit orifice calibré. Le fioul y arrive sous une pression d'une dizaine de bars et en ressort en fin brouillard, en forme de cône. Son débit (en gallons par heure) et son angle fixent la puissance du brûleur. Il se change en général à chaque entretien.", "Le transformateur leur envoie une haute tension : un arc électrique jaillit entre les deux pointes et enflamme le brouillard de fioul. Leur écartement et leur position par rapport au gicleur se règlent avec précision.", "Il élève la tension du secteur, 230 V, à plusieurs milliers de volts pour faire jaillir l'arc entre les électrodes au démarrage.", "Un seul moteur entraîne à la fois la turbine du ventilateur et la pompe fioul, montées sur le même axe.", "Il aspire l'air de la chaufferie et le pousse dans le canon : c'est un brûleur à air soufflé. La combustion prend son air dans la pièce, qui doit donc avoir une entrée d'air.", "Il dose l'air de combustion. Trop peu d'air : la flamme fume et encrasse la chaudière. Trop d'air : la flamme se refroidit et le rendement baisse. Le réglage se vérifie à l'analyseur de combustion.", "Elle aspire le fioul depuis la cuve, le met sous pression et l'envoie au gicleur. Le surplus repart vers la cuve par le flexible de retour. La vis de réglage fixe la pression, donc le débit du gicleur.", "Au démarrage, le ventilateur souffle d'abord seul pour chasser les gaz du foyer : c'est la préventilation. Puis l'électrovanne s'ouvre, le fioul arrive au gicleur et l'arc l'enflamme. Elle se ferme dès que le brûleur s'arrête, ce qui coupe net le jet.", "Sa résistance électrique baisse quand elle reçoit de la lumière. Si elle ne voit pas de flamme peu après l'ouverture de l'électrovanne, le coffret met le brûleur en sécurité. Une cellule encrassée provoque des mises en sécurité.", "Il enchaîne le démarrage : préventilation, allumage, ouverture de l'électrovanne, contrôle de la flamme. Sans flamme dans le temps de sécurité, il coupe tout et son bouton s'allume en rouge. On réarme une fois la cause trouvée, sans insister : le fioul non brûlé s'accumulerait dans le foyer.", "Il protège le brûleur de la poussière et des chocs. Certains brûleurs prennent leur air sous le capot, qui guide alors l'air vers le volet.", "Ils absorbent les vibrations du brûleur et permettent d'ouvrir la porte foyère sans démonter le circuit. Un flexible poreux fait prendre de l'air à la pompe : la flamme décroche et le brûleur se met en sécurité.", "Il retient l'eau et les impuretés venues de la cuve, qui boucheraient le gicleur. On change sa cartouche à l'entretien."];
+const key=i=>i,hollow=()=>false,$=q=>document.querySelector(q),tag=i=>`<i class="n" style="font-style:normal">${i}</i>`;
+$('#list').innerHTML=D.map((d,i)=>`${i===16?'<li class="sub">Brûleur fioul</li>':''}<li id="li${i}"><button data-i="${i}">${tag(i)}${d[0]}</button></li>`).join('');
+$('#tags').innerHTML=D.map((d,i)=>`<div>${tag(i)}${d[0]}</div>`).join('');
+$('#col').innerHTML=[['#d02a35','départ chauffage'],['#1f7fc4','retour chauffage'],['#b8792a','fioul'],['#7b8489','fumées et fixations']].map(c=>`<span style="display:block"><i style="display:inline-block;width:26px;height:5px;margin-right:10px;vertical-align:middle;background:${c[0]}"></i>${c[1]}</span>`).join('');
+$('#lines').innerHTML=D.map((d,i)=>`<g data-i="${i}"><line/><circle r="3"/></g>`).join('');
+const tags=[...$('#tags').children],lines=[...$('#lines').children];
+const MAX=1.3;let sel=0,ex=.77*MAX,ready=false,draw=()=>{};
+const info=()=>{$('#info').innerHTML=sel?`${tag(sel)}<b>${D[sel][0]}</b><p>${D[sel][1]}</p><h3>Fonctionnement</h3><p>${F[sel]}</p><small>${D[sel][2]}</small>`:`<p>Touche un organe sur le modèle ou dans la légende pour afficher son nom, son rôle et son fonctionnement.</p>`;
+ for(let i=1;i<D.length;i++){const o=i===sel;$('#li'+i).classList.toggle('on',o);tags[i-1].classList.toggle('on',o&&!hollow(i));lines[i-1].classList.toggle('on',o)}};
+const pick=(i,scroll)=>{sel=sel===i?0:i;info();paint();draw();if(scroll&&sel)$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+let paint=()=>{};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,1)};
+info();
+try{
+const T=THREE,S=$('#stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;
+S.insertBefore(R.domElement,$('#lines'));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(22,1,10,2000),pm=new T.PMREMGenerator(R);
+sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;
+const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-60,90,120);sc.add(sun);
+const ctl=new T.OrbitControls(cam,R.domElement);ctl.screenSpacePanning=true;ctl.minPolarAngle=.35;ctl.maxPolarAngle=2.5;
+// matériaux
+const m=(c,me=0,ro=.5,o=1)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro,transparent:o<1,opacity:o,side:o<1?T.DoubleSide:T.FrontSide});
+const inox=()=>m(0xc9ccd0,.95,.24),alu=()=>m(0xa9adb0,.8,.46),cu=()=>m(0xc27a52,.95,.3),brass=()=>m(0xc9a04e,.95,.3),blk=()=>m(0x0c0d0e,.05,.55),wht=()=>m(0xf2f3f3,0,.45),red=()=>m(0xc3202f,0,.4),zinc=()=>m(0xaab0b5,.85,.38);
+// pièces
+const parts=[];
+const part=(n,off,anchor)=>{const g=new T.Group();g.userData={n,off:new T.Vector3(...off),a:anchor&&new T.Vector3(...anchor)};sc.add(g);parts.push(g);return g};
+const add=(g,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+const H=Math.PI/2,cyl=(r,h,r2=r,s=40)=>new T.CylinderGeometry(r2,r,h,s),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-H,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,H);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,H,2*H);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,2*H,3*H);return s};
+const slab=(w,h,r,d,b=.4)=>{const g=new T.ExtrudeGeometry(rr(w-2*b,h-2*b,r),{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:20});g.translate(0,0,b);return g};
+const ring=(w,h,r,d,t,b=0)=>{const s=rr(w,h,r);s.holes.push(new T.Path(rr(w-2*t,h-2*t,Math.max(.1,r-t)).getPoints(20)));return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,curveSegments:20})};
+const pipe=(g,pts,r,mat)=>add(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',.25),70,r,18),mat);
+const clip=(g,x,y,z)=>{add(g,new T.TorusGeometry(1.35,.28,12,30),blk(),x,y,z,H);add(g,box(1.5,1.9,1.5),m(0xe4572e,0,.5),x,y,z+1.7);add(g,box(.9,1.1,1.1),wht(),x,y,z+2.8)};
+const valve=(g,x,y,z,cap)=>{add(g,cyl(1.2,3),brass(),x,y,z);add(g,cyl(1.55,1.7),cap,x,y+2.2,z);for(let i=0;i<14;i++)add(g,box(.22,1.6,.22),cap,x+1.55*Math.cos(i*.449),y+2.2,z+1.55*Math.sin(i*.449));add(g,cyl(.75,2.4),brass(),x-1.7,y-.3,z,0,0,H)};
+// pièces, en cm. x : de gauche à droite vu de face, y : depuis le sol, z : depuis l'arrière de la jaquette
+const id={};
+const Pz=(k,n,off,a)=>{const g=part(n,off,a);id[k]=g;return g};
+const tube=(g,pts,r,mat,rb=2.2)=>{const v=pts.map(p=>new T.Vector3(...p)),c=new T.CurvePath();let a=v[0];
+ for(let i=1;i<v.length-1;i++){const d=Math.min(rb,v[i].distanceTo(v[i-1])*.48,v[i].distanceTo(v[i+1])*.48),p=v[i].clone().lerp(v[i-1],d/v[i].distanceTo(v[i-1])),q=v[i].clone().lerp(v[i+1],d/v[i].distanceTo(v[i+1]));c.add(new T.LineCurve3(a,p));c.add(new T.QuadraticBezierCurve3(p,v[i],q));a=q}
+ c.add(new T.LineCurve3(a,v[v.length-1]));return add(g,new T.TubeGeometry(c,30*v.length,r,20),mat)};
+const fonte=()=>m(0x34383b,.25,.72),tole=()=>m(0xeceeef,.1,.5),porteC=()=>m(0x24364d,.3,.5),iso=()=>m(0xd8cfa8,0,.95),gris=()=>m(0x2b2f33,.1,.5),tresse=()=>m(0xb9bcc0,.8,.5);
+const hole=(w,h,r,cx,cy)=>new T.Path(rr(w,h,r).getPoints(12).map(p=>p.add(new T.Vector2(cx,cy))));
+const elem=(foyer,carneaux)=>{const s=rr(46,72,6);if(foyer){const c=new T.Path();c.absarc(0,-8,13,0,2*Math.PI,true);s.holes.push(c)}if(carneaux)for(const x of[-14,0,14])s.holes.push(hole(9,8,2,x,18));return s};
+const CY=34,FY=60;let g;
+// 1 jaquette
+g=Pz('jaq',1,[0,0,-45],[29,62,30]);for(const x of[-30,30])add(g,box(.6,84,54),tole(),x,43,27);add(g,box(60,84,.6),tole(),0,43,0);add(g,box(60.6,.8,40),tole(),0,85.2,20);
+for(const x of[-29.5,29.5])add(g,box(.4,80,52),iso(),x-Math.sign(x)*.6,43,27);
+// 2 corps de chauffe : 4 éléments
+g=Pz('corps',2,[0,0,0],[-22,74,30]);
+for(const[z,d,f,c]of[[6,11,0,0],[17.5,10,1,1],[28,10,1,1],[38.5,9.5,1,1]]){add(g,new T.ExtrudeGeometry(elem(f,c),{depth:d,bevelEnabled:true,bevelSize:.5,bevelThickness:.5,bevelSegments:2,curveSegments:24}),fonte(),0,42,z+.5);for(const x of[-23.6,23.6])for(let k=0;k<5;k++)add(g,box(.8,1.2,d-1),fonte(),x,16+k*12,z+.5+d/2)}
+// 3 chambre de combustion
+g=Pz('foyer',3,[-12,-46,0],[-8,46,30]);add(g,cyl(12,42),m(0xf08a24,0,.6,.45),0,CY,27,H);
+// 4 turbulateurs
+g=Pz('turbu',4,[0,26,40],[15,64,48]);for(const x of[-14,0,14]){for(let k=0;k<10;k++)add(g,box(.3,6.4,4.2),inox(),x,FY,9+k*4,0,0,k%2?.5:-.5);add(g,box(.3,1.6,3),inox(),x,FY+3.4,48.4)}
+// 5 porte foyère, 6 regard
+g=Pz('porte',5,[0,0,28],[15,48,53]);add(g,slab(36,36,3,4,.4),porteC(),0,CY,48.6);add(g,cyl(14.5,1.4),iso(),0,CY,48,H);add(g,new T.TorusGeometry(5.4,.4,10,40),zinc(),0,CY,52.7);for(const y of[22,46])add(g,cyl(.9,4),zinc(),18.6,y,50.6);
+g=Pz('regard',6,[0,8,36],[0,48,54]);add(g,cyl(2,1.2),brass(),0,47,53.1,H);add(g,cyl(1.3,.3),m(0x3a6ea8,.2,.1,.7),0,47,53.8,H);
+// 7 buse de fumées
+g=Pz('buse',7,[0,16,-34],[0,70,-6]);add(g,new T.CylinderGeometry(6.25,6.25,16,40,1,true),Object.assign(zinc(),{side:2}),0,FY+2,-2,H);add(g,cyl(8,1.2),fonte(),0,FY+2,5.6,H);
+// 8 départ, 9 retour
+const piq=(g,x,y)=>{add(g,cyl(2.1,12),zinc(),x,y,0,H);add(g,cyl(2.8,1.8,2.8,6),brass(),x,y,-5.5,H);add(g,cyl(3,1),fonte(),x,y,5.6,H)};
+g=Pz('depart',8,[0,10,-26],[-14,74,-6]);piq(g,-14,72);
+g=Pz('retour',9,[0,-6,-26],[14,18,-6]);piq(g,14,14);
+// 10 vidange
+g=Pz('vidange',10,[12,-8,18],[17,7,54]);add(g,cyl(.9,6),brass(),16,10,51,H);add(g,cyl(1.3,1.6,1.3,6),brass(),16,10,49,H);add(g,box(4,.8,.6),red(),16,11,53.6);add(g,cyl(.7,2.4),brass(),16,8.4,52.5);
+// 11 doigt de gant
+g=Pz('doigt',11,[14,14,22],[10,74,52]);add(g,cyl(.9,24),inox(),10,74,38,H);add(g,cyl(1.4,1.6,1.4,6),brass(),10,74,49.6,H);tube(g,[[10,74,50.4],[10,76,51.4],[10,79,48]],.15,cu(),1);
+// 12 tableau, 13 thermostat, 14 sécurité, 15 thermomètre
+g=Pz('tableau',12,[0,28,24],[-24,87,50]);add(g,box(58,8,14),gris(),0,82,47);add(g,box(56,6.4,.3),m(0x9aa3a8,.3,.45),0,82,54.2);add(g,box(2.4,3.4,.8),m(0x1d1d1d,0,.5),-22,82,54.6);add(g,cyl(.5,.4),m(0x4caf50,0,.4),-18,82,54.5,H);
+g=Pz('tchaud',13,[0,28,34],[-6,87,57]);add(g,cyl(2.2,1.6),wht(),-6,82,55.1,H);add(g,box(.4,1.8,.3),red(),-6,82.9,56);
+g=Pz('tsecu',14,[10,28,34],[6,87,57]);add(g,cyl(1.1,1.2),blk(),6,82,54.9,H);add(g,cyl(.5,.3),red(),6,82,55.6,H);
+g=Pz('thermo',15,[20,28,34],[16,87,57]);add(g,cyl(2.4,.8),m(0xf4f4f4,0,.3),16,82,54.7,H);add(g,new T.TorusGeometry(2.4,.25,10,40),zinc(),16,82,55.1);add(g,box(.25,1.9,.2),red(),16.4,82.6,55.2,0,0,-.5);
+// brûleur : 16 bride, 17 canon
+g=Pz('bride',16,[0,0,40],[7,41,57]);add(g,slab(13,13,1.5,1,.2),alu(),0,CY,52.8);for(const a of[-1,1])for(const b of[-1,1])add(g,cyl(.5,.8),inox(),a*4.8,CY+b*4.8,54,H);add(g,new T.TorusGeometry(4.9,.25,8,32),m(0x111111,0,.6),0,CY,52.6);
+g=Pz('canon',17,[0,0,50],[-5,38,40]);add(g,new T.CylinderGeometry(4.6,4.6,18,40,1,true),Object.assign(inox(),{side:2}),0,CY,47,H);add(g,cyl(4.3,.4),inox(),0,CY,38.6,H);add(g,cyl(1.3,.1),m(0),0,CY,38.35,H);for(let i=0;i<8;i++)add(g,box(.3,1.6,.12),m(0),2.8*Math.cos(i*.785),CY+2.8*Math.sin(i*.785),38.35,0,0,i*.785+H);add(g,cyl(5.6,1.2),alu(),0,CY,56.6,H);
+// 18 ligne gicleur, 19 électrodes
+g=Pz('ligne',18,[0,-22,70],[0,30,41]);add(g,cyl(.6,22),inox(),0,33,51,H);add(g,cyl(.9,1.4,.9,6),brass(),0,33,39.8,H);add(g,cyl(.5,.6,.9),brass(),0,33,38.9,-H);tube(g,[[0,33,62],[0,33,64],[5,38,65],[9,43.5,66]],.3,cu(),1.5);
+g=Pz('electrodes',19,[0,20,70],[2,39,41]);for(const s of[-1,1]){add(g,cyl(.6,12),m(0xf4efe6,0,.4),s*1.1,36,48,H);add(g,cyl(.15,4),inox(),s*1.1,36,40.5,H);add(g,cyl(.12,1.1),inox(),s*.6,35.7,38.6,0,0,H);add(g,cyl(.35,3.6),inox(),s*1.1,36,55.8,H)}
+// 20 transformateur, 21 moteur, 22 ventilateur, 23 volet
+g=Pz('transfo',20,[0,24,62],[0,56,66]);add(g,box(10,5,12),blk(),0,53.5,65);for(const s of[-1,1])tube(g,[[s*1.1,51,61],[s*1.1,44,59.5],[s*1.1,36,57.6]],.35,m(0x8a1b1b,0,.5),2);
+g=Pz('moteur',21,[-24,0,62],[-14,47,70]);add(g,cyl(6,12),m(0x5a6066,.6,.45),-11,40,68,0,0,H);for(let k=0;k<5;k++)add(g,cyl(6.3,.4),m(0x5a6066,.6,.45),-15.5+k*2.2,40,68,0,0,H);add(g,cyl(5,1.2),blk(),-17.4,40,68,0,0,H);add(g,box(3,2.4,5),blk(),-11,47,68);
+g=Pz('ventilo',22,[0,0,62],[-4,51,62]);add(g,cyl(10,10),alu(),0,40,68,0,0,H);add(g,box(14,14,4),alu(),0,CY,58.6);for(let i=0;i<12;i++)add(g,box(10.2,.4,2.6),alu(),0,40+8.6*Math.cos(i*.524),68+8.6*Math.sin(i*.524),i*.524);
+g=Pz('volet',23,[-14,-14,62],[-4,26,72]);add(g,box(8,2.4,8),alu(),0,28.8,68);add(g,box(7,.3,6),zinc(),0,26.8,69,.5);add(g,cyl(.6,1.4),blk(),4.4,27.5,68,0,0,H);
+// 24 pompe, 25 électrovanne, 26 cellule, 27 coffret
+g=Pz('pompe',24,[24,-4,62],[15,34,74]);add(g,box(7,9,9),alu(),9,40,68);add(g,cyl(3,2),alu(),13,40,68,0,0,H);for(const z of[66,71])add(g,cyl(.8,2),brass(),12.6,36,z,0,0,H);add(g,cyl(.6,1.4,.6,6),brass(),12.8,42.5,69.5,0,0,H);
+g=Pz('evanne',25,[24,8,62],[9,51,70]);add(g,cyl(1.8,4),blk(),9,46.5,68);add(g,cyl(.8,1.2),zinc(),9,44.3,68);
+g=Pz('cellule',26,[10,14,62],[5,47,58]);add(g,cyl(.8,4),m(0x2a2a2a,0,.4),4,43,59.6,H);add(g,cyl(.85,.6),red(),4,43,57.4,H);
+g=Pz('coffret',27,[0,-20,62],[-12,24,74]);add(g,box(13,6,12),blk(),-11,27,68);add(g,cyl(.9,.8),red(),-11,27,74.3,H);
+// 28 capot
+g=Pz('capot',28,[-50,48,30],[0,73,82]);add(g,slab(38,32,6,26,.8),m(0x1f4e8c,.2,.45),-3,39,56);
+// 29 flexibles, 30 filtre
+g=Pz('flex',29,[30,-10,62],[30,24,72]);tube(g,[[13.6,36,71],[20,32,72],[30,22,71],[39,18,70]],.7,tresse(),4);tube(g,[[13.6,36,66],[20,30,66],[30,16,65],[39,10,64]],.7,tresse(),4);
+g=Pz('filtre',30,[44,-4,62],[44,24,70]);add(g,box(6,3,6),brass(),42,18,68);add(g,cyl(2.5,8),m(0xdfe3d2,0,.25,.5),42,12.5,68);add(g,cyl(2.2,6),m(0xd9a441,0,.3,.7),42,12.8,68);tube(g,[[45,18,68],[47,18,68],[47,.5,68]],.4,cu());tube(g,[[39,10,64],[41,10,64],[41,.5,64]],.4,cu());add(g,cyl(.8,1.8),brass(),39.6,18,70,0,0,H);add(g,cyl(.8,1.8),brass(),39.6,10,64,0,0,H);
+// raccords : [pièce A, pièce B, point commun, circuit]
+const CH=0xd02a35,FR=0x1f7fc4,FU=0xb8792a,AR=0x7b8489;
+const J=[['corps','foyer',[0,CY,27],AR],['corps','turbu',[0,FY,47],AR],['corps','porte',[0,CY,48.3],AR],['porte','regard',[0,47,52.6],AR],['corps','buse',[0,FY+2,6],AR],['corps','depart',[-14,72,6],CH],['corps','retour',[14,14,6],FR],['corps','vidange',[16,10,48],FR],['corps','doigt',[10,74,48],CH],['doigt','tableau',[10,79,48],AR],
+['tableau','tchaud',[-6,82,54.3],AR],['tableau','tsecu',[6,82,54.3],AR],['tableau','thermo',[16,82,54.3],AR],['porte','bride',[0,CY,52.6],AR],['bride','canon',[0,CY,55.9],AR],['canon','ventilo',[0,CY,57.4],AR],['canon','ligne',[0,33,47],FU],['canon','electrodes',[0,36,47],AR],
+['ventilo','moteur',[-5,40,68],AR],['ventilo','pompe',[5.5,40,68],AR],['pompe','evanne',[9,44.6,68],FU],['evanne','ligne',[9,43.5,66],FU],['ventilo','transfo',[0,50.5,65],AR],['transfo','electrodes',[0,36,57.6],AR],['ventilo','volet',[0,30,68],AR],['ventilo','cellule',[4,43,58],AR],['moteur','coffret',[-11,30,68],AR],['ventilo','capot',[0,50,68],AR],
+['pompe','flex',[13.6,36,71],FU],['flex','filtre',[39,18,70],FU]];
+const EXT=[['depart',[-14,72,-6.5],[0,0,-7],CH],['retour',[14,14,-6.5],[0,0,-7],FR],['buse',[0,FY+2,-10],[0,0,-8],AR],['filtre',[47,.5,68],[0,-5,0],FU],['filtre',[41,.5,64],[0,-5,0],FU]];
+const DN=900,dash=new T.InstancedMesh(new T.CylinderGeometry(.17,.17,1,6),new T.MeshBasicMaterial({toneMapped:false}),DN);dash.frustumCulled=false;dash.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DN*3),3);sc.add(dash);
+const links=()=>{let n=0;const a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),c=new T.Color();
+ for(const[A,B,pt,col,dir]of[...J,...EXT.map(e=>[e[0],0,e[1],e[3],e[2]])]){const ga=id[A],gb=id[B]||ga;if(sel&&!hollow(sel)&&ga.userData.n!==key(sel)&&gb.userData.n!==key(sel))continue;a.set(...pt).add(ga.position);b.set(...pt).add(gb.position);if(!B)b.add(new T.Vector3(...dir));d.subVectors(b,a);const L=d.length();if(L<.6)continue;d.divideScalar(L);q.setFromUnitVectors(up,d);c.set(col).convertSRGBToLinear();
+  for(let t=0;t<L&&n<DN;t+=2){const l=Math.min(1.25,L-t);M.compose(p.copy(a).addScaledVector(d,t+l/2),q,new T.Vector3(1,l,1));dash.setMatrixAt(n,M);dash.setColorAt(n++,c)}}
+ dash.count=n;dash.instanceMatrix.needsUpdate=true;dash.instanceColor.needsUpdate=true};
+
+parts.forEach(p=>p.traverse(o=>{if(o.material){o.userData.o=o.material.opacity;o.material.envMapIntensity=o.material.metalness>.5?.85:.4}}));
+paint=()=>parts.forEach(p=>{const me=sel>0&&p.userData.n===key(sel),dim=sel&&!hollow(sel)&&!me;p.traverse(o=>{const a=o.material;if(!a)return;const k=o.userData.o;a.opacity=dim?k*.13:k;const t=a.opacity<1;if(a.transparent!==t&&!a.map){a.transparent=t;a.needsUpdate=true}a.depthWrite=!dim&&k===1;if(a.emissive)a.emissive.set(me?0x3a0610:0)});p.visible=!p.userData.near||ex<.2});
+const v=new T.Vector3(),home=()=>W<700?new T.Vector3(.4,.26,1):new T.Vector3(.62,.3,1),face=new T.Vector3(0,.04,1);
+let W=1,Hh=1,last=0,reach=40,wide=25,busy=false;const off=new T.Vector3();const base=new T.Vector3();
+const place=()=>parts.forEach(p=>{p.position.copy(p.userData.off).multiplyScalar(ex);if(W<700){p.position.x*=.62;p.position.y*=1.3}});
+const pts=[];
+const lim=o=>{const h=Math.hypot(o.x,o.z),k=h>wide?wide/h:1;o.x*=k;o.z*=k;o.y=Math.max(-reach,Math.min(reach,o.y));return o};
+const fit=dir=>{place();const d=dir?dir.clone().normalize():cam.position.clone().sub(ctl.target).normalize();
+ const r=new T.Vector3(0,1,0).cross(d).normalize(),u=d.clone().cross(r),b=new T.Box3(),q=new T.Box3();
+ parts.forEach(p=>{if(!p.visible)return;q.setFromObject(p);for(let i=0;i<8;i++){v.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z);b.expandByPoint(new T.Vector3(v.dot(r),v.dot(u),v.dot(d)))}});
+ b.min.y-=7;const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),pad=W>=900?70:ex>.1?14:30,t=Math.tan(cam.fov*Math.PI/360);
+ const old=ctl.target.clone();busy=true;if(dir)off.set(0,0,0);reach=s.y*.5;wide=s.x*.5;lim(off);const dist=Math.max(s.y/2/t*1.02,s.x/2/(t*(W-2*pad)/Hh))+s.z*.12;
+ ctl.target.copy(r.multiplyScalar(c.x).add(u.multiplyScalar(c.y)).add(d.clone().multiplyScalar(c.z)));const zoom=!dir&&last?cam.position.distanceTo(old)/last:1;last=dist;cam.position.copy(ctl.target).addScaledVector(d,dist*zoom);ctl.minDistance=dist*.2;ctl.maxDistance=dist*1.8;base.copy(ctl.target);ctl.target.add(off);cam.position.add(off);ctl.update();busy=false};
+const hold=()=>{if(busy)return;const o=ctl.target.clone().sub(base),n=lim(o.clone());off.copy(n);n.sub(o);ctl.target.add(n);cam.position.add(n)};
+const move=(kx,ky)=>{const n=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize().multiplyScalar(kx).add(off);n.y+=ky;lim(n);const d=n.clone().sub(off);busy=true;off.copy(n);ctl.target.add(d);cam.position.add(d);ctl.update();busy=false;draw()};
+const label=()=>{const p=parts.find(p=>p.userData.n===key(sel));if(!sel||!p)return;v.copy(p.userData.a).add(p.position).project(cam);const x=(v.x+1)*W/2,y=(1-v.y)*Hh/2,b=tags[sel-1],w=b.offsetWidth,l=lines[sel-1].firstChild,c=lines[sel-1].lastChild,
+ tx=Math.max(8,Math.min(W-w-8,x<W/2?x-w-30:x+30)),ty=Math.max(8,Math.min(Hh-42,y<130?y+64:y-98)),up=ty>y;
+ b.style.transform=`translate(${tx}px,${ty}px)`;l.setAttribute('x1',Math.max(tx+14,Math.min(tx+w-14,x)));l.setAttribute('y1',up?ty:ty+34);l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y)};
+let q=0;draw=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;links();R.render(sc,cam);label()})};
+const size=()=>{if(!S.clientWidth||!S.clientHeight)return;W=S.clientWidth;Hh=S.clientHeight;R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();paint();fit(ready?null:home());ready=true;draw()};
+const ro=new ResizeObserver(size);ro.observe(S);ctl.addEventListener('change',()=>{hold();draw()});
+for(const[q,kx,ky]of[['#up',0,1],['#down',0,-1],['#left',-1,0],['#right',1,0]]){const b=$(q);let on=0,t0=0;const step=t=>{if(!on)return;const dt=Math.min(50,t-(t0||t-16));t0=t;const f=dt*.04*Math.min(1,cam.position.distanceTo(ctl.target)/last);move(kx*f,ky*f);on=requestAnimationFrame(step)},stop=()=>{cancelAnimationFrame(on);on=0;t0=0};
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move(kx*3,ky*3);if(!on)on=requestAnimationFrame(step)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(kx*5,ky*5)}};b.oncontextmenu=e=>e.preventDefault()}
+const bar=()=>{const e=$('#ex');e.style.setProperty('--p',e.value+'%');$('#pc').textContent=e.value+' %';ex=e.value/100*MAX};bar();
+$('#ex').oninput=()=>{bar();paint();fit();draw()};
+$('#face').onclick=()=>{fit(face);draw()};$('#reset').onclick=()=>{sel=0;info();paint();fit(home());draw()};
+let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=S.getBoundingClientRect(),rc=new T.Raycaster(),vis=parts.filter(p=>p.visible);let h=0;
+ for(const[a,c]of[[0,0],[8,0],[-8,0],[0,8],[0,-8],[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]]){rc.setFromCamera(new T.Vector2((e.clientX-b.left+a)/W*2-1,1-(e.clientY-b.top+c)/Hh*2),cam);const o=rc.intersectObjects(vis,true)[0];const n=o&&o.object.parent.userData.n;if(n&&n!==1){h=n;break}if(n)h=1}
+ if(h)pick(h);else if(sel)pick(sel)});
+$('#msg').remove();
+}catch(e){console.error(e);$('#msg').textContent="La 3D n'a pas pu se lancer sur ce navigateur. La légende reste disponible plus bas."}
+}</script></body></html>
