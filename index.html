@@ -359,6 +359,11 @@
     .outil-btn .nom { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
     .outil-btn .desc { font-size: 0.75rem; color: var(--muted); line-height: 1.3; }
     .outil-titre-page { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
+    .outils-partie + .outils-partie { margin-top: 20px; }
+    .rt-couche { display: grid; grid-template-columns: 1fr 78px 78px 36px; gap: 6px; align-items: end; margin-bottom: 8px; }
+    .rt-couche label { font-size: 0.72rem; }
+    .rt-couche input, .rt-couche select { padding: 8px 6px; font-size: 0.9rem; }
+    .rt-suppr { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; height: 38px; cursor: pointer; }
 
     .section-title {
       font-size: 0.75rem;
@@ -594,7 +599,7 @@
 
   <header>
     <h1>Plomberie et Chauffage</h1>
-    <span>v3.69</span>
+    <span>v3.70</span>
   </header>
 
   <!-- =====================================================================
@@ -612,8 +617,7 @@
   <section id="section-outils" class="app-section">
   <!-- Vue 1 : accueil des outils (un bouton par outil, généré depuis la liste OUTILS) -->
   <div id="outils-accueil" class="outils-view">
-    <div class="section-title">Outils de calcul</div>
-    <div class="outils-grid" id="outils-grille"></div>
+    <div id="outils-grille"></div>
   </div>
 
   <!-- Vue 2 : page d'un outil -->
@@ -1382,6 +1386,66 @@
         </div>
       </div>
   </div><!-- /outil-baionnette -->
+
+  <!-- =====================================================================
+       OUTIL : RÉSISTANCE THERMIQUE (R = e / λ)
+       ===================================================================== -->
+  <div id="outil-resistance" class="outils-view outil-page" hidden>
+    <button class="btn-retour" onclick="allerA('#/outils')">← Tous les outils</button>
+    <div class="outil-titre-page">🧱 Résistance thermique</div>
+
+    <div class="card">
+      <h2>Une couche</h2>
+      <div class="form-group">
+        <label for="rtCherche">Je cherche</label>
+        <select id="rtCherche" onchange="rtCalculerCouche()">
+          <option value="R" selected>R : résistance thermique</option>
+          <option value="lambda">λ : conductivité</option>
+          <option value="e">e : épaisseur</option>
+        </select>
+      </div>
+      <div class="form-group" id="rtMatGroup">
+        <label for="rtMat">Matériau</label>
+        <select id="rtMat" onchange="rtChoixMat()"></select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group" id="rtLambdaGroup">
+          <label for="rtLambda">λ (W/(m·K))</label>
+          <input type="number" id="rtLambda" value="0.04" min="0" step="any" oninput="rtSaisieLambda()">
+        </div>
+        <div class="form-group" id="rtEGroup">
+          <label for="rtE">e : épaisseur (mm)</label>
+          <input type="number" id="rtE" value="100" min="0" step="any" oninput="rtCalculerCouche()">
+        </div>
+        <div class="form-group" id="rtRGroup">
+          <label for="rtR">R (m²·K/W)</label>
+          <input type="number" id="rtR" value="2.5" min="0" step="any" oninput="rtCalculerCouche()">
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="res-item span-2 res-hauteur">
+          <div class="res-label" id="rtResLabel">--</div>
+          <div class="res-value" id="rtResVal">--</div>
+          <div class="res-sub" id="rtResSub">--</div>
+        </div>
+      </div>
+      <div id="rtWarning" class="warning-box">⚠️ Saisis des valeurs supérieures à 0.</div>
+    </div>
+
+    <div class="card">
+      <h2>Paroi en plusieurs couches</h2>
+      <div id="rtCouches"></div>
+      <button class="btn-retour" style="margin:0 0 12px;" onclick="rtAjouterCouche()">＋ Ajouter une couche</button>
+      <div class="results-grid">
+        <div class="res-item span-2 res-hauteur">
+          <div class="res-label">R totale = R1 + R2 + …</div>
+          <div class="res-value" id="rtParoiVal">--</div>
+          <div class="res-sub" id="rtParoiSub">--</div>
+        </div>
+      </div>
+      <div id="rtParoiWarning" class="warning-box">⚠️ Chaque couche doit avoir un λ et une épaisseur supérieurs à 0.</div>
+    </div>
+  </div><!-- /outil-resistance -->
   </section><!-- /section-outils -->
 
   <!-- =====================================================================
@@ -3313,7 +3377,7 @@
           },
           {
             id: 'deperditions',
-            codes: 'D01–D06',
+            codes: 'D01–D07',
             titre: 'Les déperditions',
             role: '',
             elements: [
@@ -3407,6 +3471,35 @@
                     "<strong>VMC double flux</strong> (V04) : la chaleur de l'air extrait réchauffe l'air neuf.",
                     "<strong>Puits canadien ou glycolé</strong> (V05, V06) : l'air neuf arrive moins froid."
                   ]}
+                ] },
+              { id: 'd07', code: 'D07', nom: 'Résistance thermique des matériaux', fonction: 'Capacité d\'une couche de matériau à freiner le passage de la chaleur.',
+                sansPhoto: true,
+                blocs: [
+                  { type: 'texte', texte: "La <strong>conductivité thermique λ</strong> (lambda) indique si un matériau laisse facilement passer la chaleur. Plus λ est <strong>petit</strong>, plus le matériau est <strong>isolant</strong>." },
+                  { type: 'texte', texte: "La <strong>résistance thermique R</strong> indique si une couche de matériau, d'une épaisseur donnée, freine la chaleur. Plus R est <strong>grand</strong>, plus la couche <strong>isole</strong>." },
+                  { type: 'formule', expr: "R = e / λ", rappel: "λ = e / R &nbsp;·&nbsp; e = R × λ", legende: [
+                    "R : résistance thermique, en m²·K/W",
+                    "e : épaisseur de la couche, en mètres (m)",
+                    "λ : conductivité thermique du matériau, en W/(m·K)"
+                  ]},
+                  { type: 'attention', texte: "L'épaisseur se met toujours en <strong>mètres</strong> : 20 cm = 0,20 m ; 110 mm = 0,11 m." },
+                  { type: 'titre', texte: "Conductivité des matériaux de construction" },
+                  { type: 'tableau', entetes: ['Rang', 'Matériau', 'λ (W/(m·K))'], lignes: [
+                    ['1', 'Polyuréthane', '0,022'], ['2', 'Fibre de bois SteicoTherm', '0,04'], ['3', 'PSE extrudé', '0,04'],
+                    ['4', 'Laine de verre', '0,04'], ['5', 'PSE expansé', '0,04'], ['6', 'Laine de roche', '0,044'],
+                    ['7', 'Liège', '0,05'], ['8', 'Béton cellulaire', '0,09'], ['9', 'Laine de bois', '0,1'],
+                    ['10', 'Panneau OSB', '0,12'], ['11', 'Bois sapin', '0,15'], ['12', 'Plaque de plâtre', '0,25'],
+                    ['13', 'Plâtre carreaux', '0,25'], ['14', 'Bois chêne', '0,29'], ['15', 'Brique pleine', '0,74'],
+                    ['16', 'Pierre', '1,7'], ['17', 'Béton plein', '1,8'], ['18', 'Acier', '50'],
+                    ['19', 'Aluminium', '230'], ['20', 'Cuivre', '380']
+                  ]},
+                  { type: 'titre', texte: "Retrouver λ à partir de R" },
+                  { type: 'exemple', titre: "Parpaing creux 200 × 200 × 500", texte: "e = 20 cm = 0,20 m ; R = 0,23 m²·K/W<br>λ = e / R = 0,20 / 0,23 ≈ <strong>0,87 W/(m·K)</strong>" },
+                  { type: 'exemple', titre: "Placomur Th 32 10+100 (1,20 × 2,50)", texte: "e = 100 + 10 = 110 mm = 0,11 m ; R = 3,15 m²·K/W<br>λ = e / R = 0,11 / 3,15 ≈ <strong>0,0349 W/(m·K)</strong>" },
+                  { type: 'retenir', items: [
+                    "Pour une paroi de plusieurs couches, les résistances s'additionnent : <strong>R totale = R1 + R2 + …</strong>"
+                  ]},
+                  { type: 'outil', outil: 'resistance', texte: "🧱 Ouvrir l'outil Résistance thermique" }
                 ] }
             ]
           },
@@ -5325,11 +5418,121 @@
        <div id="outil-xxx" class="outils-view outil-page" hidden>...</div>
        dans la section Outils (même id que ci-dessous, préfixé par "outil-").
        ===================================================================== */
-    const OUTILS = [
-      { id: 'chapeau', icone: '🎩', nom: 'Chapeau de gendarme', description: 'Contourner un obstacle : épure, tableau, chantier' },
-      { id: 'cintrage90', icone: '📐', nom: 'Cintrage simple', description: 'Un cintrage, angle au choix (90° par défaut)' },
-      { id: 'baionnette', icone: '↗️', nom: 'Baïonnette', description: 'Décaler un tube parallèlement, angle au choix' }
+    // Les outils sont rangés par partie (dans l'ordre ci-dessous) sur l'accueil.
+    const PARTIES_OUTILS = [
+      { id: 'faconnage', titre: 'Façonnage' },
+      { id: 'calculs', titre: 'Calculs' }
     ];
+    const OUTILS = [
+      { id: 'chapeau', partie: 'faconnage', icone: '🎩', nom: 'Chapeau de gendarme', description: 'Contourner un obstacle : épure, tableau, chantier' },
+      { id: 'cintrage90', partie: 'faconnage', icone: '📐', nom: 'Cintrage simple', description: 'Un cintrage, angle au choix (90° par défaut)' },
+      { id: 'baionnette', partie: 'faconnage', icone: '↗️', nom: 'Baïonnette', description: 'Décaler un tube parallèlement, angle au choix' },
+      { id: 'resistance', partie: 'calculs', icone: '🧱', nom: 'Résistance thermique', description: 'R = e / λ, une couche ou une paroi' }
+    ];
+
+    /* =====================================================================
+       OUTIL : RÉSISTANCE THERMIQUE
+       R (m²·K/W) = e (m) / λ (W/(m·K)) ; paroi : R totale = somme des R.
+       Conductivités : diapo du cours (BTP CFA), même liste que la fiche D07.
+       ===================================================================== */
+    const MATERIAUX_LAMBDA = [
+      ['Polyuréthane', 0.022], ['Fibre de bois SteicoTherm', 0.04], ['PSE extrudé', 0.04], ['Laine de verre', 0.04],
+      ['PSE expansé', 0.04], ['Laine de roche', 0.044], ['Liège', 0.05], ['Béton cellulaire', 0.09],
+      ['Laine de bois', 0.1], ['Panneau OSB', 0.12], ['Bois sapin', 0.15], ['Plaque de plâtre', 0.25],
+      ['Plâtre carreaux', 0.25], ['Bois chêne', 0.29], ['Brique pleine', 0.74], ['Pierre', 1.7],
+      ['Béton plein', 1.8], ['Acier', 50], ['Aluminium', 230], ['Cuivre', 380]
+    ];
+    function rtResistance(e_m, lambda) { return e_m / lambda; }
+    function rtConductivite(e_m, R) { return e_m / R; }
+    function rtEpaisseur(R, lambda) { return R * lambda; }
+    function rtParoi(couches) { return couches.reduce((t, c) => t + rtResistance(c.e_mm / 1000, c.lambda), 0); }
+    function rtFmt(v, dec) { return v.toLocaleString('fr-FR', { maximumFractionDigits: dec }); }
+    function rtFmtLambda(v) { return v.toLocaleString('fr-FR', { maximumSignificantDigits: 3 }); }
+    function rtNombre(id) { const v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return v; }
+    function rtOptionsMat(sel, avecLambda = true) {
+      return MATERIAUX_LAMBDA.map(([n, l], i) => `<option value="${i}"${String(i) === String(sel) ? ' selected' : ''}>${n}${avecLambda ? ` (${rtFmtLambda(l)})` : ''}</option>`).join('')
+        + `<option value="libre"${sel === 'libre' ? ' selected' : ''}>Autre (λ libre)</option>`;
+    }
+
+    function rtChoixMat() {
+      const v = document.getElementById('rtMat').value;
+      if (v !== 'libre') document.getElementById('rtLambda').value = MATERIAUX_LAMBDA[+v][1];
+      rtCalculerCouche();
+    }
+    function rtSaisieLambda() {
+      const l = rtNombre('rtLambda');
+      const i = MATERIAUX_LAMBDA.findIndex(m => m[1] === l);
+      const sel = document.getElementById('rtMat');
+      if (sel.value === 'libre' || MATERIAUX_LAMBDA[+sel.value][1] !== l) sel.value = i >= 0 ? String(i) : 'libre';
+      rtCalculerCouche();
+    }
+    function rtCalculerCouche() {
+      const ch = document.getElementById('rtCherche').value;
+      document.getElementById('rtLambdaGroup').hidden = ch === 'lambda';
+      document.getElementById('rtMatGroup').hidden = ch === 'lambda';
+      document.getElementById('rtEGroup').hidden = ch === 'e';
+      document.getElementById('rtRGroup').hidden = ch === 'R';
+      const l = rtNombre('rtLambda'), e = rtNombre('rtE'), R = rtNombre('rtR');
+      const ok = v => isFinite(v) && v > 0;
+      let label, val, sub, valide;
+      if (ch === 'R') {
+        valide = ok(l) && ok(e);
+        label = 'R = e / λ';
+        if (valide) { val = rtFmt(rtResistance(e / 1000, l), 2) + ' m²·K/W'; sub = `${rtFmt(e / 1000, 4)} m ÷ ${rtFmtLambda(l)}`; }
+      } else if (ch === 'lambda') {
+        valide = ok(e) && ok(R);
+        label = 'λ = e / R';
+        if (valide) { val = rtFmtLambda(rtConductivite(e / 1000, R)) + ' W/(m·K)'; sub = `${rtFmt(e / 1000, 4)} m ÷ ${rtFmt(R, 3)}`; }
+      } else {
+        valide = ok(R) && ok(l);
+        label = 'e = R × λ';
+        if (valide) { val = rtFmt(rtEpaisseur(R, l) * 1000, 1) + ' mm'; sub = `${rtFmt(R, 3)} × ${rtFmtLambda(l)} = ${rtFmt(rtEpaisseur(R, l), 4)} m`; }
+      }
+      document.getElementById('rtResLabel').textContent = label;
+      document.getElementById('rtResVal').textContent = valide ? val : '--';
+      document.getElementById('rtResSub').textContent = valide ? sub : '--';
+      document.getElementById('rtWarning').style.display = valide ? 'none' : 'block';
+    }
+
+    let rtListe = [{ mat: '16', lambda: 1.8, e: 200 }, { mat: '3', lambda: 0.04, e: 100 }];
+    function rtDessinerCouches() {
+      document.getElementById('rtCouches').innerHTML = rtListe.map((c, i) => `
+        <div class="rt-couche">
+          <div><label>Couche ${i + 1}</label><select onchange="rtCoucheMat(${i}, this.value)">${rtOptionsMat(c.mat, false)}</select></div>
+          <div><label>λ</label><input type="number" min="0" step="any" value="${c.lambda}" oninput="rtCoucheVal(${i}, 'lambda', this.value)"></div>
+          <div><label>e (mm)</label><input type="number" min="0" step="any" value="${c.e}" oninput="rtCoucheVal(${i}, 'e', this.value)"></div>
+          <button class="rt-suppr" onclick="rtSupprimerCouche(${i})" ${rtListe.length <= 1 ? 'disabled' : ''}>✕</button>
+        </div>`).join('');
+      rtCalculerParoi();
+    }
+    function rtCoucheMat(i, v) {
+      rtListe[i].mat = v;
+      if (v !== 'libre') rtListe[i].lambda = MATERIAUX_LAMBDA[+v][1];
+      rtDessinerCouches();
+    }
+    function rtCoucheVal(i, champ, v) {
+      const n = parseFloat(String(v).replace(',', '.'));
+      rtListe[i][champ] = n;
+      if (champ === 'lambda' && rtListe[i].mat !== 'libre' && MATERIAUX_LAMBDA[+rtListe[i].mat][1] !== n) {
+        rtListe[i].mat = 'libre';
+        document.querySelectorAll('#rtCouches .rt-couche select')[i].value = 'libre';
+      }
+      rtCalculerParoi();
+    }
+    function rtAjouterCouche() { rtListe.push({ mat: '11', lambda: 0.25, e: 13 }); rtDessinerCouches(); }
+    function rtSupprimerCouche(i) { if (rtListe.length > 1) { rtListe.splice(i, 1); rtDessinerCouches(); } }
+    function rtCalculerParoi() {
+      const ok = rtListe.every(c => isFinite(c.lambda) && c.lambda > 0 && isFinite(c.e) && c.e > 0);
+      document.getElementById('rtParoiWarning').style.display = ok ? 'none' : 'block';
+      if (!ok) { document.getElementById('rtParoiVal').textContent = '--'; document.getElementById('rtParoiSub').textContent = '--'; return; }
+      document.getElementById('rtParoiVal').textContent = rtFmt(rtParoi(rtListe.map(c => ({ e_mm: c.e, lambda: c.lambda }))), 2) + ' m²·K/W';
+      document.getElementById('rtParoiSub').textContent = rtListe.map(c => rtFmt(rtResistance(c.e / 1000, c.lambda), 2)).join(' + ');
+    }
+    function rtInit() {
+      document.getElementById('rtMat').innerHTML = rtOptionsMat('3');
+      rtCalculerCouche();
+      rtDessinerCouches();
+    }
 
     /* =====================================================================
        PARTIE DOCUMENTATION : LISTE DES DOSSIERS
@@ -5372,12 +5575,17 @@
     }
 
     function afficherAccueilOutils() {
-      document.getElementById('outils-grille').innerHTML = OUTILS.map(o => `
-        <button class="outil-btn" onclick="allerA('#/outils/${o.id}')">
-          <span class="theme-ico">${o.icone}</span>
-          <span class="nom">${o.nom}</span>
-          <span class="desc">${o.description}</span>
-        </button>`).join('');
+      document.getElementById('outils-grille').innerHTML = PARTIES_OUTILS.map(p => `
+        <div class="outils-partie">
+          <div class="section-title">${p.titre}</div>
+          <div class="outils-grid">${OUTILS.filter(o => o.partie === p.id).map(o => `
+            <button class="outil-btn" onclick="allerA('#/outils/${o.id}')">
+              <span class="theme-ico">${o.icone}</span>
+              <span class="nom">${o.nom}</span>
+              <span class="desc">${o.description}</span>
+            </button>`).join('')}
+          </div>
+        </div>`).join('');
     }
 
     /* =====================================================================
@@ -5430,6 +5638,7 @@
       onToolChange();
       c90OnToolChange();
       baOnToolChange();
+      rtInit();
       router();
     });
   </script>
