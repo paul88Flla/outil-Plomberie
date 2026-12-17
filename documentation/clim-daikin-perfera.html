@@ -200,7 +200,7 @@ const nut=(g,x,y,z,r=1.2,h=1.4,rx=0,rz=H)=>add(g,cyl(r,h,r,6),brass(),x,y,z,rx,0
 const pan=(g,mat,x0,w,y1,z1,y2,z2,e)=>{const l=Math.hypot(y2-y1,z2-z1);return add(g,box(w,l,e),mat,x0,(y1+y2)/2,(z1+z2)/2,Math.atan2(z2-z1,y2-y1),0,0)};
 // Repères. Unité intérieure : x de -38,9 à 38,9 (vue de face), y depuis le bas de l'unité (posée à Y0 du sol), z depuis le mur.
 // Unité extérieure : x de -38,25 à 38,25, y depuis le sol, z de -14,25 (arrière) à 14,25 (façade), décalée de OX, OZ.
-const Y0=110,OX=-165,OZ=15,iw=(x,y,z)=>[x,y+Y0,z],ow=(x,y,z)=>[x+OX,y,z+OZ];
+const Y0=110,OX=-210,OZ=15,iw=(x,y,z)=>[x,y+Y0,z],ow=(x,y,z)=>[x+OX,y,z+OZ];
 const id={};
 const Pw=(k,n,off,a)=>{const g=part(n,off,a);id[k]=g;return g};
 const sub=(g,x,y,z)=>{const q=new T.Group();q.position.set(x,y,z);q.userData.n=g.userData.n;g.add(q);return q};
@@ -209,88 +209,88 @@ let g;
 // ===== UNITÉ INTÉRIEURE =====
 const XL=-35,XR=31.5,XC=(XL+XR)/2,XW=XR-XL;
 // 1 plaque de montage
-g=Pi('plaque',1,[10,24,-46],[-20,27,.3]);add(g,box(62,24,.25),zinc(),0,15,.15);for(const x of[-28,-14,0,14,28])add(g,box(3.2,1.4,.3),noir(),x,24.5,.3);for(const[x,y]of[[-26,8],[26,8],[-10,20],[10,20],[-26,20],[26,20]])add(g,cyl(.6,.3),noir(),x,y,.3,H);for(const x of[-30.5,30.5])add(g,box(1,24,1.2),zinc(),x,15,.7);add(g,box(62,1,1.2),zinc(),0,26.6,.7);
+g=Pi('plaque',1,[0,0,-40],[-20,27,.3]);add(g,box(62,24,.25),zinc(),0,15,.15);for(const x of[-28,-14,0,14,28])add(g,box(3.2,1.4,.3),noir(),x,24.5,.3);for(const[x,y]of[[-26,8],[26,8],[-10,20],[10,20],[-26,20],[26,20]])add(g,cyl(.6,.3),noir(),x,y,.3,H);for(const x of[-30.5,30.5])add(g,box(1,24,1.2),zinc(),x,15,.7);add(g,box(62,1,1.2),zinc(),0,26.6,.7);
 // 2 bâti
 const PRO=[[1,.4],[21,.4],[25.6,3],[27.2,7.5],[27.2,26.5],[25.4,29.5],[2,29.5],[.6,28],[.6,1.8]];
 g=Pi('bati',2,[0,0,0],[-38.9,14,6]);add(g,box(76.8,28.6,1),creme(),0,15,1.1);add(g,box(76.8,1,15),creme(),0,.9,8.5);for(const x of[-38.4,38.4])add(g,prof(PRO,1),blanc(),x,0,0);add(g,box(76.8,3,1),creme(),0,28,2.2);
 // 3 échangeur
 const S1=[28,13,18.5,22.5],S2=[18.5,22.5,10.5,21.5],S3=[28,11.5,20,4.5];
-g=Pi('ech',3,[0,28,20],[-20,27,11]);{const fa=mr(0xa9b2b8,.7,.45,'ailettes',10,1,.06);for(const s of[S1,S2,S3])pan(g,fa,XC,XW,...s,2.6);for(const s of[S1,S2,S3])for(const x of[XL-.3,XR+.3])pan(g,zinc(),x,.6,...s,3);
+g=Pi('ech',3,[0,20,36],[-20,27,11]);{const fa=mr(0xa9b2b8,.7,.45,'ailettes',10,1,.06);for(const s of[S1,S2,S3])pan(g,fa,XC,XW,...s,2.6);for(const s of[S1,S2,S3])for(const x of[XL-.3,XR+.3])pan(g,zinc(),x,.6,...s,3);
  for(const s of[S1,S2,S3]){const l=Math.hypot(s[2]-s[0],s[3]-s[1]),n=Math.floor(l/2.2);for(let k=0;k<n;k++){const t=(k+.5)/n,y=s[0]+(s[2]-s[0])*t,z=s[1]+(s[3]-s[1])*t;add(g,new T.TorusGeometry(.7,.28,8,14,Math.PI),cu(),XR+.7,y,z,Math.atan2(s[3]-s[1],s[2]-s[0]),H,0)}}}
 // 4 ventilateur tangentiel, 5 moteur
 const FY=13.5,FZ=12.5,FL=-34,FR=29;
-g=Pi('vent',4,[0,-30,22],[-24,10,14]);const ROT=sub(g,(FL+FR)/2,FY,FZ);{const pl=m(0x8d9aaa,0,.45,1,'plast',.01);for(let k=0;k<7;k++)add(ROT,cyl(5,.5),pl,-(FR-FL)/2+k*(FR-FL)/6,0,0,0,0,H);for(let k=0;k<30;k++){const a=k/30*6.2832;add(ROT,box(FR-FL,.22,1.3),pl,0,4.3*Math.cos(a),4.3*Math.sin(a),a+.5,0,0)}add(ROT,cyl(.4,FR-FL+3),zinc(),0,0,0,0,0,H)}
-g=Pi('moti',5,[38,-30,22],[33,8,12]);add(g,cyl(3.3,5.6,3.3,32),noir(),32.2,FY,FZ,0,0,H);add(g,cyl(3.6,.6),zinc(),29.7,FY,FZ,0,0,H);add(g,box(1.2,1.2,4),blk(),34,FY+3.2,FZ);
+g=Pi('vent',4,[0,-32,0],[-24,10,14]);const ROT=sub(g,(FL+FR)/2,FY,FZ);{const pl=m(0x8d9aaa,0,.45,1,'plast',.01);for(let k=0;k<7;k++)add(ROT,cyl(5,.5),pl,-(FR-FL)/2+k*(FR-FL)/6,0,0,0,0,H);for(let k=0;k<30;k++){const a=k/30*6.2832;add(ROT,box(FR-FL,.22,1.3),pl,0,4.3*Math.cos(a),4.3*Math.sin(a),a+.5,0,0)}add(ROT,cyl(.4,FR-FL+3),zinc(),0,0,0,0,0,H)}
+g=Pi('moti',5,[0,-32,0],[33,8,12]);add(g,cyl(3.3,5.6,3.3,32),noir(),32.2,FY,FZ,0,0,H);add(g,cyl(3.6,.6),zinc(),29.7,FY,FZ,0,0,H);add(g,box(1.2,1.2,4),blk(),34,FY+3.2,FZ);
 // 6 bac de purge
-g=Pi('bac',6,[0,-12,72],[-24,8,24]);add(g,prof([[15.5,10],[15.5,7.6],[16.2,7],[24.3,7],[25,7.6],[25,10.6],[24.3,10.6],[24.3,7.8],[16.2,7.8],[16.2,10]],XW+1),blanc(),XC,0,0);add(g,box(XW,.4,8),m(0x9aa3a8,0,.9,1,'mousse',.05),XC,7.95,20.2);for(const x of[XL,XR+1])add(g,box(.7,3.6,9.5),blanc(),x,8.8,20.2);add(g,cyl(.8,2.4),blanc(),-31,5.9,18);add(g,cyl(.9,1.6),m(0x5b6f86,0,.5),XR-2.5,6.2,18);
+g=Pi('bac',6,[0,-52,0],[-24,8,24]);add(g,prof([[15.5,10],[15.5,7.6],[16.2,7],[24.3,7],[25,7.6],[25,10.6],[24.3,10.6],[24.3,7.8],[16.2,7.8],[16.2,10]],XW+1),blanc(),XC,0,0);add(g,box(XW,.4,8),m(0x9aa3a8,0,.9,1,'mousse',.05),XC,7.95,20.2);for(const x of[XL,XR+1])add(g,box(.7,3.6,9.5),blanc(),x,8.8,20.2);add(g,cyl(.8,2.4),blanc(),-31,5.9,18);add(g,cyl(.9,1.6),m(0x5b6f86,0,.5),XR-2.5,6.2,18);
 // 7 volet (articulé)
-g=Pi('volet',7,[0,-60,52],[-26,1,27]);const VOL=sub(g,0,2.4,21.6);{const a=[],b=[];for(let i=0;i<=16;i++){const t=-.4+i/16*.82;a.push([Math.sin(t)*13,(Math.cos(t)-1)*13+1]);b.push([a[i][0],a[i][1]-.45])}add(VOL,prof([...a,...b.reverse()],70),blanc(),0,0,0);add(VOL,cyl(.35,72),zinc(),0,0,0,0,0,H)}
+g=Pi('volet',7,[0,-84,0],[-26,1,27]);const VOL=sub(g,0,2.4,21.6);{const a=[],b=[];for(let i=0;i<=16;i++){const t=-.4+i/16*.82;a.push([Math.sin(t)*13,(Math.cos(t)-1)*13+1]);b.push([a[i][0],a[i][1]-.45])}add(VOL,prof([...a,...b.reverse()],70),blanc(),0,0,0);add(VOL,cyl(.35,72),zinc(),0,0,0,0,0,H)}
 // 8 déflecteurs verticaux
-g=Pi('defl',8,[0,-46,36],[22,2,19]);for(let k=0;k<15;k++)add(g,box(.3,4.8,4),creme(),-31.5+k*4.5,4,19.5,0,.12,0);add(g,box(64,.3,.3),creme(),0,2,18);
+g=Pi('defl',8,[0,-68,0],[22,2,19]);for(let k=0;k<15;k++)add(g,box(.3,4.8,4),creme(),-31.5+k*4.5,4,19.5,0,.12,0);add(g,box(64,.3,.3),creme(),0,2,18);
 // 9 filtres, 10 filtres purificateurs
 const FIL=strip([[4,28.85],[14.5,28.85],[24.6,18.8]],.35);
-g=Pi('filtres',9,[0,46,36],[-20,29,15]);for(const x of[-18.5,18.5]){add(g,prof(FIL,36.5,.08),m(0xd7dbde,0,.6,1,'maille',.04),x,0,0);}
+g=Pi('filtres',9,[0,40,66],[-20,29,15]);for(const x of[-18.5,18.5]){add(g,prof(FIL,36.5,.08),m(0xd7dbde,0,.6,1,'maille',.04),x,0,0);}
 for(const x of[-18.5,18.5]){const f=strip([[3.6,29.3],[14.6,29.3],[25,19]],.5);for(const e of[-18,18])add(g,prof(f,.8),creme(),x+e,0,0)}
-g=Pi('purif',10,[0,58,50],[18,25.5,21]);for(const x of[-18,18])add(g,box(14,6,.8),m(0x8fa99a,0,.9,1,'mousse',.05),x,24,21.7,Math.atan2(10.1,10.1),0,0);
+g=Pi('purif',10,[0,48,80],[18,25.5,21]);for(const x of[-18,18])add(g,box(14,6,.8),m(0x8fa99a,0,.9,1,'mousse',.05),x,24,21.7,Math.atan2(10.1,10.1),0,0);
 // 11 grille avant
-g=Pi('grille',11,[0,70,62],[-30,29.6,14]);add(g,box(76.8,.7,20),mr(0xf1f2f3,0,.35,'fentes',24,1,.02),0,29.3,13.5);add(g,box(76.8,.7,2.6),blanc(),0,29.3,25.2);for(const x of[-38,38])add(g,box(2,21,1.4),blanc(),x,18.5,26.2);add(g,prof([[22,6.4],[26.8,6.4],[27.2,7.4],[27.2,8.2],[25.6,8.2],[22,7.2]],76.8),blanc(),0,0,0);
+g=Pi('grille',11,[0,64,98],[-30,29.6,14]);add(g,box(76.8,.7,20),mr(0xf1f2f3,0,.35,'fentes',24,1,.02),0,29.3,13.5);add(g,box(76.8,.7,2.6),blanc(),0,29.3,25.2);for(const x of[-38,38])add(g,box(2,21,1.4),blanc(),x,18.5,26.2);add(g,prof([[22,6.4],[26.8,6.4],[27.2,7.4],[27.2,8.2],[25.6,8.2],[22,7.2]],76.8),blanc(),0,0,0);
 // 12 panneau avant, 14 récepteur
-g=Pi('panneau',12,[-70,40,60],[-24,24,28]);add(g,slab(77.8,21.2,1.6,1.1,.45),m(0xf5f6f7,0,.18,1,'plast',.002),0,18.9,26.8);
-g=Pi('recep',14,[-70,36,72],[27,9.3,28.3]);add(g,slab(9,1.8,.9,.4,.15),m(0x1b1d20,.1,.12),27,9.8,27.9);for(const x of[24,25.4])add(g,cyl(.25,.2),m(0x53d07a,0,.4),x,9.8,28.35,H);
+g=Pi('panneau',12,[0,88,128],[-24,24,28]);add(g,slab(77.8,21.2,1.6,1.1,.45),m(0xf5f6f7,0,.18,1,'plast',.002),0,18.9,26.8);
+g=Pi('recep',14,[0,88,138],[27,9.3,28.3]);add(g,slab(9,1.8,.9,.4,.15),m(0x1b1d20,.1,.12),27,9.8,27.9);for(const x of[24,25.4])add(g,cyl(.25,.2),m(0x53d07a,0,.4),x,9.8,28.35,H);
 // 13 bloc électrique
-g=Pi('bloc',13,[56,14,6],[36,27,10]);add(g,box(5.2,10,10),zinc(),35.6,22.5,8.5);add(g,box(.2,8,8),mr(0x2f6b3c,.2,.5,'pcb',1,1),33,22.5,8.5);add(g,box(1.6,3,4.5),m(0xf2f2ee,0,.5),38.4,22.5,8);for(let k=0;k<4;k++)add(g,cyl(.25,.6),brass(),39.3,21.3+k*.8,8,0,0,H);
+g=Pi('bloc',13,[50,0,0],[36,27,10]);add(g,box(5.2,10,10),zinc(),35.6,22.5,8.5);add(g,box(.2,8,8),mr(0x2f6b3c,.2,.5,'pcb',1,1),33,22.5,8.5);add(g,box(1.6,3,4.5),m(0xf2f2ee,0,.5),38.4,22.5,8);for(let k=0;k<4;k++)add(g,cyl(.25,.6),brass(),39.3,21.3+k*.8,8,0,0,H);
 // 15 interface utilisateur
-g=Pi('telec',15,[24,-30,40],[64,-12,24]);add(g,slab(5,14.5,2,1.8,.6),blanc(),64,-12,22.2);add(g,box(3.4,3,.1),m(0x8fa4b0,0,.25),64,-8.5,24.05);for(let k=0;k<6;k++)add(g,cyl(.45,.2),creme(),62.8+(k%2)*2.4,-12-Math.floor(k/2)*1.6,24.05,H);add(g,slab(6,9,1,1.2,.3),creme(),64,-13,19.5);
+g=Pi('telec',15,[40,0,0],[64,-12,24]);add(g,slab(5,14.5,2,1.8,.6),blanc(),64,-12,22.2);add(g,box(3.4,3,.1),m(0x8fa4b0,0,.25),64,-8.5,24.05);for(let k=0;k<6;k++)add(g,cyl(.45,.2),creme(),62.8+(k%2)*2.4,-12-Math.floor(k/2)*1.6,24.05,H);add(g,slab(6,9,1,1.2,.3),creme(),64,-13,19.5);
 // 16 tubes intérieurs
 const LQI=[[XL+.5,10.5,21.5],[-37.5,10.5,21.5],[-37.5,4,8],[-37.5,4,3],[-48,4,3]],GZI=[[XL+.5,20,4.5],[-36.3,20,4.5],[-36.3,7,2.6],[-48,7,2.6]];
-g=Pi('tubi',16,[-14,-16,-20],[-44,7,3]);tube(g,LQI,.32,cu(),1.4);tube(g,GZI,.48,cu(),1.4);nut(g,-48,4,3,.9,1.6);nut(g,-48,7,2.6,1.3,1.8);
+g=Pi('tubi',16,[0,0,0],[-44,7,3]);tube(g,LQI,.32,cu(),1.4);tube(g,GZI,.48,cu(),1.4);nut(g,-48,4,3,.9,1.6);nut(g,-48,7,2.6,1.3,1.8);
 // 17 flexible d'évacuation
-g=Pi('flexi',17,[-14,-28,-20],[-42,1.4,2.4]);tube(g,[[-31,4.8,18],[-31,3,14],[-35,1.6,6],[-39,1.2,2.4],[-46,1,2]],.8,m(0x9aa3a8,0,.6,1,'annele',.08),3);
+g=Pi('flexi',17,[0,0,0],[-42,1.4,2.4]);tube(g,[[-31,4.8,18],[-31,3,14],[-35,1.6,6],[-39,1.2,2.4],[-46,1,2]],.8,m(0x9aa3a8,0,.6,1,'annele',.08),3);
 // ===== LIAISONS (coordonnées du sol) =====
-const LG=[[-48.8,Y0+7,2.6],[-60,Y0+7,2.6],[-60,16,2.6],[OX+46,16,2.6],[OX+46,16,25],[OX+39.6,16,25]],
- LL=[[-48.8,Y0+4,3],[-53,Y0+4,7],[-64,Y0+4,7],[-64,10,7],[OX+50,10,7],[OX+50,10,25],[OX+39.6,10,25]],
- LC=[[39.3,Y0+22.5,8],[37,Y0+16,4],[30,Y0+2.6,3.5],[-40,Y0+2.6,3.5],[-48,Y0+2.6,1],[-56,Y0+2.6,1],[-56,44,1],[OX+42,44,1],[OX+42,44,23],[OX+38.4,44,23]],
+const LG=[[-48.8,Y0+7,2.6],[-60,Y0+7,2.6],[-60,75,2.6],[OX+46,75,2.6],[OX+46,16,2.6],[OX+46,16,25],[OX+39.6,16,25]],
+ LL=[[-48.8,Y0+4,3],[-53,Y0+4,7],[-64,Y0+4,7],[-64,71,7],[OX+50,71,7],[OX+50,10,7],[OX+50,10,25],[OX+39.6,10,25]],
+ LC=[[39.3,Y0+22.5,8],[37,Y0+16,4],[30,Y0+2.6,3.5],[-40,Y0+2.6,3.5],[-48,Y0+2.6,-1],[-56,Y0+2.6,-1],[-56,79,-1],[OX+42,79,-1],[OX+42,44,-1],[OX+42,44,23],[OX+38.4,44,23]],
  LD=[[-46,Y0+1,2],[-54,Y0,-3],[-74,Y0-1,-3],[-74,-4,-3]];
-g=Pw('liag',21,[0,0,-16],[-60,60,2.6]);tube(g,LG,1.6,foam(),5);
-g=Pw('lial',22,[0,0,-8],[-64,50,7]);tube(g,LL,1.15,foam(),5);
-g=Pw('cable',23,[0,0,-24],[-56,70,1]);tube(g,LC,.5,m(0x5b6066,0,.6),4);
-g=Pw('evac',24,[0,0,-36],[-74,40,-3]);tube(g,LD,1.1,m(0xc9ccce,0,.45,1,'plast',.01),4);
+g=Pw('liag',21,[0,0,0],[-60,60,2.6]);tube(g,LG,1.6,foam(),5);
+g=Pw('lial',22,[0,0,0],[-64,50,7]);tube(g,LL,1.15,foam(),5);
+g=Pw('cable',23,[0,0,0],[-56,70,1]);tube(g,LC,.5,m(0x5b6066,0,.6),4);
+g=Pw('evac',24,[0,0,0],[-74,40,-3]);tube(g,LD,1.1,m(0xc9ccce,0,.45,1,'plast',.01),4);
 // ===== UNITÉ EXTÉRIEURE =====
 // 46 socle
-g=Po('socle',46,[0,-34,0],[-30,2,14]);add(g,box(76.5,1.4,28.5),tole(),0,2.3,0);for(const x of[-26,26])add(g,box(9,1.6,30),noir(),x,.8,0);add(g,cyl(1.5,1.6,1.5,24),noir(),-20,2.4,-6);for(const x of[-38,38])add(g,box(.5,3,28.5),tole(),x,3.5,0);
+g=Po('socle',46,[0,-30,0],[-30,2,14]);add(g,box(76.5,1.4,28.5),tole(),0,2.3,0);for(const x of[-26,26])add(g,box(9,1.6,30),noir(),x,.8,0);add(g,cyl(1.5,1.6,1.5,24),noir(),-20,2.4,-6);for(const x of[-38,38])add(g,box(.5,3,28.5),tole(),x,3.5,0);
 // 35 échangeur extérieur
-g=Po('echo',35,[-20,40,-40],[-30,50,-12]);add(g,box(56,50,3.4),mr(0xa9b2b8,.7,.45,'ailettes',9,1,.06),-9,29,-12.5);add(g,box(3.4,50,22),mr(0xa9b2b8,.7,.45,'ailettes',3,1,.06),-36.6,29,-.2);add(g,box(.6,50,3.6),zinc(),19.3,29,-12.5);
+g=Po('echo',35,[0,0,-45],[-30,50,-12]);add(g,box(56,50,3.4),mr(0xa9b2b8,.7,.45,'ailettes',9,1,.06),-9,29,-12.5);add(g,box(3.4,50,22),mr(0xa9b2b8,.7,.45,'ailettes',3,1,.06),-36.6,29,-.2);add(g,box(.6,50,3.6),zinc(),19.3,29,-12.5);
  for(let y=6;y<53;y+=3.2)add(g,new T.TorusGeometry(1.1,.32,8,16,Math.PI),cu(),19.7,y+1.1,-12.5,0,H,H);add(g,cyl(.7,40),cu(),20.8,30,-12.5);
 // 34 moteur, 33 hélice, 32 grille
-g=Po('moto',34,[-10,0,26],[-15,45,0]);add(g,cyl(5,6,5,32),noir(),-15,28,1.8,H);add(g,box(3.6,50,1.4),zinc(),-15,28,-1.8);add(g,box(12,2,1.4),zinc(),-15,3.8,-1.8);
-g=Po('helice',33,[-10,0,52],[-4,46,10]);const HEL=sub(g,-15,28,9);{const bm=m(0x34383d,.1,.45,1,'plast',.01);add(HEL,cyl(3.6,5,3.2,32),bm,0,0,0,H);for(let k=0;k<3;k++){const a=k*2.094,b=new T.Group();b.rotation.z=a;HEL.add(b);const s=new T.Shape();s.moveTo(3,-3);s.bezierCurveTo(9,-6,17,-7,19,-1);s.bezierCurveTo(19.5,4,15,8,9,7);s.bezierCurveTo(6,6,4,3,3,2);const bl=add(b,new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false,curveSegments:24}),bm,0,0,0,.35,0,0);bl.material.side=T.DoubleSide}}
-g=Po('grilo',32,[-10,0,78],[-4,48,15]);add(g,new T.TorusGeometry(20.5,.45,10,72),noir(),-15,28,15.2);for(const r of[4,8,12,16])add(g,new T.TorusGeometry(r,.2,6,64),noir(),-15,28,15.3);for(let k=0;k<6;k++)add(g,box(41,.35,.35),noir(),-15,28,15.3,0,0,k*Math.PI/6);
+g=Po('moto',34,[0,0,28],[-15,45,0]);add(g,cyl(5,6,5,32),noir(),-15,28,1.8,H);add(g,box(3.6,50,1.4),zinc(),-15,28,-1.8);add(g,box(12,2,1.4),zinc(),-15,3.8,-1.8);
+g=Po('helice',33,[0,0,54],[-4,46,10]);const HEL=sub(g,-15,28,9);{const bm=m(0x34383d,.1,.45,1,'plast',.01);add(HEL,cyl(3.6,5,3.2,32),bm,0,0,0,H);for(let k=0;k<3;k++){const a=k*2.094,b=new T.Group();b.rotation.z=a;HEL.add(b);const s=new T.Shape();s.moveTo(3,-3);s.bezierCurveTo(9,-6,17,-7,19,-1);s.bezierCurveTo(19.5,4,15,8,9,7);s.bezierCurveTo(6,6,4,3,3,2);const bl=add(b,new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false,curveSegments:24}),bm,0,0,0,.35,0,0);bl.material.side=T.DoubleSide}}
+g=Po('grilo',32,[0,0,80],[-4,48,15]);add(g,new T.TorusGeometry(20.5,.45,10,72),noir(),-15,28,15.2);for(const r of[4,8,12,16])add(g,new T.TorusGeometry(r,.2,6,64),noir(),-15,28,15.3);for(let k=0;k<6;k++)add(g,box(41,.35,.35),noir(),-15,28,15.3,0,0,k*Math.PI/6);
 // 31 façade, 43 dessus, 44 couvercle des vannes
-g=Po('facade',31,[-30,60,96],[20,40,14.5]);{const s=new T.Shape([[-38.25,3],[38.25,3],[38.25,55],[-38.25,55]].map(p=>new T.Vector2(...p))),h=new T.Path();h.absarc(-15,28,21.5,0,7);s.holes.push(h);const fg=new T.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false,curveSegments:64}),u=fg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.03,u.getY(i)*.03);add(g,fg,tole(),0,0,14);}
+g=Po('facade',31,[0,72,112],[20,40,14.5]);{const s=new T.Shape([[-38.25,3],[38.25,3],[38.25,55],[-38.25,55]].map(p=>new T.Vector2(...p))),h=new T.Path();h.absarc(-15,28,21.5,0,7);s.holes.push(h);const fg=new T.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false,curveSegments:64}),u=fg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.03,u.getY(i)*.03);add(g,fg,tole(),0,0,14);}
  add(g,box(.6,33,28.5),tole(),38.3,38.5,0);add(g,new T.TorusGeometry(21.5,.6,10,72),tole(),-15,28,14.6);add(g,box(10,1.2,.3),noir(),26,8,14.7);
-g=Po('dessus',43,[-10,118,0],[0,55.6,0]);add(g,box(77.5,.6,29.5),tole(),0,55.4,0);add(g,box(77.5,1.6,.5),tole(),0,54.5,14.5);add(g,box(77.5,1.6,.5),tole(),0,54.5,-14.5);
-g=Po('couv',44,[64,0,40],[39,14,8]);add(g,box(.6,19,16),tole(),38.6,12.5,6);add(g,box(3,19,.6),tole(),37.4,12.5,14.2);
+g=Po('dessus',43,[0,108,0],[0,55.6,0]);add(g,box(77.5,.6,29.5),tole(),0,55.4,0);add(g,box(77.5,1.6,.5),tole(),0,54.5,14.5);add(g,box(77.5,1.6,.5),tole(),0,54.5,-14.5);
+g=Po('couv',44,[102,0,0],[39,14,8]);add(g,box(.6,19,16),tole(),38.6,12.5,6);add(g,box(3,19,.6),tole(),37.4,12.5,14.2);
 // 45 cloison
-g=Po('cloison',45,[30,100,-20],[8,50,4]);add(g,box(.4,50,24),zinc(),8,28.5,1.8);
+g=Po('cloison',45,[0,48,0],[8,50,4]);add(g,box(.4,50,24),zinc(),8,28.5,1.8);
 // 36 compresseur
-g=Po('comp',36,[0,-6,40],[22,30,8]);{const cm=m(0x2b2e33,.35,.42,1,'peint',.01);add(g,cyl(7,22,7,48),cm,22,16,1);for(const[y,s]of[[27,1],[5,-1]]){const d=add(g,new T.SphereGeometry(7,48,14,0,6.3,0,H),cm,22,y,1);d.scale.y=.38*s}
+g=Po('comp',36,[0,0,0],[22,30,8]);{const cm=m(0x2b2e33,.35,.42,1,'peint',.01);add(g,cyl(7,22,7,48),cm,22,16,1);for(const[y,s]of[[27,1],[5,-1]]){const d=add(g,new T.SphereGeometry(7,48,14,0,6.3,0,H),cm,22,y,1);d.scale.y=.38*s}
  add(g,cyl(2.4,1.6),noir(),22,16,8.4,H);add(g,box(4,4,1.2),blk(),22,16,8.6);for(const a of[0,2.1,4.2]){add(g,box(4,.5,2),zinc(),22+7.5*Math.cos(a),4.6,1+7.5*Math.sin(a),0,-a,0);add(g,cyl(1.1,2),m(0x1d1f22,0,.9),22+8.5*Math.cos(a),3.6,1+8.5*Math.sin(a))}}
 // 38 bouteille
-g=Po('bout',38,[-30,-4,60],[33,28,-6]);{const bm=m(0x3a3f45,.4,.45,1,'peint',.01);add(g,cyl(3.6,16,3.6,32),bm,33,17,-6);for(const[y,s]of[[25,1],[9,-1]]){const d=add(g,new T.SphereGeometry(3.6,32,10,0,6.3,0,H),bm,33,y,-6);d.scale.y=.45*s}add(g,box(8,.8,1.2),zinc(),30,14,-2.3)}
+g=Po('bout',38,[0,0,0],[33,28,-6]);{const bm=m(0x3a3f45,.4,.45,1,'peint',.01);add(g,cyl(3.6,16,3.6,32),bm,33,17,-6);for(const[y,s]of[[25,1],[9,-1]]){const d=add(g,new T.SphereGeometry(3.6,32,10,0,6.3,0,H),bm,33,y,-6);d.scale.y=.45*s}add(g,box(8,.8,1.2),zinc(),30,14,-2.3)}
 // 37 vanne 4 voies
-g=Po('v4v',37,[10,6,60],[24,42,8]);add(g,cyl(1.8,9),brass(),24,40,8,0,0,H);for(const x of[19.5,28.5])add(g,cyl(1.9,.6),brass(),x,40,8,0,0,H);add(g,box(3.6,3.4,3.6),noir(),24,40,11.6);add(g,box(1.6,1,1),zinc(),24,40,9.8);for(const x of[21,24,27])add(g,cyl(.6,1.6),cu(),x,37.7,8);add(g,cyl(.7,1.6),cu(),24,42.3,8);
+g=Po('v4v',37,[45,0,0],[24,42,8]);add(g,cyl(1.8,9),brass(),24,40,8,0,0,H);for(const x of[19.5,28.5])add(g,cyl(1.9,.6),brass(),x,40,8,0,0,H);add(g,box(3.6,3.4,3.6),noir(),24,40,11.6);add(g,box(1.6,1,1),zinc(),24,40,9.8);for(const x of[21,24,27])add(g,cyl(.6,1.6),cu(),x,37.7,8);add(g,cyl(.7,1.6),cu(),24,42.3,8);
 // 39 détendeur
-g=Po('det',39,[40,0,60],[31,26,12]);add(g,cyl(1,7,1,24),brass(),31,21.5,12);add(g,cyl(2,4.2,2,32),noir(),31,26.2,12);add(g,box(1.2,1.6,1.6),blk(),31,26.2,14.2);
+g=Po('det',39,[45,0,0],[31,26,12]);add(g,cyl(1,7,1,24),brass(),31,21.5,12);add(g,cyl(2,4.2,2,32),noir(),31,26.2,12);add(g,box(1.2,1.6,1.6),blk(),31,26.2,14.2);
 // 40 vannes d'arrêt
-g=Po('vannes',40,[44,-10,50],[39,13,10]);for(const[y,r]of[[16,1.2],[10,.9]]){add(g,box(3.4,2.6,2.6),brass(),36.4,y,10);nut(g,38.9,y,10,r+.6,1.6);add(g,cyl(.7,1.4),brass(),36.4,y+2,10);add(g,cyl(.9,1.2),noir(),36.4,y+3,10);add(g,cyl(.5,1.6),brass(),36.4,y,12.1,H)}add(g,box(.6,10,5),zinc(),35,13,10);
+g=Po('vannes',40,[82,0,0],[39,13,10]);for(const[y,r]of[[16,1.2],[10,.9]]){add(g,box(3.4,2.6,2.6),brass(),36.4,y,10);nut(g,38.9,y,10,r+.6,1.6);add(g,cyl(.7,1.4),brass(),36.4,y+2,10);add(g,cyl(.9,1.2),noir(),36.4,y+3,10);add(g,cyl(.5,1.6),brass(),36.4,y,12.1,H)}add(g,box(.6,10,5),zinc(),35,13,10);
 // 41 carte Inverter et dissipateur
-g=Po('carte',41,[-20,86,0],[20,52,4]);add(g,box(28,.3,20),mr(0x2f6b3c,.2,.5,'pcb',2,2),22.5,51.3,1);add(g,box(28,2.4,20),zinc(),22.5,53,1);for(let k=0;k<12;k++)add(g,box(.3,6,8),alu(),2+k*.9,48,0);add(g,box(12,.6,9),alu(),6.5,51.2,0);for(const[x,z,h]of[[14,4,2.2],[18,-4,1.6],[26,6,2.6],[30,-3,1.4]])add(g,cyl(.9,h),m(0x1d2a52,.3,.4),x,50.2-h/2+.2,z);
+g=Po('carte',41,[0,78,0],[20,52,4]);add(g,box(28,.3,20),mr(0x2f6b3c,.2,.5,'pcb',2,2),22.5,51.3,1);add(g,box(28,2.4,20),zinc(),22.5,53,1);for(let k=0;k<12;k++)add(g,box(.3,6,8),alu(),2+k*.9,48,0);add(g,box(12,.6,9),alu(),6.5,51.2,0);for(const[x,z,h]of[[14,4,2.2],[18,-4,1.6],[26,6,2.6],[30,-3,1.4]])add(g,cyl(.9,h),m(0x1d2a52,.3,.4),x,50.2-h/2+.2,z);
 // 42 bornier extérieur
-g=Po('born',42,[40,96,10],[38,46,8]);add(g,box(2,6,7),m(0xf2f2ee,0,.5),37,44,8);for(let k=0;k<4;k++)add(g,cyl(.3,.8),brass(),38.2,42.2+k*1.3,8,0,0,H);
+g=Po('born',42,[82,0,0],[38,46,8]);add(g,box(2,6,7),m(0xf2f2ee,0,.5),37,44,8);for(let k=0;k<4;k++)add(g,cyl(.3,.8),brass(),38.2,42.2+k*1.3,8,0,0,H);
 // 47 tuyauteries frigorifiques extérieures
 const XDIS=[[22,29.5,1],[22,46,1],[24,46,8],[24,43,8]],XE=[[21,37.3,8],[21,35,8],[14,35,2],[14,48,-9],[20.5,48,-12.5]],XGV=[[27,37.3,8],[27,33,8],[34,26,10],[34,16,10],[34.7,16,10]],
  XS=[[24,37.3,8],[24,34,5],[33,33,-6],[33,28.5,-6]],XB=[[33,7.6,-6],[33,6.4,-4],[30,8.5,0],[28.9,9,1]],XL1=[[34.7,10,10],[31,10,11],[31,18,12]],XL2=[[31,25,12],[31,44,12],[31,44,-9.5],[22,44,-10],[22,14,-10],[20.5,12,-12.5]];
-g=Po('tubo',47,[36,40,-10],[14,40,2]);for(const p of[XDIS,XE,XGV,XS,XB,XL1,XL2])tube(g,p,.5,cu(),1.8);
+g=Po('tubo',47,[45,0,0],[14,40,2]);for(const p of[XDIS,XE,XGV,XS,XB,XL1,XL2])tube(g,p,.5,cu(),1.8);
 // pointillés de raccordement : [pièce A, pièce B, point commun (coordonnées du sol), circuit]
 const FG=0xc2407a,FLQ=0xe0a02f,EV=0x35b0d8,GR=0x7b8489,O=(...p)=>ow(...p),I=(...p)=>iw(...p);
 const J=[['plaque','bati',I(0,25,1),GR],['bati','ech',I(-20,24,6),GR],['bati','vent',I(FL,FY,FZ),GR],['vent','moti',I(29.7,FY,FZ),GR],['ech','bac',I(0,10.5,21.5),EV],['bac','flexi',I(-31,4.8,18),EV],['bati','volet',I(-35,2.4,21.6),GR],['bati','defl',I(-20,2,18),GR],
@@ -316,8 +316,11 @@ const fit=dir=>{place();const d=dir?dir.clone().normalize():cam.position.clone()
  const r=new T.Vector3(0,1,0).cross(d).normalize(),u=d.clone().cross(r),b=new T.Box3(),q=new T.Box3();
  parts.forEach(p=>{if(!p.visible)return;q.setFromObject(p);for(let i=0;i<8;i++){v.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z);b.expandByPoint(new T.Vector3(v.dot(r),v.dot(u),v.dot(d)))}});
  b.min.y-=7;const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),pad=W>=900?60:ex>.1?14:30,t=Math.tan(cam.fov*Math.PI/360);
- const old=ctl.target.clone();busy=true;if(dir)off.set(0,0,0);reach=s.y*.5;wide=s.x*.5;lim(off);const dist=(Math.max(s.y/2/t*1.02,s.x/2/(t*(W-2*pad)/Hh))+s.z*.12)*1.08;
- ctl.target.copy(r.multiplyScalar(c.x).add(u.multiplyScalar(c.y)).add(d.clone().multiplyScalar(c.z)));const zoom=!dir&&last?cam.position.distanceTo(old)/last:1;last=dist;cam.position.copy(ctl.target).addScaledVector(d,dist*zoom);ctl.minDistance=dist*.15;ctl.maxDistance=dist*1.8;base.copy(ctl.target);ctl.target.add(off);cam.position.add(off);ctl.update();busy=false};
+ const old=ctl.target.clone();busy=true;if(dir)off.set(0,0,0);reach=s.y*.5;wide=s.x*.5;lim(off);const dist=(Math.max(s.y/2/t*1.02,s.x/2/(t*(W-2*pad)/Hh))+s.z*.12)*1.12;
+ ctl.target.copy(r.multiplyScalar(c.x).add(u.multiplyScalar(c.y)).add(d.clone().multiplyScalar(c.z)));const zoom=!dir&&last?cam.position.distanceTo(old)/last:1;last=dist;cam.position.copy(ctl.target).addScaledVector(d,dist*zoom);// correction de perspective : recentre et rapproche/éloigne d'après la projection réelle des pièces
+ if(dir)for(let it=0;it<3;it++){cam.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;parts.forEach(p=>{if(!p.visible)return;q.setFromObject(p);for(let i=0;i<8;i++){v.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}});
+  const L=cam.position.distanceTo(ctl.target),ax=(1-2*pad/W)*.98,k=Math.max((x1-x0)/2/ax,(y1-y0)/2/.94);const R2=new T.Vector3(0,1,0).cross(d).normalize(),U2=d.clone().cross(R2);ctl.target.add(R2.multiplyScalar((x0+x1)/2*L*t*cam.aspect)).add(U2.multiplyScalar((y0+y1)/2*L*t));cam.position.copy(ctl.target).addScaledVector(d,L*k);ctl.update();last=L*k}
+ ctl.minDistance=last*.15;ctl.maxDistance=last*1.8;base.copy(ctl.target);ctl.target.add(off);cam.position.add(off);ctl.update();busy=false};
 const hold=()=>{if(busy)return;const o=ctl.target.clone().sub(base),n=lim(o.clone());off.copy(n);n.sub(o);ctl.target.add(n);cam.position.add(n)};
 const move=(kx,ky)=>{const n=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize().multiplyScalar(kx).add(off);n.y+=ky;lim(n);const d=n.clone().sub(off);busy=true;off.copy(n);ctl.target.add(d);cam.position.add(d);ctl.update();busy=false;draw()};
 const label=()=>{const p=parts.find(p=>p.userData.n===sel);if(!sel||!p)return;v.copy(p.userData.a).add(p.position).project(cam);const x=(v.x+1)*W/2,y=(1-v.y)*Hh/2,b=tags[sel],w=b.offsetWidth,l=lines[sel].firstChild,c=lines[sel].lastChild,
