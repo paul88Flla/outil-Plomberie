@@ -25,7 +25,7 @@ header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
 #tags div{display:none;position:absolute;left:0;top:0;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;background:var(--bg);font-weight:500;font-size:15px;white-space:nowrap;pointer-events:none}#tags .on{display:flex}
-#anim{padding:12px 20px 0;max-width:1240px;margin:auto}#anim[hidden],#anim-go[hidden]{display:none}#at{margin:0 0 10px;font-weight:500;min-height:3em;max-width:70ch}#anim .bt{margin-top:0}#anim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;vertical-align:middle}
+#anim{padding:12px 20px 0;max-width:1240px;margin:auto}#anim[hidden],.ago[hidden]{display:none}.bt{flex-wrap:wrap}#at{margin:0 0 10px;font-weight:500;min-height:3em;max-width:70ch}#anim .bt{margin-top:0}#anim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;vertical-align:middle}
 #ud{display:flex;gap:10px;padding:12px 20px 0;max-width:1240px;margin:auto}#ud button{display:grid;place-items:center;flex:1;max-width:90px;height:44px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;pointer-events:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
 #bar{padding:14px 20px 4px;max-width:1240px;margin:auto}
@@ -39,13 +39,13 @@ header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);
 .bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
 #info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
 #info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
-@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1;padding:0 6px;white-space:nowrap}header{padding:12px 16px 10px}h1{font-size:26px}}
+@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1 1 40%;padding:0 6px;white-space:nowrap}header{padding:12px 16px 10px}h1{font-size:26px}}
 </style>
 <header><h1>Chaudière murale gaz à condensation</h1><p class="mod">Modèle : Atlantic Naia 2 Micro</p><div class="pres"><p><b>Murale :</b> elle se fixe au mur. Compacte, elle réunit dans un seul caisson le brûleur, le corps de chauffe, la pompe, le vase d'expansion et les sécurités. Ce modèle est mixte : il chauffe l'eau des radiateurs et produit l'eau chaude sanitaire à la demande, grâce à un échangeur à plaques.</p><p><b>Gaz :</b> elle brûle du gaz naturel ou du propane. L'air de combustion arrive et les fumées repartent par une ventouse étanche, sans prendre d'air dans la pièce.</p><p><b>Condensation :</b> les fumées contiennent de la vapeur d'eau. En passant sur la partie la plus froide de l'échangeur, celle où arrive l'eau de retour, cette vapeur se condense et lui cède sa chaleur. La chaudière récupère ainsi une chaleur qu'une chaudière classique perd par le conduit. Elle condense d'autant mieux que le retour est froid, sous environ 55 °C : radiateurs basse température ou plancher chauffant. Les condensats, légèrement acides, partent à l'égout par un siphon.</p></div><p>Glisse pour tourner, pince pour zoomer, utilise les flèches (ou deux doigts) pour te déplacer, touche un organe pour l'isoler.</p></header>
 <div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
 <div id="anim" hidden><p id="at"></p><div class="bt"><button id="aprev" aria-label="Étape précédente"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="apause">Pause</button><button id="anext" aria-label="Étape suivante"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button><button id="astop">Arrêter</button></div></div>
 <div id="ud"><button id="left" aria-label="Aller à gauche"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button><button id="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button><button id="right" aria-label="Aller à droite"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button></div>
-<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button><button id="anim-go">Animation</button></div></div>
+<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button><button id="anim-ch" class="ago">Chauffage</button><button id="anim-san" class="ago">Sanitaire</button></div></div>
 <div id="info" aria-live="polite"></div>
 <style>
 main{padding:26px 20px 40px;max-width:1240px;margin:auto;border-top:1px solid var(--line)}
@@ -280,7 +280,7 @@ R.domElement.addEventListener('pointerup',e=>{if(A.on||!dn||Math.hypot(e.clientX
  if(h)pick(h);else if(sel)pick(sel)});
 // ANIMATION : chemin du gaz, de l'air, des fumées et des condensats, étape par étape (pièces emboîtées, caisson masqué)
 const GQ=0xf2d024,AQ=0x9fd3ff,MX=0xffb347,SQ=0xc4bcb0,EQ=0x8fe08a,DUR=9;
-const STEPS=[
+const COMB=[
 {t:"Le gaz arrive sous la chaudière et traverse la vanne gaz, qui ne s'ouvre que sur ordre de la carte.",k:['gaz','tubegaz'],g:['gaz','tubegaz'],f:['gaz','tubegaz'],d:[.8,.3,1],
  p:[[GQ,[['gaz',XG,-37,18.3],['gaz',XG,-21,18.3],['tubegaz',XG,-19.6,18.3],['tubegaz',XG,-17.4,18.3],['tubegaz',-3.2,-14.2,18.3],['tubegaz',-3.2,-12.4,18.3]]]]},
 {t:"Le ventilateur aspire l'air arrivé par la ventouse, à travers le silencieux. Le gaz le rejoint au venturi.",k:['tubegaz','ventilo','silencieux','ventouse'],g:['silencieux','tubegaz'],f:['ventilo','silencieux','tubegaz'],d:[1,.3,.9],
@@ -293,6 +293,27 @@ const STEPS=[
  p:[[SQ,[['chaude',-4.3,18.5,14],['chaude',-4.3,23,12],['froide',-4.3,23,5.5],['corps',-4.3,26.6,5.5],['corps',-4.3,27.8,9.5],['ventouse',-4.3,29,9.5],['ventouse',-4.3,31.5,9.5],['ventouse',0,34.5,15.5],['ventouse',0,44,15.5]]]]},
 {t:"La vapeur des fumées condense sur la spire froide. L'eau descend par le tube jusqu'au siphon, puis part à l'égout.",k:['froide','tcond','siphon','corps'],g:['corps','tcond'],f:['tcond','siphon'],d:[.8,.3,1],
  p:[[EQ,[['corps',-10.7,-.6,9.2],['tcond',-10.7,-1.6,9.2],['tcond',-10.7,-4.3,9.5],['tcond',-17.6,-5.6,9.6],['tcond',-17.6,-12,12],['tcond',-17.2,-13.2,18.5],['tcond',-15.6,-13.2,20.4],['siphon',-15.4,-13.6,21.5],['siphon',-15.4,-29.4,21.5],['siphon',-15.4,-37,21.5]]]]}];
+const RQ=0x3d8fe0,CQ=0xe0453a,EFQ=0x7fd3f0,ECQ=0xf08a2a;
+const R0=(k,z,a0,n)=>[...Array(n+1)].map((_,i)=>{const a=a0+i*6.283/n;return[k,-4.3+8.6*Math.cos(a),13.7+8.6*Math.sin(a),z]});
+const CHAUF=[
+{t:"Chauffage : l'eau refroidie revient des radiateurs. La vanne 3 voies est en position chauffage, la pompe aspire cette eau et la pousse.",k:['retour','pompe','v3v'],g:['retour','pompe'],f:['retour','pompe','v3v'],d:[1,.3,.9],flame:1,
+ p:[[RQ,[['retour',XR,-37,ZP],['retour',XR,-25,ZP],['retour',13.6,-23.6,12],['pompe',13.6,-23.6,16],['retour',16.4,-18.8,11],['tretour',16.4,-16.6,11]]]]},
+{t:"Elle monte par le tube retour, passe devant la sonde retour et entre dans le corps de chauffe : d'abord la spire de condensation, puis les spires chaudes.",k:['tretour','sretour','corps','froide','chaude'],g:['corps','froide','chaude','tretour'],f:['corps','tretour'],d:[1,.3,.7],flame:1,
+ p:[[RQ,[['tretour',16.4,-16.6,11],['tretour',16.4,-11.1,11],['tretour',16.4,-11.1,5.6],['tretour',XD,-11.1,5.6],['tretour',XD,-.9,5.6],['corps',-16,7,5],...R0('froide',5,3.14,24),['corps',-16,13.7,5],['corps',-16,20.4,9]]],
+    [CQ,[['corps',-16,20.4,9],['corps',-16,20.4,13],...R0('chaude',13,3.14,24),['corps',-16,13.7,ZP],['corps',XD,0,ZP]]]]},
+{t:"Chaude, elle passe devant la sonde départ et descend par le tube et le groupe départ vers les radiateurs.",k:['tdepart','sdepart','gdepart'],g:['tdepart','gdepart'],f:['tdepart','gdepart'],d:[.8,.3,1],flame:1,
+ p:[[CQ,[['corps',XD,0,ZP],['tdepart',XD,-.9,ZP],['tdepart',XD,-18.4,ZP],['gdepart',XD,-23.6,ZP],['gdepart',XD,-31.5,ZP],['gdepart',XD,-37,ZP]]]]}];
+const SANI=[
+{t:"Sanitaire : on ouvre un robinet. L'eau froide entre, traverse le filtre puis le débitmètre, qui prévient la carte.",k:['gefs','filtre','debit'],g:['gefs','debit','filtre'],f:['gefs','filtre','debit'],d:[.8,.3,1],flame:1,
+ p:[[EFQ,[['gefs',XE,-37,ZP],['gefs',XE,-27,ZP],['filtre',XE,-27,15.5],['gefs',XE,-27,ZP],['debit',XE,-24,ZP],['debit',XE,-21.6,13],['debit',8.4,-21.2,12],['debit',8.4,-21.2,8.6]]]]},
+{t:"La vanne 3 voies bascule : l'eau de chauffage ne va plus aux radiateurs. Elle tourne en boucle entre le corps de chauffe et l'échangeur à plaques.",k:['v3v','plaques','gdepart','gecs','retour','pompe','tretour','tdepart','corps'],g:['corps','retour','gdepart','gecs','plaques','tdepart','tretour','pompe'],f:['plaques','gdepart','retour','tdepart'],d:[.8,.3,1],flame:1,
+ p:[[CQ,[['corps',XD,0,ZP],['tdepart',XD,-.9,ZP],['tdepart',XD,-18.4,ZP],['gdepart',XD,-25,ZP],['gdepart',-12,-25,ZP],['gecs',-10.6,-25,ZP],['gecs',-10.2,-25,10],['gecs',-5.8,-25,10],['gecs',-5.8,-25,8.6],['plaques',-5.8,-25,7]]],
+    [RQ,[['plaques',-5.8,-25,7],['plaques',8.4,-25,7],['v3v',8.4,-25,8.6],['v3v',8.4,-25,10],['v3v',10.7,-25,10],['retour',13.6,-23.6,12],['pompe',13.6,-23.6,16],['retour',16.4,-18.8,11],['tretour',16.4,-16.6,11],['tretour',16.4,-11.1,11],['tretour',16.4,-11.1,5.6],['tretour',XD,-11.1,5.6],['tretour',XD,-.9,5.6]]]]},
+{t:"Dans l'échangeur, l'eau froide et l'eau de chauffage circulent en sens inverse, une plaque sur deux, sans se mélanger : l'eau froide se réchauffe.",k:['plaques','debit','gecs'],g:['plaques','debit','gecs'],f:['plaques'],d:[.5,.45,1],flame:1,
+ p:[[EFQ,[['debit',8.4,-21.2,8.6],['plaques',8.4,-21.2,6],['plaques',1.3,-21.2,6]]],[ECQ,[['plaques',1.3,-21.2,6],['plaques',-5.8,-21.2,6],['plaques',-5.8,-21.2,8.6]]],[CQ,[['plaques',-5.8,-25,5],['plaques',1.3,-25,5]]],[RQ,[['plaques',1.3,-25,5],['plaques',8.4,-25,5]]]]},
+{t:"L'eau chaude passe devant la sonde d'eau chaude et part vers le robinet par le groupe départ eau chaude.",k:['gecs','secs','plaques'],g:['gecs'],f:['gecs','secs'],d:[.8,.3,1],flame:1,
+ p:[[ECQ,[['plaques',-5.8,-21.2,8.6],['gecs',-5.8,-21.2,ZP],['gecs',XS,-21.2,ZP],['gecs',XS,-24.2,ZP],['gecs',XS,-29.4,ZP],['gecs',XS,-37,ZP]]]]}];
+let STEPS=COMB;
 const A={on:0,i:0,run:1,t:0,s:0,last:0,ex:77,from:null,to:null};
 const DOTS=1400,dots=new T.InstancedMesh(new T.SphereGeometry(.5,10,8),new T.MeshBasicMaterial({toneMapped:false}),DOTS);dots.frustumCulled=false;dots.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DOTS*3),3);dots.count=0;sc.add(dots);
 const glow=c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -303,7 +324,7 @@ const W3=(k,x,y,z)=>new T.Vector3(x,y,z).add(id[k].position);
 const P0=paint;
 paint=()=>{P0();if(!A.on)return;const s=STEPS[A.i],hl=new Set(s.k.map(k=>id[k].userData.n)),gh=new Set((s.g||[]).map(k=>id[k].userData.n));
  parts.forEach(p=>{const n=p.userData.n,k=hl.has(n)?(gh.has(n)?.3:1):.08;p.visible=n!==40&&(!p.userData.near||ex<.2);p.traverse(o=>{const a=o.material;if(!a)return;const b=o.userData.o;a.opacity=b*k;const tr=a.opacity<1;if(a.transparent!==tr&&!a.map){a.transparent=tr;a.needsUpdate=true}a.depthWrite=k===1&&b===1;if(a.emissive)a.emissive.set(0)})})};
-const focus=(keys,dir)=>{const b=new T.Box3(),q=new T.Box3();keys.forEach(k=>{q.setFromObject(id[k]);b.union(q)});const c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2,t=Math.tan(cam.fov*Math.PI/360);
+const focus=(keys,dir)=>{const b=new T.Box3(),q=new T.Box3();keys.forEach(k=>{q.setFromObject(id[k]);b.union(q)});const c=b.getCenter(new T.Vector3()),r=Math.max(14,b.getSize(new T.Vector3()).length()/2),t=Math.tan(cam.fov*Math.PI/360);
  return[c,c.clone().addScaledVector(new T.Vector3(...dir).normalize(),r/Math.min(t,t*cam.aspect)*1.15)]};
 const go=i=>{A.i=(i+STEPS.length)%STEPS.length;A.s=0;A.from=[ctl.target.clone(),cam.position.clone()];A.to=focus(STEPS[A.i].f,STEPS[A.i].d);$('#at').textContent=STEPS[A.i].t;paint()};
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
@@ -321,9 +342,9 @@ const frame=()=>{const s=STEPS[A.i];let n=0;const c=new T.Color(),M=new T.Matrix
  const fl=s.flame?(s.spark?Math.max(0,Math.min(1,(A.s-1.2)/1.2)):1):0;flame.visible=fl>0;if(fl>0){flame.position.copy(W3('porte',-4.3,13.7,14.4));const k=1+.05*Math.sin(A.t*23)+.03*Math.sin(A.t*37);flame.scale.set(fl*k,fl*k,1)}
  draw()};
 const loop=t=>{if(!A.on)return;const dt=Math.min(.05,(t-(A.last||t))/1000);A.last=t;if(A.run){A.t+=dt;A.s+=dt;if(A.s>DUR)go(A.i+1)}frame();requestAnimationFrame(loop)};
-const start=()=>{if(A.on)return;sel=0;info();A.ex=$('#ex').value;$('#ex').value=0;bar();place();A.on=1;A.run=1;A.t=0;A.last=0;$('#apause').textContent='Pause';ctl.minDistance=0;ctl.maxDistance=Infinity;$('#anim').hidden=false;$('#anim-go').hidden=true;go(0);requestAnimationFrame(loop);$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
-const stop=()=>{if(!A.on)return;A.on=0;dots.count=0;flame.visible=spark.visible=false;$('#ex').value=A.ex;bar();$('#anim').hidden=true;$('#anim-go').hidden=false;paint();fit(home());draw()};
-$('#anim-go').onclick=start;$('#astop').onclick=stop;$('#apause').onclick=()=>{A.run=!A.run;$('#apause').textContent=A.run?'Pause':'Reprendre'};
+const start=L=>{if(A.on)return;STEPS=L;sel=0;info();A.ex=$('#ex').value;$('#ex').value=0;bar();place();A.on=1;A.run=1;A.t=0;A.last=0;$('#apause').textContent='Pause';ctl.minDistance=0;ctl.maxDistance=Infinity;$('#anim').hidden=false;document.querySelectorAll('.ago').forEach(b=>b.hidden=true);go(0);requestAnimationFrame(loop);$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+const stop=()=>{if(!A.on)return;A.on=0;dots.count=0;flame.visible=spark.visible=false;$('#ex').value=A.ex;bar();$('#anim').hidden=true;document.querySelectorAll('.ago').forEach(b=>b.hidden=false);paint();fit(home());draw()};
+$('#anim-ch').onclick=()=>start([...COMB,...CHAUF]);$('#anim-san').onclick=()=>start([...COMB,...SANI]);$('#astop').onclick=stop;$('#apause').onclick=()=>{A.run=!A.run;$('#apause').textContent=A.run?'Pause':'Reprendre'};
 $('#aprev').onclick=()=>{if(A.on)go(A.i-1)};$('#anext').onclick=()=>{if(A.on)go(A.i+1)};
 {const l=$('#list').onclick;$('#list').onclick=e=>{stop();l(e)}}
 for(const q of['#ex','#face','#reset']){const e=$(q),h=q==='#ex'?'oninput':'onclick',o=e[h];e[h]=ev=>{stop();o(ev)}}
