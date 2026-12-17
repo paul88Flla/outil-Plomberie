@@ -25,6 +25,7 @@ header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
 #tags div{display:none;position:absolute;left:0;top:0;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;background:var(--bg);font-weight:500;font-size:15px;white-space:nowrap;pointer-events:none}#tags .on{display:flex}
+#anim{padding:12px 20px 0;max-width:1240px;margin:auto}#anim[hidden],#anim-go[hidden]{display:none}#at{margin:0 0 10px;font-weight:500;min-height:3em;max-width:70ch}#anim .bt{margin-top:0}#anim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;vertical-align:middle}
 #ud{display:flex;gap:10px;padding:12px 20px 0;max-width:1240px;margin:auto}#ud button{display:grid;place-items:center;flex:1;max-width:90px;height:44px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;pointer-events:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
 #bar{padding:14px 20px 4px;max-width:1240px;margin:auto}
@@ -38,12 +39,13 @@ header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);
 .bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
 #info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
 #info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
-@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1}header{padding:12px 16px 10px}h1{font-size:26px}}
+@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1;padding:0 6px;white-space:nowrap}header{padding:12px 16px 10px}h1{font-size:26px}}
 </style>
 <header><h1>Chaudière murale gaz à condensation</h1><p class="mod">Modèle : Atlantic Naia 2 Micro</p><div class="pres"><p><b>Murale :</b> elle se fixe au mur. Compacte, elle réunit dans un seul caisson le brûleur, le corps de chauffe, la pompe, le vase d'expansion et les sécurités. Ce modèle est mixte : il chauffe l'eau des radiateurs et produit l'eau chaude sanitaire à la demande, grâce à un échangeur à plaques.</p><p><b>Gaz :</b> elle brûle du gaz naturel ou du propane. L'air de combustion arrive et les fumées repartent par une ventouse étanche, sans prendre d'air dans la pièce.</p><p><b>Condensation :</b> les fumées contiennent de la vapeur d'eau. En passant sur la partie la plus froide de l'échangeur, celle où arrive l'eau de retour, cette vapeur se condense et lui cède sa chaleur. La chaudière récupère ainsi une chaleur qu'une chaudière classique perd par le conduit. Elle condense d'autant mieux que le retour est froid, sous environ 55 °C : radiateurs basse température ou plancher chauffant. Les condensats, légèrement acides, partent à l'égout par un siphon.</p></div><p>Glisse pour tourner, pince pour zoomer, utilise les flèches (ou deux doigts) pour te déplacer, touche un organe pour l'isoler.</p></header>
 <div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="anim" hidden><p id="at"></p><div class="bt"><button id="aprev" aria-label="Étape précédente"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="apause">Pause</button><button id="anext" aria-label="Étape suivante"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button><button id="astop">Arrêter</button></div></div>
 <div id="ud"><button id="left" aria-label="Aller à gauche"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button><button id="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button><button id="right" aria-label="Aller à droite"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button></div>
-<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button></div></div>
+<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button><button id="anim-go">Animation</button></div></div>
 <div id="info" aria-live="polite"></div>
 <style>
 main{padding:26px 20px 40px;max-width:1240px;margin:auto;border-top:1px solid var(--line)}
@@ -273,9 +275,58 @@ const bar=()=>{const e=$('#ex');e.style.setProperty('--p',e.value+'%');$('#pc').
 $('#ex').oninput=()=>{bar();paint();fit();draw()};
 $('#face').onclick=()=>{fit(face);draw()};$('#reset').onclick=()=>{sel=0;info();paint();fit(home());draw()};
 let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
-R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=S.getBoundingClientRect(),rc=new T.Raycaster(),vis=parts.filter(p=>p.visible);let h=0;
+R.domElement.addEventListener('pointerup',e=>{if(A.on||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=S.getBoundingClientRect(),rc=new T.Raycaster(),vis=parts.filter(p=>p.visible);let h=0;
  for(const[a,c]of[[0,0],[8,0],[-8,0],[0,8],[0,-8],[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]]){rc.setFromCamera(new T.Vector2((e.clientX-b.left+a)/W*2-1,1-(e.clientY-b.top+c)/Hh*2),cam);const o=rc.intersectObjects(vis,true)[0];const n=o&&o.object.parent.userData.n;if(n&&n!==40){h=n;break}if(n)h=40}
  if(h)pick(h);else if(sel)pick(sel)});
+// ANIMATION : chemin du gaz, de l'air, des fumées et des condensats, étape par étape (pièces emboîtées, caisson masqué)
+const GQ=0xf2d024,AQ=0x9fd3ff,MX=0xffb347,SQ=0xc4bcb0,EQ=0x8fe08a,DUR=9;
+const STEPS=[
+{t:"Le gaz arrive sous la chaudière et traverse la vanne gaz, qui ne s'ouvre que sur ordre de la carte.",k:['gaz','tubegaz'],g:['gaz','tubegaz'],f:['gaz','tubegaz'],d:[.8,.3,1],
+ p:[[GQ,[['gaz',XG,-37,18.3],['gaz',XG,-21,18.3],['tubegaz',XG,-19.6,18.3],['tubegaz',XG,-17.4,18.3],['tubegaz',-3.2,-14.2,18.3],['tubegaz',-3.2,-12.4,18.3]]]]},
+{t:"Le ventilateur aspire l'air arrivé par la ventouse, à travers le silencieux. Le gaz le rejoint au venturi.",k:['tubegaz','ventilo','silencieux','ventouse'],g:['silencieux','tubegaz'],f:['ventilo','silencieux','tubegaz'],d:[1,.3,.9],
+ p:[[AQ,[['ventouse',3.8,44,15.5],['ventouse',3.8,36,15.5],['silencieux',10,30,6],['silencieux',10,-5,7],['silencieux',2.8,-7,7],['silencieux',-3.6,-7,7],['silencieux',-8,-7.2,7],['silencieux',-10.4,-8.6,7],['silencieux',-10.4,-9.3,15],['silencieux',-5.6,-8.6,15],['ventilo',-2.2,-8.6,15]]],
+    [GQ,[['tubegaz',-3.2,-14.2,18.3],['tubegaz',-3.2,-12.4,18.3],['ventilo',-3.2,-10.4,17.2],['ventilo',-2.2,-8.6,15]]]]},
+{t:"Le ventilateur pousse le mélange air-gaz dans le conduit jusqu'au brûleur. Sa vitesse règle la puissance.",k:['ventilo','porte'],g:['porte'],f:['ventilo','porte'],d:[1,.25,.9],rad:1,
+ p:[[MX,[['ventilo',-2.2,-8.6,15],['ventilo',1.85,-9.9,15],['ventilo',1.85,-4.9,15],['porte',1.85,-1.4,15],['porte',.6,1,20],['porte',-2.6,8.6,23],['porte',-4.3,13.9,21.6],['porte',-4.3,13.7,18],['porte',-4.3,13.7,10.5]]]]},
+{t:"L'électrode fait jaillir l'étincelle qui allume le mélange, puis elle contrôle la flamme par ionisation.",k:['electrode','porte'],g:['porte'],f:['electrode','porte'],d:[1,.2,.8],rad:1,spark:1,flame:1,p:[]},
+{t:"Les fumées traversent les spires chaudes, puis la spire de condensation, et sortent par la ventouse.",k:['chaude','froide','corps','ventouse','porte'],g:['corps','ventouse','porte','chaude','froide'],f:['corps','ventouse'],d:[1,.3,.25],flame:1,
+ p:[[SQ,[['chaude',-4.3,18.5,14],['chaude',-4.3,23,12],['froide',-4.3,23,5.5],['corps',-4.3,26.6,5.5],['corps',-4.3,27.8,9.5],['ventouse',-4.3,29,9.5],['ventouse',-4.3,31.5,9.5],['ventouse',0,34.5,15.5],['ventouse',0,44,15.5]]]]},
+{t:"La vapeur des fumées condense sur la spire froide. L'eau descend par le tube jusqu'au siphon, puis part à l'égout.",k:['froide','tcond','siphon','corps'],g:['corps','tcond'],f:['tcond','siphon'],d:[.8,.3,1],
+ p:[[EQ,[['corps',-10.7,-.6,9.2],['tcond',-10.7,-1.6,9.2],['tcond',-10.7,-4.3,9.5],['tcond',-17.6,-5.6,9.6],['tcond',-17.6,-12,12],['tcond',-17.2,-13.2,18.5],['tcond',-15.6,-13.2,20.4],['siphon',-15.4,-13.6,21.5],['siphon',-15.4,-29.4,21.5],['siphon',-15.4,-37,21.5]]]]}];
+const A={on:0,i:0,run:1,t:0,s:0,last:0,ex:77,from:null,to:null};
+const DOTS=1400,dots=new T.InstancedMesh(new T.SphereGeometry(.5,10,8),new T.MeshBasicMaterial({toneMapped:false}),DOTS);dots.frustumCulled=false;dots.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DOTS*3),3);dots.count=0;sc.add(dots);
+const glow=c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+const flame=new T.Group();{const a=new T.Mesh(new T.CylinderGeometry(4.6,4.6,9.4,40,1,true),glow(0x3d8bff));a.rotation.x=H;const b=new T.Mesh(new T.CylinderGeometry(3.9,3.9,9.4,40,1,true),glow(0x9fd0ff));b.rotation.x=H;flame.add(a,b)}flame.visible=false;sc.add(flame);
+const spark=new T.Mesh(new T.SphereGeometry(.9,12,10),glow(0xcfe8ff));spark.visible=false;sc.add(spark);
+const rnd=[...Array(200)].map((_,i)=>[Math.sin(i*12.9898)*43758.5453%1,Math.sin(i*78.233)*12345.678%1].map(Math.abs));
+const W3=(k,x,y,z)=>new T.Vector3(x,y,z).add(id[k].position);
+const P0=paint;
+paint=()=>{P0();if(!A.on)return;const s=STEPS[A.i],hl=new Set(s.k.map(k=>id[k].userData.n)),gh=new Set((s.g||[]).map(k=>id[k].userData.n));
+ parts.forEach(p=>{const n=p.userData.n,k=hl.has(n)?(gh.has(n)?.3:1):.08;p.visible=n!==40&&(!p.userData.near||ex<.2);p.traverse(o=>{const a=o.material;if(!a)return;const b=o.userData.o;a.opacity=b*k;const tr=a.opacity<1;if(a.transparent!==tr&&!a.map){a.transparent=tr;a.needsUpdate=true}a.depthWrite=k===1&&b===1;if(a.emissive)a.emissive.set(0)})})};
+const focus=(keys,dir)=>{const b=new T.Box3(),q=new T.Box3();keys.forEach(k=>{q.setFromObject(id[k]);b.union(q)});const c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2,t=Math.tan(cam.fov*Math.PI/360);
+ return[c,c.clone().addScaledVector(new T.Vector3(...dir).normalize(),r/Math.min(t,t*cam.aspect)*1.15)]};
+const go=i=>{A.i=(i+STEPS.length)%STEPS.length;A.s=0;A.from=[ctl.target.clone(),cam.position.clone()];A.to=focus(STEPS[A.i].f,STEPS[A.i].d);$('#at').textContent=STEPS[A.i].t;paint()};
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+const frame=()=>{const s=STEPS[A.i];let n=0;const c=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),p=new T.Vector3(),one=new T.Vector3(1,1,1);
+ // caméra
+ if(A.to){const k=ease(Math.min(1,A.s/1.8));busy=true;ctl.target.lerpVectors(A.from[0],A.to[0],k);cam.position.lerpVectors(A.from[1],A.to[1],k);ctl.update();if(k>=1){base.copy(ctl.target);off.set(0,0,0);A.to=null}busy=false}
+ // points qui suivent les chemins
+ for(const[col,pts]of s.p){const v=pts.map(q=>W3(...q)),L=[0];for(let j=1;j<v.length;j++)L.push(L[j-1]+v[j].distanceTo(v[j-1]));const tot=L[L.length-1],gap=2.4,sh=(A.t*14)%gap;c.set(col);
+  for(let d=sh;d<tot&&n<DOTS;d+=gap){let j=1;while(L[j]<d)j++;p.lerpVectors(v[j-1],v[j],(d-L[j-1])/(L[j]-L[j-1]||1));M.compose(p,Q,one);dots.setMatrixAt(n,M);dots.setColorAt(n++,c)}}
+ // mélange qui sort par les trous du brûleur
+ if(s.rad){const o=W3('porte',-4.3,13.7,14.4);c.set(MX);for(let j=0;j<160&&n<DOTS;j++){const f=(A.t*1.4+j/160)%1,[u,w]=rnd[j],a=u*6.283,r=3.4+f*3;p.set(o.x+r*Math.cos(a),o.y+r*Math.sin(a),o.z-4.4+w*8.8);M.compose(p,Q,new T.Vector3(.4,.4,.4));dots.setMatrixAt(n,M);dots.setColorAt(n++,c)}}
+ dots.count=n;dots.instanceMatrix.needsUpdate=true;if(dots.instanceColor)dots.instanceColor.needsUpdate=true;
+ // arc et flamme
+ spark.visible=!!s.spark&&A.s<3.2&&Math.sin(A.t*60)>-.2;if(spark.visible){spark.position.copy(W3('electrode',1.9,11,15.2));spark.scale.setScalar(.4+Math.random()*.5)}
+ const fl=s.flame?(s.spark?Math.max(0,Math.min(1,(A.s-1.2)/1.2)):1):0;flame.visible=fl>0;if(fl>0){flame.position.copy(W3('porte',-4.3,13.7,14.4));const k=1+.05*Math.sin(A.t*23)+.03*Math.sin(A.t*37);flame.scale.set(fl*k,fl*k,1)}
+ draw()};
+const loop=t=>{if(!A.on)return;const dt=Math.min(.05,(t-(A.last||t))/1000);A.last=t;if(A.run){A.t+=dt;A.s+=dt;if(A.s>DUR)go(A.i+1)}frame();requestAnimationFrame(loop)};
+const start=()=>{if(A.on)return;sel=0;info();A.ex=$('#ex').value;$('#ex').value=0;bar();place();A.on=1;A.run=1;A.t=0;A.last=0;$('#apause').textContent='Pause';ctl.minDistance=0;ctl.maxDistance=Infinity;$('#anim').hidden=false;$('#anim-go').hidden=true;go(0);requestAnimationFrame(loop);$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+const stop=()=>{if(!A.on)return;A.on=0;dots.count=0;flame.visible=spark.visible=false;$('#ex').value=A.ex;bar();$('#anim').hidden=true;$('#anim-go').hidden=false;paint();fit(home());draw()};
+$('#anim-go').onclick=start;$('#astop').onclick=stop;$('#apause').onclick=()=>{A.run=!A.run;$('#apause').textContent=A.run?'Pause':'Reprendre'};
+$('#aprev').onclick=()=>{if(A.on)go(A.i-1)};$('#anext').onclick=()=>{if(A.on)go(A.i+1)};
+{const l=$('#list').onclick;$('#list').onclick=e=>{stop();l(e)}}
+for(const q of['#ex','#face','#reset']){const e=$(q),h=q==='#ex'?'oninput':'onclick',o=e[h];e[h]=ev=>{stop();o(ev)}}
 $('#msg').remove();
 }catch(e){console.error(e);$('#msg').textContent="La 3D n'a pas pu se lancer sur ce navigateur. La légende reste disponible plus bas."}
 }</script></body></html>
