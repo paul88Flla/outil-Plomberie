@@ -599,7 +599,7 @@
 
   <header>
     <h1>Plomberie et Chauffage</h1>
-    <span>v3.70</span>
+    <span>v3.71</span>
   </header>
 
   <!-- =====================================================================
@@ -1414,8 +1414,8 @@
           <input type="number" id="rtLambda" value="0.04" min="0" step="any" oninput="rtSaisieLambda()">
         </div>
         <div class="form-group" id="rtEGroup">
-          <label for="rtE">e : épaisseur (mm)</label>
-          <input type="number" id="rtE" value="100" min="0" step="any" oninput="rtCalculerCouche()">
+          <label for="rtE">e : épaisseur (m)</label>
+          <input type="number" id="rtE" value="0.1" min="0" step="any" oninput="rtCalculerCouche()">
         </div>
         <div class="form-group" id="rtRGroup">
           <label for="rtR">R (m²·K/W)</label>
@@ -5445,7 +5445,7 @@
     function rtResistance(e_m, lambda) { return e_m / lambda; }
     function rtConductivite(e_m, R) { return e_m / R; }
     function rtEpaisseur(R, lambda) { return R * lambda; }
-    function rtParoi(couches) { return couches.reduce((t, c) => t + rtResistance(c.e_mm / 1000, c.lambda), 0); }
+    function rtParoi(couches) { return couches.reduce((t, c) => t + rtResistance(c.e, c.lambda), 0); }
     function rtFmt(v, dec) { return v.toLocaleString('fr-FR', { maximumFractionDigits: dec }); }
     function rtFmtLambda(v) { return v.toLocaleString('fr-FR', { maximumSignificantDigits: 3 }); }
     function rtNombre(id) { const v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return v; }
@@ -5478,15 +5478,15 @@
       if (ch === 'R') {
         valide = ok(l) && ok(e);
         label = 'R = e / λ';
-        if (valide) { val = rtFmt(rtResistance(e / 1000, l), 2) + ' m²·K/W'; sub = `${rtFmt(e / 1000, 4)} m ÷ ${rtFmtLambda(l)}`; }
+        if (valide) { val = rtFmt(rtResistance(e, l), 2) + ' m²·K/W'; sub = `${rtFmt(e, 4)} m ÷ ${rtFmtLambda(l)}`; }
       } else if (ch === 'lambda') {
         valide = ok(e) && ok(R);
         label = 'λ = e / R';
-        if (valide) { val = rtFmtLambda(rtConductivite(e / 1000, R)) + ' W/(m·K)'; sub = `${rtFmt(e / 1000, 4)} m ÷ ${rtFmt(R, 3)}`; }
+        if (valide) { val = rtFmtLambda(rtConductivite(e, R)) + ' W/(m·K)'; sub = `${rtFmt(e, 4)} m ÷ ${rtFmt(R, 3)}`; }
       } else {
         valide = ok(R) && ok(l);
         label = 'e = R × λ';
-        if (valide) { val = rtFmt(rtEpaisseur(R, l) * 1000, 1) + ' mm'; sub = `${rtFmt(R, 3)} × ${rtFmtLambda(l)} = ${rtFmt(rtEpaisseur(R, l), 4)} m`; }
+        if (valide) { val = rtFmt(rtEpaisseur(R, l), 4) + ' m'; sub = `${rtFmt(R, 3)} × ${rtFmtLambda(l)}`; }
       }
       document.getElementById('rtResLabel').textContent = label;
       document.getElementById('rtResVal').textContent = valide ? val : '--';
@@ -5494,13 +5494,13 @@
       document.getElementById('rtWarning').style.display = valide ? 'none' : 'block';
     }
 
-    let rtListe = [{ mat: '16', lambda: 1.8, e: 200 }, { mat: '3', lambda: 0.04, e: 100 }];
+    let rtListe = [{ mat: '16', lambda: 1.8, e: 0.2 }, { mat: '3', lambda: 0.04, e: 0.1 }];
     function rtDessinerCouches() {
       document.getElementById('rtCouches').innerHTML = rtListe.map((c, i) => `
         <div class="rt-couche">
           <div><label>Couche ${i + 1}</label><select onchange="rtCoucheMat(${i}, this.value)">${rtOptionsMat(c.mat, false)}</select></div>
           <div><label>λ</label><input type="number" min="0" step="any" value="${c.lambda}" oninput="rtCoucheVal(${i}, 'lambda', this.value)"></div>
-          <div><label>e (mm)</label><input type="number" min="0" step="any" value="${c.e}" oninput="rtCoucheVal(${i}, 'e', this.value)"></div>
+          <div><label>e (m)</label><input type="number" min="0" step="any" value="${c.e}" oninput="rtCoucheVal(${i}, 'e', this.value)"></div>
           <button class="rt-suppr" onclick="rtSupprimerCouche(${i})" ${rtListe.length <= 1 ? 'disabled' : ''}>✕</button>
         </div>`).join('');
       rtCalculerParoi();
@@ -5519,14 +5519,14 @@
       }
       rtCalculerParoi();
     }
-    function rtAjouterCouche() { rtListe.push({ mat: '11', lambda: 0.25, e: 13 }); rtDessinerCouches(); }
+    function rtAjouterCouche() { rtListe.push({ mat: '11', lambda: 0.25, e: 0.013 }); rtDessinerCouches(); }
     function rtSupprimerCouche(i) { if (rtListe.length > 1) { rtListe.splice(i, 1); rtDessinerCouches(); } }
     function rtCalculerParoi() {
       const ok = rtListe.every(c => isFinite(c.lambda) && c.lambda > 0 && isFinite(c.e) && c.e > 0);
       document.getElementById('rtParoiWarning').style.display = ok ? 'none' : 'block';
       if (!ok) { document.getElementById('rtParoiVal').textContent = '--'; document.getElementById('rtParoiSub').textContent = '--'; return; }
-      document.getElementById('rtParoiVal').textContent = rtFmt(rtParoi(rtListe.map(c => ({ e_mm: c.e, lambda: c.lambda }))), 2) + ' m²·K/W';
-      document.getElementById('rtParoiSub').textContent = rtListe.map(c => rtFmt(rtResistance(c.e / 1000, c.lambda), 2)).join(' + ');
+      document.getElementById('rtParoiVal').textContent = rtFmt(rtParoi(rtListe.map(c => ({ e: c.e, lambda: c.lambda }))), 2) + ' m²·K/W';
+      document.getElementById('rtParoiSub').textContent = rtListe.map(c => rtFmt(rtResistance(c.e, c.lambda), 2)).join(' + ');
     }
     function rtInit() {
       document.getElementById('rtMat').innerHTML = rtOptionsMat('3');
