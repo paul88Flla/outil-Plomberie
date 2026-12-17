@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark"><head><meta charset="utf-8"><title>Climatiseur monosplit mural réversible</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f172a);--ink:light-dark(#1b1d1e,#f8fafc);--soft:light-dark(#565c5f,#94a3b8);--stage:light-dark(#cfd4d5,#1e293b);--red:light-dark(#a3213f,#d2436a);--line:light-dark(#d5d9da,#334155)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.n{display:inline-grid;place-items:center;width:26px;height:24px;background:var(--red);color:#fff;font-size:14px;font-weight:600;border:2px solid var(--red)}
+.n.e{background:var(--bg);color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<script>
+// Dans l'appli, la page défile d'un seul bloc : la hauteur de la 3D suit l'écran de l'appli, pas celle du cadre.
+if(window.parent!==window){const vh=()=>document.documentElement.style.setProperty('--vh',window.parent.innerHeight/100+'px');vh();window.parent.addEventListener('resize',vh)}
+</script>
+<style>
+header{padding:18px 20px 14px;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600}
+header p{margin:0;color:var(--soft);max-width:68ch}header .mod{color:var(--ink);font-weight:500;margin-bottom:6px}header .pres{margin:0 0 12px;max-width:70ch}header .pres p{color:var(--ink);margin:0 0 8px}header .pres b{font-weight:600}
+#stage{position:relative;height:min(calc(var(--vh,1vh)*74),820px);min-height:500px;background:var(--stage);overflow:hidden}
+#stage canvas{position:absolute;inset:0;display:block}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines g{display:none}#lines .on{display:block}#lines line{stroke:var(--red);stroke-width:2.5}#lines circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
+#tags div{display:none;position:absolute;left:0;top:0;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;background:var(--bg);font-weight:500;font-size:15px;white-space:nowrap;pointer-events:none}#tags .on{display:flex}
+#anim{padding:12px 20px 0;max-width:1240px;margin:auto}#anim[hidden],.ago[hidden]{display:none}.bt{flex-wrap:wrap}#at{margin:0 0 10px;font-weight:500;min-height:3em;max-width:70ch}#anim .bt{margin-top:0}#anim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;vertical-align:middle}
+#ud{display:flex;gap:10px;padding:12px 20px 0;max-width:1240px;margin:auto}#ud button{display:grid;place-items:center;flex:1;max-width:90px;height:44px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#bar{padding:14px 20px 4px;max-width:1240px;margin:auto}
+#bar label{display:flex;justify-content:space-between;font-weight:500}#pc{font-variant-numeric:tabular-nums}
+#ex{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#ex::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,77%),var(--line) 0)}
+#ex::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+#ex::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-6px}
+.bt{display:flex;gap:12px;margin-top:12px}.bt button{height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:3px}
+#info{padding:16px 20px 22px;max-width:1240px;margin:auto;min-height:120px}
+#info b{font-size:20px;font-weight:600;margin-left:8px}#info p{margin:6px 0;max-width:70ch}#info h3{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--red)}#info small{font-size:14px;color:var(--soft)}
+@media(max-width:700px){#stage{height:calc(var(--vh,1vh)*54);min-height:380px}.bt button{flex:1 1 40%;padding:0 6px;white-space:nowrap}header{padding:12px 16px 10px}h1{font-size:26px}}
+</style>
+<header><h1>Climatiseur monosplit mural réversible</h1><p class="mod">Modèle : Daikin Perfera FTXM25R (unité intérieure) + RXM25R (unité extérieure)</p><div class="pres"><p><b>Air/air :</b> il prend la chaleur d'un côté et la rejette de l'autre, directement dans l'air, sans circuit d'eau. En été il refroidit la pièce, en hiver il la chauffe : c'est une pompe à chaleur air/air réversible.</p><p><b>Monosplit mural :</b> une seule unité intérieure, fixée en haut d'un mur, reliée à une unité extérieure par deux liaisons frigorifiques en cuivre (1/4 et 3/8 de pouce), un câble et l'évacuation des condensats. Le raccordement et la mise en service demandent l'attestation de capacité pour manipuler les fluides.</p><p><b>Cycle frigorifique :</b> le fluide (R32) s'évapore dans un échangeur en prenant de la chaleur, le compresseur le comprime, il se condense dans l'autre échangeur en rendant cette chaleur, puis le détendeur le refroidit. La vanne 4 voies inverse le sens : l'échangeur intérieur est évaporateur en froid, condenseur en chaud.</p><p><b>Perfera 25 :</b> 2,5 kW en froid, 2,8 kW en chaud. Pour 1 kWh d'électricité, il donne environ 4,5 kWh de froid ou 5 kWh de chaleur. Liaisons jusqu'à 20 m, précharge du groupe extérieur prévue pour 10 m.</p></div></header>
+<div id="stage"><div id="msg">Chargement du modèle 3D…</div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="anim" hidden><p id="at"></p><div class="bt"><button id="aprev" aria-label="Étape précédente"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="apause">Pause</button><button id="anext" aria-label="Étape suivante"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button><button id="astop">Arrêter</button></div></div>
+<div id="ud"><button id="left" aria-label="Aller à gauche"><svg viewBox="0 0 24 24"><path d="M16 4l-8 8 8 8"/></svg></button><button id="up" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 8 8"/></svg></button><button id="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button><button id="right" aria-label="Aller à droite"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button></div>
+<div id="bar"><label for="ex"><span>Éclatement</span><output id="pc" for="ex">77 %</output></label><input id="ex" type="range" min="0" max="100" value="77"><div class="ends"><span>Pièces imbriquées</span><span>Complètement écartées</span></div><div class="bt"><button id="face">De face</button><button id="reset">Tout afficher</button><button id="anim-fr" class="ago">Froid</button><button id="anim-ch" class="ago">Chaud</button></div></div>
+<div id="info" aria-live="polite"></div>
+<style>
+main{padding:26px 20px 40px;max-width:1240px;margin:auto;border-top:1px solid var(--line)}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px;font-weight:600}main>p{margin:0 0 16px;max-width:70ch}
+#list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+#list button{display:flex;gap:14px;align-items:center;width:100%;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:4px}
+#list .sub{font-weight:600;padding:22px 4px 8px;border-bottom:1px solid var(--line)}#list .on button{background:var(--stage)}
+.n{flex:none}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin-top:30px}
+.notes h3{margin:0 0 4px;font-size:17px;font-weight:600}.notes p{margin:0}
+</style>
+<main><h2>Légende</h2><p>Repères 1 à 17 : unité intérieure. Repères 21 à 24 : liaisons entre les deux unités. Repères 31 à 47 : unité extérieure. La notice ne numérote pas les organes : chaque fiche dit d'où vient son nom.</p><ol id="list"></ol>
+<div class="notes"><div><h3>Couleur des raccords</h3><p id="col"></p><p>Les pointillés relient les pièces qui s'emboîtent ou se raccordent.</p></div>
+<div><h3>Sources</h3><p>Accessoires, plaque de montage, bac de purge, filtres, évacuation, diamètres et isolation des liaisons, perçage du mur : notice d'installation Daikin CTXM-R / FTXM-R / ATXM-R. Dimensions, puissances, rendements, longueurs de liaison, compresseur swing : documentation commerciale Perfera FTXM-R.</p></div>
+<div><h3>Ce qui reste simplifié</h3><p>La notice lue ne détaille pas l'intérieur de l'unité extérieure : ses organes sont ceux d'un groupe Inverter réversible, placés de façon plausible. Les formes, le trajet du fluide dans les échangeurs et le passage des liaisons sont simplifiés. Les liaisons sortent ici à droite, la sortie par défaut ; elles peuvent aussi sortir à gauche ou à l'arrière.</p></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>{
+const NI="Nommé dans la notice d'installation",DC="D'après la documentation commerciale",AB="Absent de la notice lue, organe classique d'un groupe Inverter réversible";
+const D={
+1:["Plaque de montage","Tôle d'acier vissée au mur, de niveau. L'unité s'accroche dessus par le haut et se clipse en bas.",NI+" (accessoire j)"],
+2:["Bâti","Coque arrière en plastique, avec ses deux joues et le bâti inférieur. Tous les organes de l'unité y sont fixés.",NI+" (bâti inférieur)"],
+3:["Échangeur intérieur","Échangeur à ailettes en aluminium et tubes cuivre, plié en trois pans autour du ventilateur.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
+4:["Ventilateur tangentiel","Long rotor à aubes, sur toute la largeur de l'unité, derrière l'échangeur.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
+5:["Moteur du ventilateur","Moteur à vitesse variable, à l'extrémité droite du rotor.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
+6:["Bac de purge","Gouttière sous le pan avant de l'échangeur, avec un embout à droite et un bouchon d'évacuation à gauche.",NI],
+7:["Volet","Grand volet motorisé à la sortie d'air, en bas de l'unité. Il oriente l'air vers le haut ou vers le bas.",NI+" (volet, aube horizontale)"],
+8:["Déflecteurs verticaux","Rangée de petites lames dans la sortie d'air, reliées par une tige. Elles orientent l'air vers la gauche ou la droite.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
+9:["Filtres à air","Deux filtres en maille, glissés sous le panneau, devant et sur le dessus de l'échangeur.",NI+" (retirer les filtres pour l'essai du bac)"],
+10:["Filtres purificateurs","Deux petits filtres clipsés sur les filtres à air, à l'argent contre les allergènes.",NI+" (accessoire e1)"],
+11:["Grille avant","Carrosserie de l'unité : dessus ajouré pour l'aspiration de l'air et cadre de façade.",NI],
+12:["Panneau avant","Façade lisse, articulée en haut : on la soulève pour accéder aux filtres.",NI],
+13:["Bloc de composants électriques","Boîtier à droite de l'unité : carte électronique et bornier où arrive le câble d'interconnexion.",NI],
+14:["Récepteur et voyants","Petite fenêtre en bas à droite de la façade : récepteur de la télécommande et voyants de fonctionnement.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
+15:["Interface utilisateur","Télécommande infrarouge avec son support mural, piles AAA fournies.",NI+" (accessoires h, i)"],
+16:["Tubes de raccordement intérieurs","Deux tubes cuivre qui sortent de l'échangeur, terminés par des raccords flare : liquide (bas) et gaz (haut).",NI+" (extrémités des conduites de gaz et de liquide)"],
+17:["Flexible d'évacuation","Tuyau souple branché sur l'embout du bac de purge, qui sort avec les tubes.",NI+" (flexible de drainage)"],
+21:["Liaison frigorifique gaz","Tube cuivre recuit de 3/8 de pouce (9,5 mm), isolé en mousse de polyéthylène d'au moins 13 mm.",NI+" (diamètres et isolation)"],
+22:["Liaison frigorifique liquide","Tube cuivre recuit de 1/4 de pouce (6,4 mm), isolé en mousse d'au moins 10 mm.",NI+" (diamètres et isolation)"],
+23:["Câble d'interconnexion","Câble électrique entre le bornier de l'unité extérieure et celui de l'unité intérieure.",NI],
+24:["Évacuation des condensats","Tuyau qui prolonge le flexible jusqu'à un regard ou une descente d'eau, en pente continue.",NI+" (tuyau de purge)"],
+31:["Façade","Tôle peinte avant et côté droit, percée devant l'hélice.",AB],
+32:["Grille de soufflage","Grille ronde devant l'hélice : l'air ressort par là, et on ne peut pas toucher les pales.",AB],
+33:["Hélice","Hélice à trois pales, derrière la grille.",AB],
+34:["Moteur de l'hélice","Moteur à vitesse variable, tenu par un support vertical fixé au socle.",AB],
+35:["Échangeur extérieur","Échangeur à ailettes en aluminium et tubes cuivre, en L : à l'arrière et sur le côté gauche.",AB],
+36:["Compresseur swing","Compresseur rotatif Inverter, dans le compartiment de droite, posé sur des plots antivibratiles.",DC+" (compresseur swing)"],
+37:["Vanne 4 voies","Vanne en laiton au-dessus du compresseur, avec sa bobine électrique.",AB],
+38:["Bouteille anti-coup de liquide","Réservoir vertical sur l'aspiration du compresseur.",AB],
+39:["Détendeur électronique","Vanne de détente motorisée sur le circuit liquide, près des vannes d'arrêt.",AB],
+40:["Vannes d'arrêt gaz et liquide","Deux vannes en laiton sur le côté droit, avec raccord flare et prise de service : gaz en haut, liquide en bas.",NI],
+41:["Carte Inverter et dissipateur","Carte électronique en haut de l'unité, avec un radiateur en aluminium.",AB],
+42:["Bornier extérieur","Bornier sur le côté droit : alimentation et câble d'interconnexion.",AB],
+43:["Dessus","Tôle de dessus de l'unité.",AB],
+44:["Couvercle des vannes","Capot sur le côté droit, qu'on retire pour raccorder les liaisons et le câble.",AB],
+45:["Cloison","Tôle verticale entre le compartiment de l'hélice et celui du compresseur.",AB],
+46:["Socle","Fond de l'unité, avec les pieds de fixation et un orifice d'écoulement.",AB],
+47:["Tuyauteries frigorifiques extérieures","Tubes cuivre entre le compresseur, la vanne 4 voies, la bouteille, l'échangeur, le détendeur et les vannes d'arrêt.",AB+", tracé simplifié"]};
+const F={1:"Elle donne la position de l'unité et de la sortie des tubes. La notice demande de percer le mur à 65 mm, en pente vers l'extérieur pour que l'eau ne revienne pas.",
+2:"L'unité se pose à au moins 1,8 m du sol, avec 5 cm de dégagement sur les côtés et 3 cm sous le plafond, pour ne pas gêner l'aspiration.",
+3:"En froid, le fluide y bout et refroidit l'air : c'est l'évaporateur. En chaud, le gaz chaud s'y condense et réchauffe l'air : c'est le condenseur.",
+4:"Il aspire l'air par le dessus, le fait passer à travers l'échangeur et le rejette vers le bas. Sa forme donne un débit large et silencieux : de 250 à 630 m³/h environ.",
+5:"Sa vitesse suit la demande : très lente en mode silence, rapide en grande vitesse.",
+6:"En froid, l'eau de l'air condense sur les ailettes et tombe dans le bac. Pour l'essai, on verse environ 1 litre d'eau dans le bac et on vérifie qu'elle s'écoule sans fuite.",
+7:"En froid, il envoie l'air vers le plafond : l'air froid, plus lourd, redescend en se mélangeant. En chaud, il l'envoie vers le bas, car l'air chaud monte.",
+8:"Elles balaient la pièce de gauche à droite ou restent fixes, selon le réglage de la télécommande.",
+9:"Ils arrêtent la poussière avant l'échangeur. Un filtre encrassé réduit le débit d'air et la puissance : on les nettoie régulièrement.",
+10:"Ils complètent les filtres à air pour les particules fines et les allergènes.",
+11:"L'air de la pièce entre par le dessus ajouré. Elle se démonte pour l'entretien et l'accès au bornier.",
+12:"Il cache les filtres et donne l'aspect lisse de l'unité.",
+13:"La carte lit les sondes de l'unité, pilote le ventilateur et le volet, et dialogue avec l'unité extérieure par le câble.",
+14:"Il reçoit les ordres de la télécommande et affiche l'état de l'appareil.",
+15:"On y choisit le mode (froid, chaud, déshumidification, ventilation), la consigne, la vitesse et l'orientation de l'air.",
+16:"Raccord flare : le tube est évasé, puis serré par un écrou sur le cône du raccord, au couple de la notice. Le raccordement se fait sans huile sur les filets.",
+17:"Il se monte à droite d'origine. Pour une sortie à gauche, on intervertit le flexible et le bouchon d'évacuation, sans huile sur le bouchon.",
+21:"Gros tube : le fluide y passe à l'état de gaz. En froid, il revient froid de l'unité intérieure ; en chaud, il y monte très chaud. L'isolant évite les pertes et la condensation.",
+22:"Petit tube : le fluide y passe à l'état liquide, beaucoup moins volumineux. Après raccordement, on fait le tirage au vide et l'essai d'étanchéité avant d'ouvrir les vannes.",
+23:"Il alimente l'unité intérieure et transmet les ordres entre les deux cartes.",
+24:"Il est fixé sous les liaisons et isolé avec elles. Il doit descendre en continu : une contre-pente fait déborder le bac.",
+31:"Elle protège l'unité des intempéries.",
+32:"Elle laisse sortir l'air sans le freiner.",
+33:"Elle aspire l'air à travers l'échangeur et le rejette en façade : plus chaud en froid, plus froid en chaud.",
+34:"Sa vitesse suit la charge : lente quand la demande est faible, pour limiter le bruit.",
+35:"En froid, il sert de condenseur et rejette dehors la chaleur prise dans la pièce. En chaud, il sert d'évaporateur et prend la chaleur de l'air extérieur ; il peut alors givrer.",
+36:"Il aspire le gaz froid à basse pression et le refoule chaud à haute pression. Sa vitesse varie avec la demande : c'est lui qui consomme l'électricité.",
+37:"Un tiroir intérieur, déplacé par la bobine, échange les circuits : la sortie du compresseur part soit vers l'échangeur extérieur (froid, dégivrage), soit vers la liaison gaz (chaud).",
+38:"Le compresseur ne doit aspirer que du gaz : une goutte de liquide l'abîmerait. La bouteille garde le liquide et ne laisse passer que la vapeur.",
+39:"Il crée la chute de pression qui fait bouillir le fluide à basse température. La carte règle son ouverture en permanence d'après les sondes.",
+40:"Fermées à la livraison, elles gardent la charge de R32 dans le groupe. On les ouvre après le raccordement, le tirage au vide et l'essai d'étanchéité. La prise de service sert au manomètre et à la pompe à vide.",
+41:"Elle fait varier la vitesse du compresseur et de l'hélice selon la demande. Le dissipateur, placé dans le flux d'air de l'hélice, évacue la chaleur de l'électronique.",
+42:"On y raccorde l'alimentation et le câble d'interconnexion.",
+43:"Il ferme l'unité par le haut.",
+44:"Il protège les raccords et le bornier.",
+45:"Elle sépare l'air de l'hélice du compartiment du compresseur.",
+46:"En chaud, l'eau de dégivrage de l'échangeur s'écoule par l'orifice du socle. Un embout permet de la raccorder à une évacuation.",
+47:"Ils relient les organes du circuit : refoulement, aspiration, circuit liquide."};
+const NUMS=Object.keys(D).map(Number).sort((a,b)=>a-b),CASE=new Set([11,12,31,32,43,44]),SUB={1:"Unité intérieure",21:"Liaisons",31:"Unité extérieure"},$=q=>document.querySelector(q),tag=i=>`<i class="n" style="font-style:normal">${i}</i>`;
+$('#list').innerHTML=NUMS.map(i=>`${SUB[i]?`<li class="sub">${SUB[i]}</li>`:''}<li id="li${i}"><button data-i="${i}">${tag(i)}${D[i][0]}</button></li>`).join('');
+$('#tags').innerHTML=NUMS.map(i=>`<div data-i="${i}">${tag(i)}${D[i][0]}</div>`).join('');
+$('#col').innerHTML=[['#c2407a','gaz frigorigène'],['#e0a02f','liquide frigorigène'],['#35b0d8','condensats'],['#7b8489','électricité et fixations']].map(c=>`<span style="display:block"><i style="display:inline-block;width:26px;height:5px;margin-right:10px;vertical-align:middle;background:${c[0]}"></i>${c[1]}</span>`).join('');
+$('#lines').innerHTML=NUMS.map(i=>`<g data-i="${i}"><line/><circle r="3"/></g>`).join('');
+const tags={},lines={};[...$('#tags').children].forEach(e=>tags[e.dataset.i]=e);[...$('#lines').children].forEach(e=>lines[e.dataset.i]=e);
+const MAX=1.3;let sel=0,ex=.77*MAX,ready=false,draw=()=>{};
+const info=()=>{$('#info').innerHTML=sel?`${tag(sel)}<b>${D[sel][0]}</b><p>${D[sel][1]}</p><h3>Fonctionnement</h3><p>${F[sel]}</p><small>${D[sel][2]}</small>`:`<p>Touche un organe sur le modèle ou dans la légende pour afficher son nom, son rôle et son fonctionnement.</p>`;
+ for(const i of NUMS){const o=i===sel;$('#li'+i).classList.toggle('on',o);tags[i].classList.toggle('on',o);lines[i].classList.toggle('on',o)}};
+const pick=(i,scroll)=>{sel=sel===i?0:i;info();paint();draw();if(scroll&&sel)$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+let paint=()=>{};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,1)};
+info();
+try{
+const T=THREE,S=$('#stage'),R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;
+S.insertBefore(R.domElement,$('#lines'));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(22,1,10,5000),pm=new T.PMREMGenerator(R);
+sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;
+const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-150,250,300);sc.add(sun);
+const ctl=new T.OrbitControls(cam,R.domElement);ctl.screenSpacePanning=true;ctl.minPolarAngle=.35;ctl.maxPolarAngle=2.5;
+// textures dessinées dans un canevas (gris clair, multipliées par la couleur de la pièce)
+let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,TX={};
+const TXD={
+ brosse:[2,2,(x,s)=>{x.fillStyle='#e4e4e4';x.fillRect(0,0,s,s);for(let i=0;i<700;i++){const v=190+rn()*65|0,y=rn()*s;x.strokeStyle=`rgba(${v},${v},${v},.55)`;x.lineWidth=.4+rn()*1.4;x.beginPath();x.moveTo(0,y);x.lineTo(s,y+(rn()-.5)*3);x.stroke()}}],
+ peint:[3,3,(x,s)=>{x.fillStyle='#f4f4f4';x.fillRect(0,0,s,s);for(let i=0;i<9000;i++){const v=225+rn()*30|0;x.fillStyle=`rgba(${v},${v},${v},.7)`;x.fillRect(rn()*s,rn()*s,1.5,1.5)}}],
+ plast:[2,2,(x,s)=>{x.fillStyle='#ececec';x.fillRect(0,0,s,s);for(let i=0;i<12000;i++){const v=205+rn()*50|0;x.fillStyle=`rgba(${v},${v},${v},.8)`;x.fillRect(rn()*s,rn()*s,1,1)}}],
+ mousse:[1,30,(x,s)=>{x.fillStyle='#d8d8d8';x.fillRect(0,0,s,s);for(let i=0;i<16;i++){x.fillStyle=i%2?'#c4c4c4':'#e6e6e6';x.fillRect(0,i*s/16,s,s/32)}for(let i=0;i<14000;i++){const v=150+rn()*105|0;x.fillStyle=`rgba(${v},${v},${v},.6)`;x.fillRect(rn()*s,rn()*s,1.5,1.5)}}],
+ annele:[1,60,(x,s)=>{const g=x.createLinearGradient(0,0,0,s);g.addColorStop(0,'#9a9a9a');g.addColorStop(.5,'#f0f0f0');g.addColorStop(1,'#9a9a9a');x.fillStyle=g;x.fillRect(0,0,s,s)}],
+ ailettes:[1,1,(x,s)=>{x.fillStyle='#9a9a9a';x.fillRect(0,0,s,s);for(let i=0;i<16;i++){const g=x.createLinearGradient(i*s/16,0,(i+1)*s/16,0);g.addColorStop(0,'#8a8a8a');g.addColorStop(.35,'#f4f4f4');g.addColorStop(.6,'#d0d0d0');g.addColorStop(1,'#8a8a8a');x.fillStyle=g;x.fillRect(i*s/16,0,s/16,s)}}],
+ maille:[1,1,(x,s)=>{x.fillStyle='#f2f2f2';x.fillRect(0,0,s,s);x.strokeStyle='#8c8c8c';x.lineWidth=2;for(let i=0;i<=s;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,s);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(s,i);x.stroke()}}],
+ fentes:[1,1,(x,s)=>{x.fillStyle='#f4f4f4';x.fillRect(0,0,s,s);x.fillStyle='#3c3c3c';for(let i=0;i<10;i++)x.fillRect(i*s/10+s/40,s*.1,s/20,s*.8)}],
+ pcb:[1,1,(x,s)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,s,s);x.strokeStyle='#b8b8b8';x.lineWidth=2;for(let i=0;i<40;i++){x.beginPath();let a=rn()*s,b=rn()*s;x.moveTo(a,b);a+=(rn()-.5)*120;x.lineTo(a,b);b+=(rn()-.5)*120;x.lineTo(a,b);x.stroke()}}]};
+const tx=(k,lin)=>{const id=k+(lin?'l':'');if(TX[id])return TX[id];const[rx,ry,f]=TXD[k],c=document.createElement('canvas');c.width=c.height=256;f(c.getContext('2d'),256);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(!lin)t.encoding=T.sRGBEncoding;return TX[id]=t};
+const m=(c,me=0,ro=.5,o=1,k=0,bs=.03)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:ro,transparent:o<1,opacity:o,side:o<1?T.DoubleSide:T.FrontSide,map:k?tx(k):null,bumpMap:k?tx(k,1):null,bumpScale:bs});
+// matériau à texture répétée (rx, ry) propre à une pièce
+const mr=(c,me,ro,k,rx,ry,bs=.03)=>{const a=m(c,me,ro,1,k,bs);a.map=tx(k).clone();a.map.repeat.set(rx,ry);a.map.needsUpdate=true;a.bumpMap=tx(k,1).clone();a.bumpMap.repeat.set(rx,ry);a.bumpMap.needsUpdate=true;return a};
+const inox=()=>m(0xd2d5d9,.95,.26,1,'brosse',.01),alu=()=>m(0xb0b4b7,.8,.46,1,'brosse',.01),cu=()=>m(0xd08458,.95,.3,1,'brosse',.01),brass=()=>m(0xd0a852,.95,.3,1,'brosse',.01),blk=()=>m(0x3f444a,.1,.55,1,'plast',.02),zinc=()=>m(0xb4babf,.85,.38,1,'brosse',.01),foam=()=>m(0x24272b,0,.95,1,'mousse',.12),
+ blanc=()=>m(0xf1f2f3,0,.32,1,'plast',.004),creme=()=>m(0xdfe1e2,0,.5,1,'plast',.01),tole=()=>m(0xe3e6e7,.1,.45,1,'peint',.015),noir=()=>m(0x26292d,.2,.4,1,'peint',.01);
+const parts=[];
+const part=(n,off,anchor)=>{const g=new T.Group();g.userData={n,off:new T.Vector3(...off),a:anchor&&new T.Vector3(...anchor)};sc.add(g);parts.push(g);return g};
+const add=(g,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+const H=Math.PI/2,cyl=(r,h,r2=r,s=40)=>new T.CylinderGeometry(r2,r,h,s),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-H,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,H);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,H,2*H);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,2*H,3*H);return s};
+const slab=(w,h,r,d,b=.4)=>{const g=new T.ExtrudeGeometry(rr(w-2*b,h-2*b,r),{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:20});g.translate(0,0,b);return g};
+// profil dessiné dans le plan (z, y), extrudé le long de x sur la longueur L, centré sur x = 0
+const prof=(pts,L,k=.05)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(...p))),{depth:L,bevelEnabled:false,curveSegments:24});g.rotateY(-H);g.translate(L/2,0,0);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*k,u.getY(i)*k);return g};
+// bande pliée d'épaisseur e suivant une ligne brisée (z, y)
+const strip=(pts,e)=>{const a=[],b=[];pts.forEach((p,i)=>{const q=pts[Math.min(i+1,pts.length-1)],r=pts[Math.max(i-1,0)],dz=q[0]-r[0],dy=q[1]-r[1],l=Math.hypot(dz,dy);a.push(p);b.push([p[0]-dy/l*e,p[1]+dz/l*e])});return[...a,...b.reverse()]};
+const pipe=(g,pts,r,mat,n=0)=>add(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',.25),n||Math.max(70,pts.length*3),r,14),mat);
+const tube=(g,pts,r,mat,rb=2.2)=>{const v=pts.map(p=>new T.Vector3(...p)),c=new T.CurvePath();let a=v[0];
+ for(let i=1;i<v.length-1;i++){const d=Math.min(rb,v[i].distanceTo(v[i-1])*.48,v[i].distanceTo(v[i+1])*.48),p=v[i].clone().lerp(v[i-1],d/v[i].distanceTo(v[i-1])),q=v[i].clone().lerp(v[i+1],d/v[i].distanceTo(v[i+1]));c.add(new T.LineCurve3(a,p));c.add(new T.QuadraticBezierCurve3(p,v[i],q));a=q}
+ c.add(new T.LineCurve3(a,v[v.length-1]));return add(g,new T.TubeGeometry(c,30*v.length,r,16),mat)};
+const nut=(g,x,y,z,r=1.2,h=1.4,rx=0,rz=H)=>add(g,cyl(r,h,r,6),brass(),x,y,z,rx,0,rz);
+// pan d'échangeur entre deux points (y, z), largeur w le long de x, centré en x0
+const pan=(g,mat,x0,w,y1,z1,y2,z2,e)=>{const l=Math.hypot(y2-y1,z2-z1);return add(g,box(w,l,e),mat,x0,(y1+y2)/2,(z1+z2)/2,Math.atan2(z2-z1,y2-y1),0,0)};
+// Repères. Unité intérieure : x de -38,9 à 38,9 (vue de face), y depuis le bas de l'unité (posée à Y0 du sol), z depuis le mur.
+// Unité extérieure : x de -38,25 à 38,25, y depuis le sol, z de -14,25 (arrière) à 14,25 (façade), décalée de OX, OZ.
+const Y0=110,OX=-165,OZ=15,iw=(x,y,z)=>[x,y+Y0,z],ow=(x,y,z)=>[x+OX,y,z+OZ];
+const id={};
+const Pw=(k,n,off,a)=>{const g=part(n,off,a);id[k]=g;return g};
+const sub=(g,x,y,z)=>{const q=new T.Group();q.position.set(x,y,z);q.userData.n=g.userData.n;g.add(q);return q};
+const Pi=(k,n,off,a)=>sub(Pw(k,n,off,iw(...a)),0,Y0,0),Po=(k,n,off,a)=>sub(Pw(k,n,off,ow(...a)),OX,0,OZ);
+let g;
+// ===== UNITÉ INTÉRIEURE =====
+const XL=-35,XR=31.5,XC=(XL+XR)/2,XW=XR-XL;
+// 1 plaque de montage
+g=Pi('plaque',1,[10,24,-46],[-20,27,.3]);add(g,box(62,24,.25),zinc(),0,15,.15);for(const x of[-28,-14,0,14,28])add(g,box(3.2,1.4,.3),noir(),x,24.5,.3);for(const[x,y]of[[-26,8],[26,8],[-10,20],[10,20],[-26,20],[26,20]])add(g,cyl(.6,.3),noir(),x,y,.3,H);for(const x of[-30.5,30.5])add(g,box(1,24,1.2),zinc(),x,15,.7);add(g,box(62,1,1.2),zinc(),0,26.6,.7);
+// 2 bâti
+const PRO=[[1,.4],[21,.4],[25.6,3],[27.2,7.5],[27.2,26.5],[25.4,29.5],[2,29.5],[.6,28],[.6,1.8]];
+g=Pi('bati',2,[0,0,0],[-38.9,14,6]);add(g,box(76.8,28.6,1),creme(),0,15,1.1);add(g,box(76.8,1,15),creme(),0,.9,8.5);for(const x of[-38.4,38.4])add(g,prof(PRO,1),blanc(),x,0,0);add(g,box(76.8,3,1),creme(),0,28,2.2);
+// 3 échangeur
+const S1=[28,13,18.5,22.5],S2=[18.5,22.5,10.5,21.5],S3=[28,11.5,20,4.5];
+g=Pi('ech',3,[0,28,20],[-20,27,11]);{const fa=mr(0xa9b2b8,.7,.45,'ailettes',10,1,.06);for(const s of[S1,S2,S3])pan(g,fa,XC,XW,...s,2.6);for(const s of[S1,S2,S3])for(const x of[XL-.3,XR+.3])pan(g,zinc(),x,.6,...s,3);
+ for(const s of[S1,S2,S3]){const l=Math.hypot(s[2]-s[0],s[3]-s[1]),n=Math.floor(l/2.2);for(let k=0;k<n;k++){const t=(k+.5)/n,y=s[0]+(s[2]-s[0])*t,z=s[1]+(s[3]-s[1])*t;add(g,new T.TorusGeometry(.7,.28,8,14,Math.PI),cu(),XR+.7,y,z,Math.atan2(s[3]-s[1],s[2]-s[0]),H,0)}}}
+// 4 ventilateur tangentiel, 5 moteur
+const FY=13.5,FZ=12.5,FL=-34,FR=29;
+g=Pi('vent',4,[0,-30,22],[-24,10,14]);const ROT=sub(g,(FL+FR)/2,FY,FZ);{const pl=m(0x8d9aaa,0,.45,1,'plast',.01);for(let k=0;k<7;k++)add(ROT,cyl(5,.5),pl,-(FR-FL)/2+k*(FR-FL)/6,0,0,0,0,H);for(let k=0;k<30;k++){const a=k/30*6.2832;add(ROT,box(FR-FL,.22,1.3),pl,0,4.3*Math.cos(a),4.3*Math.sin(a),a+.5,0,0)}add(ROT,cyl(.4,FR-FL+3),zinc(),0,0,0,0,0,H)}
+g=Pi('moti',5,[38,-30,22],[33,8,12]);add(g,cyl(3.3,5.6,3.3,32),noir(),32.2,FY,FZ,0,0,H);add(g,cyl(3.6,.6),zinc(),29.7,FY,FZ,0,0,H);add(g,box(1.2,1.2,4),blk(),34,FY+3.2,FZ);
+// 6 bac de purge
+g=Pi('bac',6,[0,-12,72],[-24,8,24]);add(g,prof([[15.5,10],[15.5,7.6],[16.2,7],[24.3,7],[25,7.6],[25,10.6],[24.3,10.6],[24.3,7.8],[16.2,7.8],[16.2,10]],XW+1),blanc(),XC,0,0);add(g,box(XW,.4,8),m(0x9aa3a8,0,.9,1,'mousse',.05),XC,7.95,20.2);for(const x of[XL,XR+1])add(g,box(.7,3.6,9.5),blanc(),x,8.8,20.2);add(g,cyl(.8,2.4),blanc(),-31,5.9,18);add(g,cyl(.9,1.6),m(0x5b6f86,0,.5),XR-2.5,6.2,18);
+// 7 volet (articulé)
+g=Pi('volet',7,[0,-60,52],[-26,1,27]);const VOL=sub(g,0,2.4,21.6);{const a=[],b=[];for(let i=0;i<=16;i++){const t=-.4+i/16*.82;a.push([Math.sin(t)*13,(Math.cos(t)-1)*13+1]);b.push([a[i][0],a[i][1]-.45])}add(VOL,prof([...a,...b.reverse()],70),blanc(),0,0,0);add(VOL,cyl(.35,72),zinc(),0,0,0,0,0,H)}
+// 8 déflecteurs verticaux
+g=Pi('defl',8,[0,-46,36],[22,2,19]);for(let k=0;k<15;k++)add(g,box(.3,4.8,4),creme(),-31.5+k*4.5,4,19.5,0,.12,0);add(g,box(64,.3,.3),creme(),0,2,18);
+// 9 filtres, 10 filtres purificateurs
+const FIL=strip([[4,28.85],[14.5,28.85],[24.6,18.8]],.35);
+g=Pi('filtres',9,[0,46,36],[-20,29,15]);for(const x of[-18.5,18.5]){add(g,prof(FIL,36.5,.08),m(0xd7dbde,0,.6,1,'maille',.04),x,0,0);}
+for(const x of[-18.5,18.5]){const f=strip([[3.6,29.3],[14.6,29.3],[25,19]],.5);for(const e of[-18,18])add(g,prof(f,.8),creme(),x+e,0,0)}
+g=Pi('purif',10,[0,58,50],[18,25.5,21]);for(const x of[-18,18])add(g,box(14,6,.8),m(0x8fa99a,0,.9,1,'mousse',.05),x,24,21.7,Math.atan2(10.1,10.1),0,0);
+// 11 grille avant
+g=Pi('grille',11,[0,70,62],[-30,29.6,14]);add(g,box(76.8,.7,20),mr(0xf1f2f3,0,.35,'fentes',24,1,.02),0,29.3,13.5);add(g,box(76.8,.7,2.6),blanc(),0,29.3,25.2);for(const x of[-38,38])add(g,box(2,21,1.4),blanc(),x,18.5,26.2);add(g,prof([[22,6.4],[26.8,6.4],[27.2,7.4],[27.2,8.2],[25.6,8.2],[22,7.2]],76.8),blanc(),0,0,0);
+// 12 panneau avant, 14 récepteur
+g=Pi('panneau',12,[-70,40,60],[-24,24,28]);add(g,slab(77.8,21.2,1.6,1.1,.45),m(0xf5f6f7,0,.18,1,'plast',.002),0,18.9,26.8);
+g=Pi('recep',14,[-70,36,72],[27,9.3,28.3]);add(g,slab(9,1.8,.9,.4,.15),m(0x1b1d20,.1,.12),27,9.8,27.9);for(const x of[24,25.4])add(g,cyl(.25,.2),m(0x53d07a,0,.4),x,9.8,28.35,H);
+// 13 bloc électrique
+g=Pi('bloc',13,[56,14,6],[36,27,10]);add(g,box(5.2,10,10),zinc(),35.6,22.5,8.5);add(g,box(.2,8,8),mr(0x2f6b3c,.2,.5,'pcb',1,1),33,22.5,8.5);add(g,box(1.6,3,4.5),m(0xf2f2ee,0,.5),38.4,22.5,8);for(let k=0;k<4;k++)add(g,cyl(.25,.6),brass(),39.3,21.3+k*.8,8,0,0,H);
+// 15 interface utilisateur
+g=Pi('telec',15,[24,-30,40],[64,-12,24]);add(g,slab(5,14.5,2,1.8,.6),blanc(),64,-12,22.2);add(g,box(3.4,3,.1),m(0x8fa4b0,0,.25),64,-8.5,24.05);for(let k=0;k<6;k++)add(g,cyl(.45,.2),creme(),62.8+(k%2)*2.4,-12-Math.floor(k/2)*1.6,24.05,H);add(g,slab(6,9,1,1.2,.3),creme(),64,-13,19.5);
+// 16 tubes intérieurs
+const LQI=[[XL+.5,10.5,21.5],[-37.5,10.5,21.5],[-37.5,4,8],[-37.5,4,3],[-48,4,3]],GZI=[[XL+.5,20,4.5],[-36.3,20,4.5],[-36.3,7,2.6],[-48,7,2.6]];
+g=Pi('tubi',16,[-14,-16,-20],[-44,7,3]);tube(g,LQI,.32,cu(),1.4);tube(g,GZI,.48,cu(),1.4);nut(g,-48,4,3,.9,1.6);nut(g,-48,7,2.6,1.3,1.8);
+// 17 flexible d'évacuation
+g=Pi('flexi',17,[-14,-28,-20],[-42,1.4,2.4]);tube(g,[[-31,4.8,18],[-31,3,14],[-35,1.6,6],[-39,1.2,2.4],[-46,1,2]],.8,m(0x9aa3a8,0,.6,1,'annele',.08),3);
+// ===== LIAISONS (coordonnées du sol) =====
+const LG=[[-48.8,Y0+7,2.6],[-60,Y0+7,2.6],[-60,16,2.6],[OX+46,16,2.6],[OX+46,16,25],[OX+39.6,16,25]],
+ LL=[[-48.8,Y0+4,3],[-53,Y0+4,7],[-64,Y0+4,7],[-64,10,7],[OX+50,10,7],[OX+50,10,25],[OX+39.6,10,25]],
+ LC=[[39.3,Y0+22.5,8],[37,Y0+16,4],[30,Y0+2.6,3.5],[-40,Y0+2.6,3.5],[-48,Y0+2.6,1],[-56,Y0+2.6,1],[-56,44,1],[OX+42,44,1],[OX+42,44,23],[OX+38.4,44,23]],
+ LD=[[-46,Y0+1,2],[-54,Y0,-3],[-74,Y0-1,-3],[-74,-4,-3]];
+g=Pw('liag',21,[0,0,-16],[-60,60,2.6]);tube(g,LG,1.6,foam(),5);
+g=Pw('lial',22,[0,0,-8],[-64,50,7]);tube(g,LL,1.15,foam(),5);
+g=Pw('cable',23,[0,0,-24],[-56,70,1]);tube(g,LC,.5,m(0x5b6066,0,.6),4);
+g=Pw('evac',24,[0,0,-36],[-74,40,-3]);tube(g,LD,1.1,m(0xc9ccce,0,.45,1,'plast',.01),4);
+// ===== UNITÉ EXTÉRIEURE =====
+// 46 socle
+g=Po('socle',46,[0,-34,0],[-30,2,14]);add(g,box(76.5,1.4,28.5),tole(),0,2.3,0);for(const x of[-26,26])add(g,box(9,1.6,30),noir(),x,.8,0);add(g,cyl(1.5,1.6,1.5,24),noir(),-20,2.4,-6);for(const x of[-38,38])add(g,box(.5,3,28.5),tole(),x,3.5,0);
+// 35 échangeur extérieur
+g=Po('echo',35,[-20,40,-40],[-30,50,-12]);add(g,box(56,50,3.4),mr(0xa9b2b8,.7,.45,'ailettes',9,1,.06),-9,29,-12.5);add(g,box(3.4,50,22),mr(0xa9b2b8,.7,.45,'ailettes',3,1,.06),-36.6,29,-.2);add(g,box(.6,50,3.6),zinc(),19.3,29,-12.5);
+ for(let y=6;y<53;y+=3.2)add(g,new T.TorusGeometry(1.1,.32,8,16,Math.PI),cu(),19.7,y+1.1,-12.5,0,H,H);add(g,cyl(.7,40),cu(),20.8,30,-12.5);
+// 34 moteur, 33 hélice, 32 grille
+g=Po('moto',34,[-10,0,26],[-15,45,0]);add(g,cyl(5,6,5,32),noir(),-15,28,1.8,H);add(g,box(3.6,50,1.4),zinc(),-15,28,-1.8);add(g,box(12,2,1.4),zinc(),-15,3.8,-1.8);
+g=Po('helice',33,[-10,0,52],[-4,46,10]);const HEL=sub(g,-15,28,9);{const bm=m(0x34383d,.1,.45,1,'plast',.01);add(HEL,cyl(3.6,5,3.2,32),bm,0,0,0,H);for(let k=0;k<3;k++){const a=k*2.094,b=new T.Group();b.rotation.z=a;HEL.add(b);const s=new T.Shape();s.moveTo(3,-3);s.bezierCurveTo(9,-6,17,-7,19,-1);s.bezierCurveTo(19.5,4,15,8,9,7);s.bezierCurveTo(6,6,4,3,3,2);const bl=add(b,new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false,curveSegments:24}),bm,0,0,0,.35,0,0);bl.material.side=T.DoubleSide}}
+g=Po('grilo',32,[-10,0,78],[-4,48,15]);add(g,new T.TorusGeometry(20.5,.45,10,72),noir(),-15,28,15.2);for(const r of[4,8,12,16])add(g,new T.TorusGeometry(r,.2,6,64),noir(),-15,28,15.3);for(let k=0;k<6;k++)add(g,box(41,.35,.35),noir(),-15,28,15.3,0,0,k*Math.PI/6);
+// 31 façade, 43 dessus, 44 couvercle des vannes
+g=Po('facade',31,[-30,60,96],[20,40,14.5]);{const s=new T.Shape([[-38.25,3],[38.25,3],[38.25,55],[-38.25,55]].map(p=>new T.Vector2(...p))),h=new T.Path();h.absarc(-15,28,21.5,0,7);s.holes.push(h);const fg=new T.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false,curveSegments:64}),u=fg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.03,u.getY(i)*.03);add(g,fg,tole(),0,0,14);}
+ add(g,box(.6,33,28.5),tole(),38.3,38.5,0);add(g,new T.TorusGeometry(21.5,.6,10,72),tole(),-15,28,14.6);add(g,box(10,1.2,.3),noir(),26,8,14.7);
+g=Po('dessus',43,[-10,118,0],[0,55.6,0]);add(g,box(77.5,.6,29.5),tole(),0,55.4,0);add(g,box(77.5,1.6,.5),tole(),0,54.5,14.5);add(g,box(77.5,1.6,.5),tole(),0,54.5,-14.5);
+g=Po('couv',44,[64,0,40],[39,14,8]);add(g,box(.6,19,16),tole(),38.6,12.5,6);add(g,box(3,19,.6),tole(),37.4,12.5,14.2);
+// 45 cloison
+g=Po('cloison',45,[30,100,-20],[8,50,4]);add(g,box(.4,50,24),zinc(),8,28.5,1.8);
+// 36 compresseur
+g=Po('comp',36,[0,-6,40],[22,30,8]);{const cm=m(0x2b2e33,.35,.42,1,'peint',.01);add(g,cyl(7,22,7,48),cm,22,16,1);for(const[y,s]of[[27,1],[5,-1]]){const d=add(g,new T.SphereGeometry(7,48,14,0,6.3,0,H),cm,22,y,1);d.scale.y=.38*s}
+ add(g,cyl(2.4,1.6),noir(),22,16,8.4,H);add(g,box(4,4,1.2),blk(),22,16,8.6);for(const a of[0,2.1,4.2]){add(g,box(4,.5,2),zinc(),22+7.5*Math.cos(a),4.6,1+7.5*Math.sin(a),0,-a,0);add(g,cyl(1.1,2),m(0x1d1f22,0,.9),22+8.5*Math.cos(a),3.6,1+8.5*Math.sin(a))}}
+// 38 bouteille
+g=Po('bout',38,[-30,-4,60],[33,28,-6]);{const bm=m(0x3a3f45,.4,.45,1,'peint',.01);add(g,cyl(3.6,16,3.6,32),bm,33,17,-6);for(const[y,s]of[[25,1],[9,-1]]){const d=add(g,new T.SphereGeometry(3.6,32,10,0,6.3,0,H),bm,33,y,-6);d.scale.y=.45*s}add(g,box(8,.8,1.2),zinc(),30,14,-2.3)}
+// 37 vanne 4 voies
+g=Po('v4v',37,[10,6,60],[24,42,8]);add(g,cyl(1.8,9),brass(),24,40,8,0,0,H);for(const x of[19.5,28.5])add(g,cyl(1.9,.6),brass(),x,40,8,0,0,H);add(g,box(3.6,3.4,3.6),noir(),24,40,11.6);add(g,box(1.6,1,1),zinc(),24,40,9.8);for(const x of[21,24,27])add(g,cyl(.6,1.6),cu(),x,37.7,8);add(g,cyl(.7,1.6),cu(),24,42.3,8);
+// 39 détendeur
+g=Po('det',39,[40,0,60],[31,26,12]);add(g,cyl(1,7,1,24),brass(),31,21.5,12);add(g,cyl(2,4.2,2,32),noir(),31,26.2,12);add(g,box(1.2,1.6,1.6),blk(),31,26.2,14.2);
+// 40 vannes d'arrêt
+g=Po('vannes',40,[44,-10,50],[39,13,10]);for(const[y,r]of[[16,1.2],[10,.9]]){add(g,box(3.4,2.6,2.6),brass(),36.4,y,10);nut(g,38.9,y,10,r+.6,1.6);add(g,cyl(.7,1.4),brass(),36.4,y+2,10);add(g,cyl(.9,1.2),noir(),36.4,y+3,10);add(g,cyl(.5,1.6),brass(),36.4,y,12.1,H)}add(g,box(.6,10,5),zinc(),35,13,10);
+// 41 carte Inverter et dissipateur
+g=Po('carte',41,[-20,86,0],[20,52,4]);add(g,box(28,.3,20),mr(0x2f6b3c,.2,.5,'pcb',2,2),22.5,51.3,1);add(g,box(28,2.4,20),zinc(),22.5,53,1);for(let k=0;k<12;k++)add(g,box(.3,6,8),alu(),2+k*.9,48,0);add(g,box(12,.6,9),alu(),6.5,51.2,0);for(const[x,z,h]of[[14,4,2.2],[18,-4,1.6],[26,6,2.6],[30,-3,1.4]])add(g,cyl(.9,h),m(0x1d2a52,.3,.4),x,50.2-h/2+.2,z);
+// 42 bornier extérieur
+g=Po('born',42,[40,96,10],[38,46,8]);add(g,box(2,6,7),m(0xf2f2ee,0,.5),37,44,8);for(let k=0;k<4;k++)add(g,cyl(.3,.8),brass(),38.2,42.2+k*1.3,8,0,0,H);
+// 47 tuyauteries frigorifiques extérieures
+const XDIS=[[22,29.5,1],[22,46,1],[24,46,8],[24,43,8]],XE=[[21,37.3,8],[21,35,8],[14,35,2],[14,48,-9],[20.5,48,-12.5]],XGV=[[27,37.3,8],[27,33,8],[34,26,10],[34,16,10],[34.7,16,10]],
+ XS=[[24,37.3,8],[24,34,5],[33,33,-6],[33,28.5,-6]],XB=[[33,7.6,-6],[33,6.4,-4],[30,8.5,0],[28.9,9,1]],XL1=[[34.7,10,10],[31,10,11],[31,18,12]],XL2=[[31,25,12],[31,44,12],[31,44,-9.5],[22,44,-10],[22,14,-10],[20.5,12,-12.5]];
+g=Po('tubo',47,[36,40,-10],[14,40,2]);for(const p of[XDIS,XE,XGV,XS,XB,XL1,XL2])tube(g,p,.5,cu(),1.8);
+// pointillés de raccordement : [pièce A, pièce B, point commun (coordonnées du sol), circuit]
+const FG=0xc2407a,FLQ=0xe0a02f,EV=0x35b0d8,GR=0x7b8489,O=(...p)=>ow(...p),I=(...p)=>iw(...p);
+const J=[['plaque','bati',I(0,25,1),GR],['bati','ech',I(-20,24,6),GR],['bati','vent',I(FL,FY,FZ),GR],['vent','moti',I(29.7,FY,FZ),GR],['ech','bac',I(0,10.5,21.5),EV],['bac','flexi',I(-31,4.8,18),EV],['bati','volet',I(-35,2.4,21.6),GR],['bati','defl',I(-20,2,18),GR],
+ ['ech','filtres',I(-20,28.9,8),GR],['filtres','purif',I(-18,24,21.5),GR],['bati','grille',I(-20,29.3,6),GR],['grille','panneau',I(0,29,27),GR],['panneau','recep',I(27,9.8,27.6),GR],['bati','bloc',I(37,22.5,4),GR],
+ ['ech','tubi',I(XR-.5,10.5,21.5),FLQ],['ech','tubi',I(XR-.5,20,4.5),FG],['tubi','liag',LG[0],FG],['tubi','lial',LL[0],FLQ],['bloc','cable',LC[0],GR],['flexi','evac',LD[0],EV],
+ ['liag','vannes',LG[LG.length-1],FG],['lial','vannes',LL[LL.length-1],FLQ],['cable','born',LC[LC.length-1],GR],
+ ['vannes','tubo',O(34.7,16,10),FG],['vannes','tubo',O(34.7,10,10),FLQ],['tubo','det',O(31,18,12),FLQ],['tubo','det',O(31,25,12),FLQ],['tubo','v4v',O(24,43,8),FG],['tubo','v4v',O(21,37.3,8),FG],['tubo','v4v',O(24,37.3,8),FG],['tubo','v4v',O(27,37.3,8),FG],
+ ['tubo','comp',O(22,29.5,1),FG],['tubo','comp',O(28.9,9,1),FG],['tubo','bout',O(33,28.5,-6),FG],['tubo','bout',O(33,7.6,-6),FG],['tubo','echo',O(20.5,48,-12.5),FG],['tubo','echo',O(20.5,12,-12.5),FLQ],
+ ['socle','comp',O(22,3,1),GR],['socle','echo',O(-9,4,-12.5),GR],['socle','moto',O(-15,3,-1.8),GR],['moto','helice',O(-15,28,5),GR],['helice','grilo',O(-15,28,14),GR],['born','carte',O(36,47,8),GR],['socle','cloison',O(8,3.5,1.8),GR],
+ ['facade','dessus',O(0,55,14),GR],['facade','couv',O(38,13,10),GR],['socle','facade',O(0,3,14.4),GR]];
+const DN=1800,dash=new T.InstancedMesh(new T.CylinderGeometry(.3,.3,1,6),new T.MeshBasicMaterial({toneMapped:false}),DN);dash.frustumCulled=false;dash.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DN*3),3);sc.add(dash);
+const links=()=>{let n=0;const a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),c=new T.Color();
+ for(const[A,B,pt,col]of J){const ga=id[A],gb=id[B];if(sel&&ga.userData.n!==sel&&gb.userData.n!==sel)continue;a.set(...pt).add(ga.position);b.set(...pt).add(gb.position);d.subVectors(b,a);const L=d.length();if(L<1)continue;d.divideScalar(L);q.setFromUnitVectors(up,d);c.set(col).convertSRGBToLinear();
+  for(let t=0;t<L&&n<DN;t+=3.4){const l=Math.min(2,L-t);M.compose(p.copy(a).addScaledVector(d,t+l/2),q,new T.Vector3(1,l,1));dash.setMatrixAt(n,M);dash.setColorAt(n++,c)}}
+ dash.count=n;dash.instanceMatrix.needsUpdate=true;dash.instanceColor.needsUpdate=true};
+parts.forEach(p=>p.traverse(o=>{if(o.material){o.userData.o=o.material.opacity;o.material.envMapIntensity=o.material.metalness>.5?.85:.45}}));
+paint=()=>parts.forEach(p=>{const me=sel>0&&p.userData.n===sel,dim=sel&&!me;p.traverse(o=>{const a=o.material;if(!a)return;const k=o.userData.o;a.opacity=dim?k*.13:k;const t=a.opacity<1;if(a.transparent!==t){a.transparent=t;a.needsUpdate=true}a.depthWrite=!dim&&k===1;if(a.emissive)a.emissive.set(me?0x3a0610:0)});p.visible=true});
+const v=new T.Vector3(),home=()=>W<700?new T.Vector3(.35,.28,1):new T.Vector3(.5,.32,1),face=new T.Vector3(0,.04,1);
+let W=1,Hh=1,last=0,reach=40,wide=25,busy=false;const off=new T.Vector3();const base=new T.Vector3();
+const place=()=>parts.forEach(p=>{p.position.copy(p.userData.off).multiplyScalar(ex);if(W<700){p.position.x*=.7;p.position.y*=1.25}});
+const lim=o=>{const h=Math.hypot(o.x,o.z),k=h>wide?wide/h:1;o.x*=k;o.z*=k;o.y=Math.max(-reach,Math.min(reach,o.y));return o};
+const fit=dir=>{place();const d=dir?dir.clone().normalize():cam.position.clone().sub(ctl.target).normalize();
+ const r=new T.Vector3(0,1,0).cross(d).normalize(),u=d.clone().cross(r),b=new T.Box3(),q=new T.Box3();
+ parts.forEach(p=>{if(!p.visible)return;q.setFromObject(p);for(let i=0;i<8;i++){v.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z);b.expandByPoint(new T.Vector3(v.dot(r),v.dot(u),v.dot(d)))}});
+ b.min.y-=7;const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),pad=W>=900?60:ex>.1?14:30,t=Math.tan(cam.fov*Math.PI/360);
+ const old=ctl.target.clone();busy=true;if(dir)off.set(0,0,0);reach=s.y*.5;wide=s.x*.5;lim(off);const dist=(Math.max(s.y/2/t*1.02,s.x/2/(t*(W-2*pad)/Hh))+s.z*.12)*1.08;
+ ctl.target.copy(r.multiplyScalar(c.x).add(u.multiplyScalar(c.y)).add(d.clone().multiplyScalar(c.z)));const zoom=!dir&&last?cam.position.distanceTo(old)/last:1;last=dist;cam.position.copy(ctl.target).addScaledVector(d,dist*zoom);ctl.minDistance=dist*.15;ctl.maxDistance=dist*1.8;base.copy(ctl.target);ctl.target.add(off);cam.position.add(off);ctl.update();busy=false};
+const hold=()=>{if(busy)return;const o=ctl.target.clone().sub(base),n=lim(o.clone());off.copy(n);n.sub(o);ctl.target.add(n);cam.position.add(n)};
+const move=(kx,ky)=>{const n=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize().multiplyScalar(kx).add(off);n.y+=ky;lim(n);const d=n.clone().sub(off);busy=true;off.copy(n);ctl.target.add(d);cam.position.add(d);ctl.update();busy=false;draw()};
+const label=()=>{const p=parts.find(p=>p.userData.n===sel);if(!sel||!p)return;v.copy(p.userData.a).add(p.position).project(cam);const x=(v.x+1)*W/2,y=(1-v.y)*Hh/2,b=tags[sel],w=b.offsetWidth,l=lines[sel].firstChild,c=lines[sel].lastChild,
+ tx=Math.max(8,Math.min(W-w-8,x<W/2?x-w-30:x+30)),ty=Math.max(8,Math.min(Hh-42,y<130?y+64:y-98)),up=ty>y;
+ b.style.transform=`translate(${tx}px,${ty}px)`;l.setAttribute('x1',Math.max(tx+14,Math.min(tx+w-14,x)));l.setAttribute('y1',up?ty:ty+34);l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y)};
+let q=0;draw=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;links();R.render(sc,cam);label()})};
+const size=()=>{if(!S.clientWidth||!S.clientHeight)return;W=S.clientWidth;Hh=S.clientHeight;R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();paint();fit(ready?null:home());ready=true;draw()};
+const ro=new ResizeObserver(size);ro.observe(S);ctl.addEventListener('change',()=>{hold();draw()});
+for(const[q,kx,ky]of[['#up',0,1],['#down',0,-1],['#left',-1,0],['#right',1,0]]){const b=$(q);let on=0,t0=0;const step=t=>{if(!on)return;const dt=Math.min(50,t-(t0||t-16));t0=t;const f=dt*.04*Math.min(1,cam.position.distanceTo(ctl.target)/last);move(kx*f,ky*f);on=requestAnimationFrame(step)},stop=()=>{cancelAnimationFrame(on);on=0;t0=0};
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);move(kx*3,ky*3);if(!on)on=requestAnimationFrame(step)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(kx*5,ky*5)}};b.oncontextmenu=e=>e.preventDefault()}
+const bar=()=>{const e=$('#ex');e.style.setProperty('--p',e.value+'%');$('#pc').textContent=e.value+' %';ex=e.value/100*MAX};bar();
+$('#ex').oninput=()=>{bar();paint();fit();draw()};
+$('#face').onclick=()=>{fit(face);draw()};$('#reset').onclick=()=>{sel=0;info();paint();fit(home());draw()};
+let dn=null;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(A.on||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=S.getBoundingClientRect(),rc=new T.Raycaster(),vis=parts.filter(p=>p.visible);let h=0;
+ for(const[a,c]of[[0,0],[8,0],[-8,0],[0,8],[0,-8],[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]]){rc.setFromCamera(new T.Vector2((e.clientX-b.left+a)/W*2-1,1-(e.clientY-b.top+c)/Hh*2),cam);const o=rc.intersectObjects(vis,true)[0];let x=o&&o.object;while(x&&!x.userData.n)x=x.parent;const n=x&&x.userData.n;if(n&&!CASE.has(n)){h=n;break}if(n&&!h)h=n}
+ if(h)pick(h);else if(sel)pick(sel)});
+// ANIMATION : chemin du fluide frigorigène, de l'air et de l'eau, étape par étape (pièces emboîtées, carrosseries masquées)
+const HG=0xff3b3b,LQ=0xffa53d,BP=0x3d7bff,AT=0xffd08a,AH=0xff6a4d,AF=0xa8dcff,AC=0x6fb0ff,EAU=0x7fe0f0,DUR=9;
+const Lw=(k,pts)=>pts.map(p=>[k,...p]),Li=(k,pts)=>pts.map(p=>[k,...iw(...p)]),Lo=(k,pts)=>pts.map(p=>[k,...ow(...p)]),rev=a=>a.slice().reverse();
+// trajet du fluide dans l'échangeur intérieur (froid : liquide en bas du pan avant, gaz en sortie du pan arrière)
+const serp=(s,n,t0=0)=>{const r=[];for(let k=0;k<=n;k++){const t=t0+(1-t0)*k/n,y=s[0]+(s[2]-s[0])*t,z=s[1]+(s[3]-s[1])*t,xs=k%2?[XR-1,XL+.5]:[XL+.5,XR-1];r.push([xs[0],y,z],[xs[1],y,z])}return r};
+const EXI=[...serp([S2[2],S2[3],S2[0],S2[1]],3),...serp([S1[2],S1[3],S1[0],S1[1]],3,.12),...serp(S3,3)];
+// trajet dans l'échangeur extérieur (du collecteur liquide, en bas, au collecteur gaz, en haut)
+const EXO=[[20.5,12,-12.5]];for(let k=0;k<3;k++){const y=12+k*12;EXO.push([19,y,-12.5],[-35,y,-12.5],[-36.6,y+1.5,-9],[-36.6,y+3,9],[-36.6,y+4.5,-9],[-35,y+6,-12.5],[19,y+6,-12.5])}EXO.push([19,48,-12.5],[20.5,48,-12.5]);
+const half=(a,f)=>{const k=Math.round(a.length*f);return[a.slice(0,k+1),a.slice(k)]};
+// air de la pièce (unité intérieure) : entrée par le dessus, sortie par le volet
+const AIRI=(cin,cout,down)=>{const r=[],out=down?[[3.6,20],[-4,26],[-14,29],[-24,30]]:[[3.6,20],[1.5,28],[1,37],[2,46]];for(const x of[-28,-14,0,14,28]){r.push([cin,Li('ech',[[x,44,19],[x,29.5,19],[x,24.5,19.5]])],[cout,Li('vent',[[x,21,15],[x,FY,FZ],[x,6,13],...out.map(p=>[x,...p])])]);r.push([cin,Li('ech',[[x+6,44,7],[x+6,29.5,7.5],[x+6,25,7.5]])],[cout,Li('vent',[[x+6,22,11],[x+6,FY,FZ],[x+6,6,13],...out.map(p=>[x+6,...p])])])}return r};
+// air extérieur : aspiré à l'arrière et à gauche, soufflé en façade
+const AIRO=(cin,cout)=>{const r=[];for(const[dx,dy]of[[-11,-11],[0,-15],[11,-11],[-15,0],[15,0],[-11,11],[0,15],[11,11]]){r.push([cin,Lo('helice',[[-15+dx*1.3,28+dy*1.3,-30],[-15+dx*1.2,28+dy*1.2,-12.5]])],[cout,Lo('helice',[[-15+dx*1.2,28+dy*1.2,-12.5],[-15+dx*.7,28+dy*.7,9],[-15+dx*1.1,28+dy*1.1,36]])])}
+ for(const dy of[-14,0,14])r.push([cin,Lo('helice',[[-60,28+dy,0],[-36.6,28+dy,0]])],[cout,Lo('helice',[[-36.6,28+dy,0],[-22,28+dy*.6,7],[-16,28+dy,36]])]);return r};
+const V_DE=[[24,43,8],[24,40,8],[21,40,8],[21,37.3,8]],V_CS=[[27,37.3,8],[27,40,8],[24,40,8],[24,37.3,8]],V_DC=[[24,43,8],[24,40,8],[27,40,8],[27,37.3,8]],V_ES=[[21,37.3,8],[21,40,8],[24,40,8],[24,37.3,8]];
+const BOUT=[[33,28.5,-6],[33,9,-6],[33,7.6,-6]],ASP=[...XS,...BOUT.slice(1),...XB.slice(1),[22,16,1]],REF=[[22,16,1],...XDIS];
+const[EXIa,EXIb]=half(rev(EXI),.5),[EXOa,EXOb]=half(rev(EXO),.5);
+const FROID=[
+{t:"Froid : le compresseur aspire le fluide à l'état de gaz froid et le comprime. Il ressort très chaud, à haute pression, et la vanne 4 voies l'envoie vers l'échangeur extérieur.",k:['comp','v4v','bout','tubo'],f:['comp','v4v','bout','tubo'],d:[.9,.35,1],
+ p:[[BP,Lo('tubo',ASP)],[HG,Lo('tubo',[...REF,...V_DE.slice(1),...XE.slice(1)])]]},
+{t:"L'échangeur extérieur sert de condenseur : l'hélice aspire l'air à travers ses ailettes. Le fluide lui cède la chaleur prise dans la pièce et redevient liquide ; l'air ressort plus chaud.",k:['echo','helice','moto','tubo'],g:['echo'],f:['echo','helice'],d:[.4,.35,1],h:1,
+ p:[...AIRO(AT,AH),[HG,Lo('echo',EXOa)],[LQ,Lo('echo',EXOb)]]},
+{t:"Le liquide passe le détendeur électronique : sa pression chute d'un coup et il devient très froid. Il sort par la vanne d'arrêt liquide et monte à l'unité intérieure par la liaison liquide (1/4 de pouce).",k:['det','tubo','vannes','lial'],f:['det','vannes','tubo'],d:[1,.3,.8],
+ p:[[LQ,Lo('tubo',[...rev(XL2),[31,21,12]])],[BP,[...Lo('tubo',[[31,21,12],...rev(XL1)]),...Lo('vannes',[[38.9,10,10]]),...Lw('lial',rev(LL))]]]},
+{t:"Dans l'unité intérieure, l'échangeur sert d'évaporateur : le fluide très froid le parcourt et y bout en prenant la chaleur de l'air de la pièce.",k:['tubi','ech','bati'],g:['ech'],f:['ech','tubi'],d:[.4,.3,1],
+ p:[[BP,[...Li('tubi',rev(LQI)),...Li('ech',EXI)]]]},
+{t:"Le ventilateur tangentiel aspire l'air de la pièce par le dessus, à travers les filtres et l'échangeur. L'air refroidi ressort par le bas ; le volet l'envoie vers le plafond, puis il redescend en se mélangeant.",k:['ech','vent','moti','filtres','volet','defl','bati'],g:['ech','filtres'],f:['ech','volet'],d:[.25,.25,1],v:1,vo:0,
+ p:AIRI(AT,AF,0)},
+{t:"L'humidité de l'air condense sur les ailettes froides. L'eau tombe dans le bac de purge, puis part par le flexible et le tuyau d'évacuation, en pente, vers l'extérieur.",k:['ech','bac','flexi','evac'],g:['ech'],f:['bac','flexi'],d:[.3,.25,1],
+ p:[...[-26,-12,2,16].map(x=>[EAU,Li('bac',[[x,17,21.8],[x,8,20.2],[-30,8,20],[-31,5,18]])]),[EAU,[...Li('flexi',[[-31,4.8,18],[-31,3,14],[-35,1.6,6],[-39,1.2,2.4],[-46,1,2]]),...Lw('evac',LD.slice(1))]]]},
+{t:"Le gaz, froid et à basse pression, retourne dehors par la liaison gaz (3/8 de pouce). La vanne 4 voies l'envoie à la bouteille, qui retient le liquide, puis au compresseur : le cycle recommence.",k:['tubi','liag','vannes','tubo','v4v','bout','comp'],f:['liag','vannes','v4v','bout'],d:[.5,.3,1],
+ p:[[BP,[...Li('tubi',GZI),...Lw('liag',LG),...Lo('vannes',[[38.9,16,10]]),...Lo('tubo',[...rev(XGV),...V_CS.slice(1),...ASP.slice(1)])]]]}];
+const CHAUD=[
+{t:"Chaud : la vanne 4 voies bascule. Le gaz très chaud qui sort du compresseur part maintenant vers la vanne d'arrêt gaz, puis monte à l'unité intérieure par la liaison gaz.",k:['comp','v4v','tubo','vannes','liag','tubi'],f:['comp','v4v','vannes','liag'],d:[.6,.3,1],
+ p:[[HG,[...Lo('tubo',[...REF,...V_DC.slice(1),...XGV.slice(1)]),...Lo('vannes',[[38.9,16,10]]),...Lw('liag',rev(LG)),...Li('tubi',rev(GZI))]]]},
+{t:"L'échangeur intérieur sert de condenseur : le gaz chaud y cède sa chaleur à l'air et redevient liquide. Le ventilateur souffle l'air chaud ; le volet l'envoie vers le bas, car l'air chaud monte.",k:['ech','vent','moti','filtres','volet','defl','bati','tubi'],g:['ech','filtres'],f:['ech','volet'],d:[.25,.25,1],v:1,vo:1,
+ p:[[HG,Li('ech',EXIa)],[LQ,Li('ech',EXIb)],...AIRI(AF,AH,1)]},
+{t:"Le liquide, encore tiède et à haute pression, sort de l'unité intérieure et redescend par la liaison liquide jusqu'à la vanne d'arrêt liquide.",k:['tubi','lial','vannes','tubo'],f:['lial','vannes','tubi'],d:[.5,.3,1],
+ p:[[LQ,[...Li('tubi',LQI),...Lw('lial',LL),...Lo('vannes',[[38.9,10,10]]),...Lo('tubo',[...XL1,[31,21,12]])]]]},
+{t:"Le détendeur fait chuter la pression : le fluide devient très froid, bien plus froid que l'air extérieur, et entre dans l'échangeur extérieur par le bas.",k:['det','tubo','echo'],g:['echo'],f:['det','tubo'],d:[1,.3,.8],
+ p:[[LQ,Lo('tubo',[...XL1,[31,21,12]])],[BP,Lo('tubo',[[31,21,12],...XL2])]]},
+{t:"L'échangeur extérieur sert d'évaporateur : le fluide y bout en prenant la chaleur de l'air extérieur, même par temps froid. L'air ressort plus froid en façade.",k:['echo','helice','moto','tubo'],g:['echo'],f:['echo','helice'],d:[.4,.35,1],h:1,
+ p:[...AIRO(AF,AC),[BP,Lo('echo',EXO)]]},
+{t:"Le gaz froid passe par la vanne 4 voies, puis par la bouteille, et retourne au compresseur, qui le comprime à nouveau.",k:['v4v','bout','comp','tubo'],f:['v4v','bout','comp'],d:[.9,.35,1],
+ p:[[BP,Lo('tubo',[...rev(XE),...V_ES.slice(1),...ASP.slice(1)])],[HG,Lo('tubo',REF)]]},
+{t:"Dégivrage : par temps froid et humide, du givre se forme sur l'échangeur extérieur. Le cycle s'inverse quelques minutes : le gaz chaud y passe et fait fondre le givre, l'eau s'écoule par le socle. Le ventilateur intérieur s'arrête pendant ce temps.",k:['echo','socle','tubo','comp','v4v'],g:['echo'],f:['echo','socle'],d:[.4,.45,1],
+ p:[[HG,Lo('tubo',[...REF,...V_DE.slice(1),...XE.slice(1)])],[HG,Lo('echo',EXOa)],[LQ,Lo('echo',EXOb)],...[-32,-22,-12,-2,8,16].map(x=>[EAU,Lo('socle',[[x,52,-10.5],[x,3.2,-10.5],[-20,3.2,-6],[-20,-6,-6]])])]}];
+let STEPS=FROID;
+const A={on:0,i:0,run:1,t:0,s:0,last:0,ex:77,from:null,to:null};
+const DOTS=3000,dots=new T.InstancedMesh(new T.SphereGeometry(.7,10,8),new T.MeshBasicMaterial({toneMapped:false,depthTest:false}),DOTS);dots.frustumCulled=false;dots.instanceColor=new T.InstancedBufferAttribute(new Float32Array(DOTS*3),3);dots.count=0;dots.renderOrder=9;sc.add(dots);
+const W3=(k,x,y,z)=>new T.Vector3(x,y,z).add(id[k].position);
+const P0=paint;
+paint=()=>{P0();if(!A.on)return;const s=STEPS[A.i],hl=new Set(s.k.map(k=>id[k].userData.n)),gh=new Set((s.g||[]).map(k=>id[k].userData.n));
+ parts.forEach(p=>{const n=p.userData.n,k=hl.has(n)?(gh.has(n)?.3:1):.08;p.visible=!CASE.has(n);p.traverse(o=>{const a=o.material;if(!a)return;const b=o.userData.o;a.opacity=b*k;const tr=a.opacity<1;if(a.transparent!==tr){a.transparent=tr;a.needsUpdate=true}a.depthWrite=k===1&&b===1;if(a.emissive)a.emissive.set(0)})})};
+const focus=(keys,dir)=>{const b=new T.Box3(),q=new T.Box3();keys.forEach(k=>{q.setFromObject(id[k]);b.union(q)});const c=b.getCenter(new T.Vector3()),r=Math.max(22,b.getSize(new T.Vector3()).length()/2),t=Math.tan(cam.fov*Math.PI/360);
+ return[c,c.clone().addScaledVector(new T.Vector3(...dir).normalize(),r/Math.min(t,t*cam.aspect)*1.15)]};
+const go=i=>{A.i=(i+STEPS.length)%STEPS.length;A.s=0;A.from=[ctl.target.clone(),cam.position.clone()];A.to=focus(STEPS[A.i].f,STEPS[A.i].d);$('#at').textContent=STEPS[A.i].t;const vo=STEPS[A.i].vo;if(vo!==undefined)A.vo=vo;paint()};
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+const frame=dt=>{const s=STEPS[A.i];let n=0;const c=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),p=new T.Vector3(),one=new T.Vector3(1,1,1);
+ if(A.to){const k=ease(Math.min(1,A.s/1.8));busy=true;ctl.target.lerpVectors(A.from[0],A.to[0],k);cam.position.lerpVectors(A.from[1],A.to[1],k);ctl.update();if(k>=1){base.copy(ctl.target);off.set(0,0,0);A.to=null}busy=false}
+ if(s.h)HEL.rotation.z-=dt*6;if(s.v)ROT.rotation.x-=dt*9;VOL.rotation.x+=((A.vo?.6:-.3)-VOL.rotation.x)*Math.min(1,dt*3);
+ for(const[col,pts]of s.p){const v=pts.map(q=>W3(...q)),Ls=[0];for(let j=1;j<v.length;j++)Ls.push(Ls[j-1]+v[j].distanceTo(v[j-1]));const tot=Ls[Ls.length-1],gap=2.8,sh=(A.t*14)%gap;c.set(col);
+  for(let d=sh;d<tot&&n<DOTS;d+=gap){let j=1;while(Ls[j]<d)j++;p.lerpVectors(v[j-1],v[j],(d-Ls[j-1])/(Ls[j]-Ls[j-1]||1));M.compose(p,Q,one);dots.setMatrixAt(n,M);dots.setColorAt(n++,c)}}
+ dots.count=n;dots.instanceMatrix.needsUpdate=true;if(dots.instanceColor)dots.instanceColor.needsUpdate=true;
+ draw()};
+const loop=t=>{if(!A.on)return;const dt=Math.min(.05,(t-(A.last||t))/1000);A.last=t;if(A.run){A.t+=dt;A.s+=dt;if(A.s>DUR)go(A.i+1)}frame(A.run?dt:0);requestAnimationFrame(loop)};
+const start=Ls=>{if(A.on)return;STEPS=Ls;sel=0;info();A.ex=$('#ex').value;$('#ex').value=0;bar();place();A.on=1;A.run=1;A.t=0;A.last=0;A.vo=0;$('#apause').textContent='Pause';ctl.minDistance=0;ctl.maxDistance=Infinity;$('#anim').hidden=false;document.querySelectorAll('.ago').forEach(b=>b.hidden=true);go(0);requestAnimationFrame(loop);$('#stage').scrollIntoView({behavior:'smooth',block:'start'})};
+const stop=()=>{if(!A.on)return;A.on=0;dots.count=0;VOL.rotation.x=0;$('#ex').value=A.ex;bar();$('#anim').hidden=true;document.querySelectorAll('.ago').forEach(b=>b.hidden=false);paint();fit(home());draw()};
+$('#anim-fr').onclick=()=>start(FROID);$('#anim-ch').onclick=()=>start(CHAUD);$('#astop').onclick=stop;$('#apause').onclick=()=>{A.run=!A.run;$('#apause').textContent=A.run?'Pause':'Reprendre'};
+$('#aprev').onclick=()=>{if(A.on)go(A.i-1)};$('#anext').onclick=()=>{if(A.on)go(A.i+1)};
+{const l=$('#list').onclick;$('#list').onclick=e=>{stop();l(e)}}
+for(const q of['#ex','#face','#reset']){const e=$(q),h=q==='#ex'?'oninput':'onclick',o=e[h];e[h]=ev=>{stop();o(ev)}}
+$('#msg').remove();
+}catch(e){console.error(e);$('#msg').textContent="La 3D n'a pas pu se lancer sur ce navigateur. La légende reste disponible plus bas."}
+}</script></body></html>
