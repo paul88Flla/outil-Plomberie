@@ -59,7 +59,7 @@ h2{font-size:24px;line-height:1.15;margin:0 0 8px;font-weight:600}main>p{margin:
 <main><h2>Légende</h2><p>Repères 1 à 17 : unité intérieure. Repères 21 à 24 : liaisons entre les deux unités. Repères 31 à 47 : unité extérieure. La notice ne numérote pas les organes : chaque fiche dit d'où vient son nom.</p><ol id="list"></ol>
 <div class="notes"><div><h3>Couleur des raccords</h3><p id="col"></p><p>Les pointillés relient les pièces qui s'emboîtent ou se raccordent.</p></div>
 <div><h3>Sources</h3><p>Accessoires, plaque de montage, bac de purge, filtres, évacuation, diamètres et isolation des liaisons, perçage du mur : notice d'installation Daikin CTXM-R / FTXM-R / ATXM-R. Dimensions, puissances, rendements, longueurs de liaison, compresseur swing : documentation commerciale Perfera FTXM-R.</p></div>
-<div><h3>Ce qui reste simplifié</h3><p>La notice lue ne détaille pas l'intérieur de l'unité extérieure : ses organes sont ceux d'un groupe Inverter réversible, placés de façon plausible. Les formes, le trajet du fluide dans les échangeurs et le passage des liaisons sont simplifiés. Les liaisons sortent ici à droite, la sortie par défaut ; elles peuvent aussi sortir à gauche ou à l'arrière.</p></div></div></main>
+<div><h3>Ce qui reste simplifié</h3><p>La notice lue ne détaille pas l'intérieur de l'unité extérieure : ses organes sont ceux d'un groupe Inverter réversible, placés de façon plausible. Les formes, le trajet du fluide dans les échangeurs et le passage des liaisons sont simplifiés. Les liaisons sortent ici à gauche, ce qui demande d'intervertir le flexible et le bouchon d'évacuation ; d'origine elles sortent à droite, et elles peuvent aussi sortir à l'arrière.</p></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -71,7 +71,7 @@ const D={
 3:["Échangeur intérieur","Échangeur à ailettes en aluminium et tubes cuivre, plié en trois pans autour du ventilateur.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
 4:["Ventilateur tangentiel","Long rotor à aubes, sur toute la largeur de l'unité, derrière l'échangeur.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
 5:["Moteur du ventilateur","Moteur à vitesse variable, à l'extrémité droite du rotor.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
-6:["Bac de purge","Gouttière sous le pan avant de l'échangeur, avec un embout à droite et un bouchon d'évacuation à gauche.",NI],
+6:["Bac de purge","Gouttière sous le pan avant de l'échangeur, avec un embout d'évacuation d'un côté et un bouchon de l'autre.",NI],
 7:["Volet","Grand volet motorisé à la sortie d'air, en bas de l'unité. Il oriente l'air vers le haut ou vers le bas.",NI+" (volet, aube horizontale)"],
 8:["Déflecteurs verticaux","Rangée de petites lames dans la sortie d'air, reliées par une tige. Elles orientent l'air vers la gauche ou la droite.",AB.replace(", organe classique d'un groupe Inverter réversible","")],
 9:["Filtres à air","Deux filtres en maille, glissés sous le panneau, devant et sur le dessus de l'échangeur.",NI+" (retirer les filtres pour l'essai du bac)"],
